@@ -4,6 +4,7 @@ namespace dokuwiki\Media;
 
 use dokuwiki\Extension\Event;
 use dokuwiki\Input\Input;
+use dokuwiki\Session;
 
 /**
  * Handles the actions of the media manager, see lib/exe/mediamanager.php
@@ -46,7 +47,7 @@ class MediaManager
 
         $tmp = [];
         Event::createAndTrigger('MEDIAMANAGER_STARTED', $tmp);
-        session_write_close();  //close session
+        Session::getInstance()->close();
 
         // do not display the manager if user does not have read access
         if ($permission < AUTH_READ && !$this->fullscreen) {
