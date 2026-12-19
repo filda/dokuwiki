@@ -17,6 +17,7 @@
 appveyor.yml export-ignore
 composer.json export-ignore
 composer.lock export-ignore
+phpcs.baseline.xml export-ignore
 _test export-ignore
 # former location of tests/, keeps its deleted files out of data/deleted.files
 _test/** export-ignore

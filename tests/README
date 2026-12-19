@@ -4,7 +4,7 @@ This directory contains the test suite for DokuWiki as well as configuration for
 
 ===== Setup =====
 
-Before you can use any of the tools you need to install the dependencies. This is done using composer.
+Before you can use any of the tools you need to install the dependencies. This is done using composer in the repository root.
 
   composer install
 
@@ -28,11 +28,11 @@ Automatically fix code style violations:
 
 ===== Tools =====
 
-All the tools can be called directly from the ''vendor/bin'' directory.
+All the tools can be called directly from the ''vendor/bin'' directory in the repository root.
 
 ==== PHPUnit ====
 
-  ./vendor/bin/phpunit --verbose --stderr
+  ./vendor/bin/phpunit --configuration=tests/phpunit.xml --stderr
 
 The --stderr flag is needed to avoid a headers already sent error on some systems.
 
@@ -42,11 +42,11 @@ To learn more about running tests and writing your own, visit https://www.dokuwi
 
 To check for code violations:
 
-  ./vendor/bin/phpcs
+  ./vendor/bin/phpcs --standard=tests/phpcs_MigrationAdjustments.xml
 
 To automatically fix code violations:
 
-  ./vendor/bin/phpcbf
+  ./vendor/bin/phpcbf --standard=tests/phpcs_MigrationAdjustments.xml
 
 To learn more about PHP CodeSniffer visit https://www.dokuwiki.org/devel:phpcodesniffer
 
@@ -54,7 +54,7 @@ To learn more about PHP CodeSniffer visit https://www.dokuwiki.org/devel:phpcode
 
 To automatically fix code smells
 
-  ./vendor/bin/rector process
+  ./vendor/bin/rector process --config=tests/rector.php
 
 To learn more about PHP CodeSniffer visit https://www.dokuwiki.org/devel:rector
 
@@ -67,10 +67,10 @@ In the meantime, 32-bit containers (''--platform linux/386'') can provide testin
 
 After local ''composer install''
 
-  podman run -v $PWD/..:/dokuwiki \
-    \--platform linux/386 --workdir /dokuwiki/tests  \
+  podman run -v $PWD:/dokuwiki \
+    \--platform linux/386 --workdir /dokuwiki  \
     docker://wpstaging/php:8.3-32bit \
-    ./vendor/bin/phpunit --verbose --stderr \
+    ./vendor/bin/phpunit --configuration=tests/phpunit.xml --stderr \
     # --filter test_ip
 
 <!-- emacs file-local settings

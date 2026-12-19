@@ -49,6 +49,11 @@ as_owner() {
     fi
 }
 
+# vendor/ is not in git; a fresh checkout needs the libraries first.
+if [ ! -e "$DW/vendor/autoload.php" ]; then
+    as_owner composer --working-dir="$DW" install --no-interaction --no-progress
+fi
+
 # Directories DokuWiki expects but git does not keep.
 for d in attic cache index locks log media media_attic media_meta meta pages tmp; do
     [ -d "$DW/data/$d" ] || as_owner mkdir --parents "$DW/data/$d"
