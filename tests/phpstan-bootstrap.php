@@ -1,6 +1,6 @@
 <?php
 
-// Autoloading and the constants that inc/init.php and _test/bootstrap.php set up at runtime
+// Autoloading and the constants that inc/init.php and tests/bootstrap.php set up at runtime
 if (!defined('DOKU_INC')) define('DOKU_INC', dirname(__DIR__) . '/');
 if (!defined('DOKU_UNITTEST')) define('DOKU_UNITTEST', __DIR__ . '/');
 if (!defined('TMP_DIR')) define('TMP_DIR', sys_get_temp_dir() . '/dwtests');

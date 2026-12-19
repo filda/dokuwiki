@@ -3,7 +3,7 @@
 /**
  * Loaded through auto_prepend_file.
  *
- * The wiki in Docker uses the test fixtures from _test/conf, whose local.php
+ * The wiki in Docker uses the test fixtures from tests/conf, whose local.php
  * sets $conf['savedir'] = DOKU_TMP_DATA. The PHPUnit bootstrap defines that
  * constant itself; everywhere else (web server, bin/ scripts) it points to
  * the wiki's data/ directory.

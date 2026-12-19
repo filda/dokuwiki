@@ -18,7 +18,10 @@ appveyor.yml export-ignore
 composer.json export-ignore
 composer.lock export-ignore
 _test export-ignore
+# former location of tests/, keeps its deleted files out of data/deleted.files
 _test/** export-ignore
+/tests export-ignore
+/tests/** export-ignore
 lib/plugins/testing export-ignore
 AI_POLICY.md export-ignore
 AGENTS.md export-ignore

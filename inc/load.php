@@ -124,7 +124,7 @@ return new class {
     protected function autoloadTestMockClass($classPath)
     {
         if ($this->prefixStrip($classPath, 'dokuwiki/test/mock/')) {
-            $file = DOKU_INC . '_test/mock/' . $classPath . '.php';
+            $file = DOKU_INC . 'tests/mock/' . $classPath . '.php';
             if (file_exists($file)) {
                 require $file;
                 return true;
@@ -142,7 +142,7 @@ return new class {
     protected function autoloadTestClass($classPath)
     {
         if ($this->prefixStrip($classPath, 'dokuwiki/test/')) {
-            $file = DOKU_INC . '_test/tests/' . $classPath . '.php';
+            $file = DOKU_INC . 'tests/tests/' . $classPath . '.php';
             if (file_exists($file)) {
                 require $file;
                 return true;

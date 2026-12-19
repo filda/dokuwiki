@@ -11,7 +11,7 @@
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 $path = '/' . ltrim(str_replace('\\', '/', $path), '/');
 
-$denied = '#^/(data|conf|inc|bin|vendor|_test|tests|docker|node_modules|lib/plugins/[^/]+/_test)(/|$)#';
+$denied = '#^/(data|conf|inc|bin|vendor|tests|docker|node_modules|lib/plugins/[^/]+/_test)(/|$)#';
 $hidden = '#(^|/)(\.|README$|VERSION$|COPYING$|composer\.(json|lock)$)#';
 
 if (preg_match($denied, $path) || preg_match($hidden, $path) || str_contains($path, '/../')) {

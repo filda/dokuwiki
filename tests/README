@@ -68,7 +68,7 @@ In the meantime, 32-bit containers (''--platform linux/386'') can provide testin
 After local ''composer install''
 
   podman run -v $PWD/..:/dokuwiki \
-    \--platform linux/386 --workdir /dokuwiki/_test  \
+    \--platform linux/386 --workdir /dokuwiki/tests  \
     docker://wpstaging/php:8.3-32bit \
     ./vendor/bin/phpunit --verbose --stderr \
     # --filter test_ip

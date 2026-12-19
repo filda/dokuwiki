@@ -20,7 +20,7 @@ class plugin_usermanager_csv_export_test extends DokuWikiTest {
     /**
      * based on standard test user/conf setup
      *
-     * users per _test/conf/users.auth.php
+     * users per tests/conf/users.auth.php
      * expected to be: testuser:179ad45c6ce2cb97cf1029e212046e81:Arthur Dent:arthur@example.com
      */
     function test_export() {

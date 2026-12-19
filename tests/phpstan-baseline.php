@@ -25997,217 +25997,217 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$class with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$class with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$email with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$email with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$more with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$more with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$name with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:email\\(\\) has parameter \\$name with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$class with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$class with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$link with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$link with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$more with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$more with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$target with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$target with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$title with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:external_link\\(\\) has parameter \\$title with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getConf\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getConf\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getConf\\(\\) has parameter \\$notset with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getConf\\(\\) has parameter \\$notset with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getConf\\(\\) has parameter \\$setting with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getConf\\(\\) has parameter \\$setting with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getInfo\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getInfo\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getLang\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getLang\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getLang\\(\\) has parameter \\$id with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getLang\\(\\) has parameter \\$id with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getPluginComponent\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getPluginComponent\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getPluginName\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getPluginName\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getPluginType\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getPluginType\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:isSingleton\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:isSingleton\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadConfig\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadConfig\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadHelper\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadHelper\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadHelper\\(\\) has parameter \\$msg with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadHelper\\(\\) has parameter \\$msg with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadHelper\\(\\) has parameter \\$name with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:loadHelper\\(\\) has parameter \\$name with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:localFN\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:localFN\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:localFN\\(\\) has parameter \\$ext with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:localFN\\(\\) has parameter \\$ext with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:localFN\\(\\) has parameter \\$id with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:localFN\\(\\) has parameter \\$id with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:locale_xhtml\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:locale_xhtml\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:locale_xhtml\\(\\) has parameter \\$id with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:locale_xhtml\\(\\) has parameter \\$id with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:readDefaultSettings\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:readDefaultSettings\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has parameter \\$format with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has parameter \\$format with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has parameter \\$syntax with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has parameter \\$syntax with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has parameter \\$text with no type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:render_text\\(\\) has parameter \\$text with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:setupLocale\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:setupLocale\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
@@ -26243,25 +26243,25 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$conf has no type specified\\.$#',
+	'message' => '#^Property class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$conf has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$configloaded has no type specified\\.$#',
+	'message' => '#^Property class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$configloaded has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$lang has no type specified\\.$#',
+	'message' => '#^Property class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$lang has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property class@anonymous/_test/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$localised has no type specified\\.$#',
+	'message' => '#^Property class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:\\$localised has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
@@ -26850,13 +26850,13 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/Parsing/HandlerTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\AbstractMode@anonymous/_test/tests/Parsing/HandlerTest\\.php\\:15\\:\\:\\$receivedModeName has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\AbstractMode@anonymous/tests/tests/Parsing/HandlerTest\\.php\\:15\\:\\:\\$receivedModeName has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Parsing/HandlerTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\AbstractMode@anonymous/_test/tests/Parsing/HandlerTest\\.php\\:37\\:\\:\\$receivedModeName has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\AbstractMode@anonymous/tests/tests/Parsing/HandlerTest\\.php\\:37\\:\\:\\$receivedModeName has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Parsing/HandlerTest.php',

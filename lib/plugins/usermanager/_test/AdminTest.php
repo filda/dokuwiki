@@ -31,7 +31,7 @@ class AdminTest extends DokuWikiTest
         parent::setUp();
         global $auth, $config_cascade;
 
-        copy(DOKU_INC . '_test/conf/users.auth.php', $config_cascade['plainauth.users']['default']);
+        copy(DOKU_INC . 'tests/conf/users.auth.php', $config_cascade['plainauth.users']['default']);
         $this->authplain = new auth_plugin_authplain();
         $auth = $this->authplain;
 

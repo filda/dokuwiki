@@ -24,6 +24,8 @@ parameters:
             - .phpunit.cache/*
             - phpstan-baseline.php
             - data/*                             # test fixtures
+            - e2e/*                              # E2E and external extensions, not analysed so far
+            - extensions/*
             - ../lib/plugins/*/_test/data/*
             - ../lib/plugins/*/_test/testdata/*
         analyse:

@@ -5,13 +5,13 @@
 set -o errexit
 
 DW=/var/www/dokuwiki
-TEST_CONF=/seed/test-conf    # _test/conf
+TEST_CONF=/seed/test-conf    # tests/conf
 # shipped defaults, the same list DokuWikiTest::setupConfDir() copies
 DEFAULT_CONF="acronyms.conf dokuwiki.php entities.conf interwiki.conf license.php manifest.json
     mediameta.php mime.conf plugins.php plugins.required.php scheme.conf smileys.conf wordblock.conf"
 
 # E2E mode: data/ and conf/ are empty tmpfs mounts, fill them like the
-# PHPUnit bootstrap does: conf defaults + _test/conf, data from _test/data.
+# PHPUnit bootstrap does: conf defaults + tests/conf, data from tests/data.
 # lib/plugins and lib/tpl get the repo ones. DOKUWIKI_EXTENSIONS=<set> (used,
 # popular) adds that set's external ones from tests/extensions/install.sh and its example pages.
 SET=${DOKUWIKI_EXTENSIONS:-}
@@ -55,13 +55,13 @@ for d in attic cache index locks log media media_attic media_meta meta pages tmp
 done
 
 # Dev setup: without conf/local.php take local.php, users and ACL from the
-# test fixtures in _test/conf (superuser testuser / testpass).
+# test fixtures in tests/conf (superuser testuser / testpass).
 # Set DOKUWIKI_AUTOSETUP=0 to run install.php instead.
 if [ "${DOKUWIKI_AUTOSETUP:-1}" = 1 ] && [ -d "$TEST_CONF" ] && [ ! -e "$DW/conf/local.php" ]; then
     for f in local.php users.auth.php acl.auth.php; do
         if [ ! -e "$DW/conf/$f" ]; then
             as_owner cp "$TEST_CONF/$f" "$DW/conf/$f"
-            echo "dokuwiki-entrypoint: created conf/$f from _test/conf"
+            echo "dokuwiki-entrypoint: created conf/$f from tests/conf"
         fi
     done
 fi

@@ -44,12 +44,13 @@ jobs:
           predicate-quantifier: every
           filters: |
             tests:
-              - '!_test/phpcs.xml'
-              - '!_test/phpcs.baseline.xml'
-              - '!_test/phpstan*.neon*'
-              - '!_test/phpstan-baseline.php'
+              - '!tests/phpcs.xml'
+              - '!tests/phpcs.baseline.xml'
+              - '!tests/phpstan*.neon*'
+              - '!tests/phpstan-baseline.php'
               - '!**/*.md'
-              - '!tests/**'
+              - '!tests/e2e/**'
+              - '!tests/extensions/**'
               - '!docker-compose.yml'
               - '!docker/php/entrypoint.sh'
               - '!docker/php/router.php'
@@ -71,11 +72,11 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-      - run: composer --working-dir=_test install --no-interaction --no-progress --prefer-dist
+      - run: composer --working-dir=tests install --no-interaction --no-progress --prefer-dist
       - name: PHP CodeSniffer
-        run: composer --working-dir=_test check
+        run: composer --working-dir=tests check
       - name: PHPStan
-        run: composer --working-dir=_test phpstan
+        run: composer --working-dir=tests phpstan
 
   actionlint:
     name: Lint workflows
@@ -128,11 +129,11 @@ jobs:
         run: |
           echo "::add-matcher::${{ runner.tool_cache }}/php.json"
           echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
-          composer --working-dir=_test install --no-interaction --no-progress --prefer-dist
-          for f in mysql pgsql proxy; do cp _test/$f.conf.php.dist _test/$f.conf.php; done
+          composer --working-dir=tests install --no-interaction --no-progress --prefer-dist
+          for f in mysql pgsql proxy; do cp tests/$f.conf.php.dist tests/$f.conf.php; done
       # tests that need the internet (dokuwiki.org, W3C validator, remote HTTP) only nightly and manually:
       # from GitHub runners they can take 25 minutes
-      - run: composer --working-dir=_test test ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '-- --exclude-group internet' || '' }}
+      - run: composer --working-dir=tests test ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '-- --exclude-group internet' || '' }}
 
   phpunit-windows:
     name: PHPUnit 8.4 Windows
@@ -146,9 +147,9 @@ jobs:
           php-version: '8.4'
       - name: Install
         shell: bash
-        run: composer --working-dir=_test install --no-interaction --no-progress --prefer-dist
+        run: composer --working-dir=tests install --no-interaction --no-progress --prefer-dist
       # no pcntl on Windows, so PHPUnit warns that it cannot enforce time limits
-      - run: composer --working-dir=_test test -- --do-not-fail-on-phpunit-warning
+      - run: composer --working-dir=tests test -- --do-not-fail-on-phpunit-warning
 
   e2e:
     needs: changes
@@ -165,8 +166,8 @@ jobs:
       - name: Start wiki with test fixtures
         # same seeding as the wiki-e2e service in docker-compose.yml
         run: |
-          cp --archive _test/conf/. conf/
-          rm --recursive --force data && cp --archive _test/data data
+          cp --archive tests/conf/. conf/
+          rm --recursive --force data && cp --archive tests/data data
           mkdir --parents data/{attic,cache,index,locks,log,media,media_attic,media_meta,meta,pages,tmp}
           DOKUWIKI_DATA="$PWD/data/" PHP_CLI_SERVER_WORKERS=4 \
             php -d "auto_prepend_file=$PWD/docker/php/prepend.php" \
