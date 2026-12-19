@@ -9,7 +9,7 @@
          failOnRisky="true"
          cacheDirectory=".phpunit.cache"
          executionOrder="random"
-         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd">
+         xsi:noNamespaceSchemaLocation="../vendor/phpunit/phpunit/phpunit.xsd">
     <source>
         <!-- production code only: tests, tooling, docs, third-party code and data stay out -->
         <include>

@@ -23,17 +23,17 @@ docker compose down
 ## PHPUnit
 
 ```sh
-docker compose exec php composer --working-dir=tests install  # once
-docker compose exec php composer --working-dir=tests test     # everything (~2.5 min)
-docker compose exec php composer --working-dir=tests test -- --filter media_upload_test
-docker compose exec php composer --working-dir=tests test -- tests/Remote/ApiCoreTest.php   # path from tests/
-docker compose exec php composer --working-dir=tests test -- --testsuite "Plugin Tests"
-docker compose exec php composer --working-dir=tests coverage         # line coverage (PCOV), HTML in tests/coverage/
-docker compose exec php composer --working-dir=tests coverage-clover  # -> tests/coverage/clover.xml
-docker compose exec php composer --working-dir=tests check    # phpcs (autofix: rector + phpcbf)
-docker compose exec php composer --working-dir=tests check-baseline  # regenerate tests/phpcs.baseline.xml
-docker compose exec php composer --working-dir=tests phpstan  # PHPStan, config tests/phpstan.neon.dist + baseline
-docker compose exec php composer --working-dir=tests infection -- /var/www/dokuwiki/lib/plugins/acl/  # mutation testing (only code in classes), report in tests/infection/
+docker compose exec php composer install  # after composer.lock changes; the container runs it when vendor/ is missing
+docker compose exec php composer test     # everything (~2.5 min)
+docker compose exec php composer test -- --filter media_upload_test
+docker compose exec php composer test -- tests/tests/Remote/ApiCoreTest.php
+docker compose exec php composer test -- --testsuite "Plugin Tests"
+docker compose exec php composer coverage         # line coverage (PCOV), HTML in tests/coverage/
+docker compose exec php composer coverage-clover  # -> tests/coverage/clover.xml
+docker compose exec php composer check    # phpcs (autofix: rector + phpcbf)
+docker compose exec php composer check-baseline  # regenerate phpcs.baseline.xml (the extension reads it only from the root)
+docker compose exec php composer phpstan  # PHPStan, config tests/phpstan.neon.dist + baseline
+docker compose exec php composer infection -- /var/www/dokuwiki/lib/plugins/acl/  # mutation testing (only code in classes), report in tests/infection/
 ```
 
 Local PHPStan overrides go to the gitignored `tests/phpstan.neon` (`includes: [phpstan.neon.dist]`, e.g. `parameters: parallel: maximumNumberOfProcesses: 4`).
@@ -92,7 +92,7 @@ docker compose --profile lint run --rm lint oxfmt 'lib/**/*.js' 'tests/e2e/**/*.
 ```sh
 PHP_VERSION=8.5 docker compose up --detach --build  # default 8.4, supported 8.3+
 XDEBUG_MODE=debug docker compose up --detach        # Xdebug, trigger XDEBUG_TRIGGER=1
-docker compose exec --env XDEBUG_MODE=debug --env XDEBUG_TRIGGER=1 php composer --working-dir=tests test -- --filter ...
+docker compose exec --env XDEBUG_MODE=debug --env XDEBUG_TRIGGER=1 php composer test -- --filter ...
 docker compose --profile mail up --detach           # Mailpit on http://localhost:8025
 ```
 

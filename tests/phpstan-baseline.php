@@ -11938,12 +11938,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Utf8/PhpString.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Utf8\\\\PhpString\\:\\:strtolower\\(\\) should return string but returns string\\|false\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Utf8/PhpString.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Utf8\\\\PhpString\\:\\:ucwords\\(\\) should return string but returns string\\|null\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
