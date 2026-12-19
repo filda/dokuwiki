@@ -3,7 +3,7 @@
 # Run after "composer install --no-dev". Usage: .github/release-archives.sh <name>
 set -o errexit -o nounset -o pipefail
 name=$1
-[ -e vendor/autoload.php ] || { echo "vendor/ is missing, run composer install --no-dev first" >&2; exit 1; }
+[[ -e vendor/autoload.php ]] || { echo "vendor/ is missing, run composer install --no-dev first" >&2; exit 1; }
 
 # files of the libraries that DokuWiki does not need at runtime
 trim=(
