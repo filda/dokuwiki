@@ -48,6 +48,13 @@ jobs:
           git config --global user.name "${{ github.actor }}"
           git config --global user.email "${{ github.actor }}@users.noreply.github.com"
 
+      - uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.4'
+
+      - name: Install libraries
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist
+
       - name: Prepare Environment
         run: |
           php .github/release.php new \

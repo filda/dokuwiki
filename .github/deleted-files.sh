@@ -3,18 +3,21 @@
 # drops files that exist again and adds files deleted since the last release under
 # a "# removed on <date>" header. Base: origin/stable, before the first release the
 # fork point from origin/upstream. Adapted from upstream's deletedFiles workflow.
+# vendor/ is not in git but in the release (.github/release-archives.sh), so its
+# files count as present and are never listed. Needs composer install --no-dev.
 set -o errexit
 base=$(git rev-parse --quiet --verify origin/stable || git merge-base HEAD origin/upstream)
 list=data/deleted.files
 
 # drop re-introduced files
-for f in $(git ls-tree -r HEAD --name-only); do
+for f in $(git ls-tree -r HEAD --name-only; find vendor -type f); do
     git check-attr export-ignore "$f" | grep --quiet "export-ignore: set" && continue
     grep --quiet --line-regexp "$f" $list && grep --invert-match --line-regexp "$f" $list > $list.tmp && mv $list.tmp $list
 done
 
 # add newly deleted files
 new=$(git diff "$base"..HEAD --summary | awk '/^ delete/ && $4 !~ /^(VERSION)/ {print $4}' | while read -r f; do
+    case $f in vendor/*) continue ;; esac
     git check-attr export-ignore "$f" | grep --quiet "export-ignore: set" && continue
     grep --quiet --line-regexp "$f" $list || echo "$f"
 done)

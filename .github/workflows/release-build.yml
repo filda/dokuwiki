@@ -20,6 +20,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.4'
+
+      - name: Install libraries
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist
+
       - name: Prepare Environment
         run: |
           php .github/release.php current >> "$GITHUB_ENV"
@@ -53,24 +60,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.4'
+
+      - name: Install libraries
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist
+
       - name: Prepare Environment
         run: |
           php .github/release.php current >> "$GITHUB_ENV"
 
       - name: Build Archives
-        run: |
-          echo "====== PlayGround ======" > playground.txt
-          # the tree is archived rather than the commit, because for a commit git
-          # prepends a pax global header that php-archive unpacks as a stray file
-          # tar.umask keeps the group-writable bit out of the archived modes
-          for FORMAT in tgz zip; do
-            git -c tar.umask=0022 archive --format=$FORMAT -9 \
-              --prefix="dokuwiki-${{ env.current_file }}/data/pages/playground/" \
-              --add-file=playground.txt \
-              --prefix="dokuwiki-${{ env.current_file }}/" \
-              --output="dokuwiki-${{ env.current_file }}.$FORMAT" \
-              'HEAD^{tree}'
-          done
+        run: .github/release-archives.sh "${{ env.current_file }}"
 
       - name: Release to Github
         uses: softprops/action-gh-release@v3
