@@ -17,7 +17,7 @@
     <file>../index.php</file>
     <file>../feed.php</file>
     <file>../install.php</file>
-    <file>../_test</file>
+    <file>../tests</file>
     <file>../docker/php</file>
     <file>../.github/release.php</file>
 
@@ -25,10 +25,14 @@
     <exclude-pattern>*/lang/*/lang.php</exclude-pattern>
     <exclude-pattern>*/lang/*/settings.php</exclude-pattern>
     <exclude-pattern>*/vendor/*</exclude-pattern>
-    <exclude-pattern>*/_test/phpstan-baseline.php</exclude-pattern>
-    <exclude-pattern>*/_test/coverage/*</exclude-pattern>
-    <exclude-pattern>*/_test/.rector-cache/*</exclude-pattern>
-    <exclude-pattern>*/_test/.phpunit.cache/*</exclude-pattern>
+    <!-- E2E and external extensions, not checked so far -->
+    <exclude-pattern>*/tests/e2e/*</exclude-pattern>
+    <exclude-pattern>*/tests/extensions/*</exclude-pattern>
+    <exclude-pattern>*/tests/phpstan-baseline.php</exclude-pattern>
+    <exclude-pattern>*/tests/coverage/*</exclude-pattern>
+    <exclude-pattern>*/tests/.rector-cache/*</exclude-pattern>
+    <exclude-pattern>*/tests/.phpunit.cache/*</exclude-pattern>
+    <exclude-pattern>*/tests/data/*</exclude-pattern>
     <exclude-pattern>*/_test/data/*</exclude-pattern>
     <exclude-pattern>*/_test/testdata/*</exclude-pattern>
 
@@ -36,7 +40,7 @@
     <exclude-pattern>*/inc/DifferenceEngine.php</exclude-pattern>
     <exclude-pattern>*/inc/JpegMeta.php</exclude-pattern>
     <exclude-pattern>*/lib/plugins/authad/adLDAP</exclude-pattern>
-    <exclude-pattern>*/_test/core/phpQuery-onefile.php</exclude-pattern>
+    <exclude-pattern>*/tests/core/phpQuery-onefile.php</exclude-pattern>
 
     <!-- rules on top of PSR-12 -->
     <rule ref="PSR12">

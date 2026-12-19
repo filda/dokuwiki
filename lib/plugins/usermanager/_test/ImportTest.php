@@ -28,7 +28,7 @@ class ImportTest extends DokuWikiTest
         parent::setUp();
         global $auth, $config_cascade, $INPUT;
 
-        copy(DOKU_INC . '_test/conf/users.auth.php', $config_cascade['plainauth.users']['default']);
+        copy(DOKU_INC . 'tests/conf/users.auth.php', $config_cascade['plainauth.users']['default']);
         $auth = new auth_plugin_authplain();
 
         $this->importFile = (string)tempnam(TMP_DIR, 'csv');

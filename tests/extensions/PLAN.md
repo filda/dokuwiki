@@ -13,7 +13,7 @@ Only the list, the scripts and example pages are in the repo. The external exten
 - `used.txt` and `popular.txt` pin each external extension to a full commit SHA, with a status (`ok`, `broken` with the reason in a comment, or `skip`). Bundled plugins are not in it because they live in the repo. Versions are bumped deliberately, one commit per bump.
 - `install.sh` (service `extensions-install`) puts them into the Docker volume `extensions`, or a host path outside the repo in `EXTENSIONS_DIR`. phpcs, PHPStan, Infection, coverage and the dev wiki never see them.
 - `wiki-e2e` has `lib/plugins` and `lib/tpl` in tmpfs, filled from the repo and, with `DOKUWIKI_EXTENSIONS=<set>`, from that set in the volume.
-- Example pages that use the plugins live in `tests/extensions/data/<set>`, not in `_test/data`: the PHPUnit bootstrap seeds from there, so new pages would change index, search and namespace listings, and without the external plugins their syntax would only be raw text. `wiki-e2e` seeds them on top of `_test/data`.
+- Example pages that use the plugins live in `tests/extensions/data/<set>`, not in `tests/data`: the PHPUnit bootstrap seeds from there, so new pages would change index, search and namespace listings, and without the external plugins their syntax would only be raw text. `wiki-e2e` seeds them on top of `tests/data`.
 
 ## Tests
 

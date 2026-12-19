@@ -31,7 +31,7 @@ services:
       PHP_IDE_CONFIG: serverName=dokuwiki
     volumes:
       - .:/var/www/dokuwiki
-      - ./_test/conf:/seed/test-conf:ro
+      - ./tests/conf:/seed/test-conf:ro
       - composer:/composer
 
   mailpit:
@@ -42,7 +42,7 @@ services:
 
   # Throwaway wiki for the E2E tests: data/ and conf/ live in tmpfs and are
   # filled on every start the same way the PHPUnit bootstrap does it:
-  # conf/ defaults + _test/conf, data from _test/data. lib/plugins and lib/tpl
+  # conf/ defaults + tests/conf, data from tests/data. lib/plugins and lib/tpl
   # are tmpfs copies of the repo ones; DOKUWIKI_EXTENSIONS=used|popular adds that set's external
   # ones from the extensions volume, its example pages and tests/extensions/conf. data/log is shared
   # with e2e, which checks it after every test.
@@ -56,8 +56,8 @@ services:
     volumes:
       - .:/var/www/dokuwiki
       - ./conf:/seed/conf:ro
-      - ./_test/conf:/seed/test-conf:ro
-      - ./_test/data:/seed/data:ro
+      - ./tests/conf:/seed/test-conf:ro
+      - ./tests/data:/seed/data:ro
       - ./lib/plugins:/seed/plugins:ro
       - ./lib/tpl:/seed/tpl:ro
       - ${EXTENSIONS_DIR:-extensions}:/extensions:ro

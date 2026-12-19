@@ -3,7 +3,7 @@
 /**
  * These classes and functions are deprecated and will be removed in future releases
  *
- * Note: when adding to this file, please also add appropriate actions to _test/rector.php
+ * Note: when adding to this file, please also add appropriate actions to tests/rector.php
  */
 
 use dokuwiki\Debug\DebugHelper;

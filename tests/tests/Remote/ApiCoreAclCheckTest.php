@@ -151,7 +151,7 @@ class ApiCoreAclCheckTest extends \DokuWikiTest {
         global $auth;
 
         $conf['useacl'] = 1;
-        $_SERVER['REMOTE_USER'] = 'testuser'; // configured superuser, see _test/conf/local.php
+        $_SERVER['REMOTE_USER'] = 'testuser'; // configured superuser, see tests/conf/local.php
         $USERINFO['grps'] = ['user'];
         $AUTH_ACL = [
             '*                  @ALL           0', //none
