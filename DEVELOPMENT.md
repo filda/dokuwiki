@@ -60,12 +60,12 @@ docker compose --profile e2e run --rm --no-deps --publish 9323:9323 --entrypoint
 
 [Extensions](https://www.dokuwiki.org/extensions) is DokuWiki's name for plugins and templates together.
 
-Two sets, each pinned in `tests/extensions/<set>.txt`: `used` (the plugins and templates we use) and `popular`
+Two sets, pinned in `tests/extensions/extensions.json` (field `set`): `primary` (the plugins and templates we use) and `popular`
 (popular, maintained plugins we don't use). Each runs in its own `wiki-e2e`.
 
 ```sh
-docker compose --profile extensions run --rm extensions-install                 # both sets (or name one: used, popular)
-DOKUWIKI_EXTENSIONS=used docker compose --profile e2e run --rm e2e              # wiki-e2e with one set
+docker compose --profile extensions run --rm extensions-install                 # both sets (or name one: primary, popular)
+DOKUWIKI_EXTENSIONS=primary docker compose --profile e2e run --rm e2e              # wiki-e2e with one set
 docker compose run --rm --no-deps --volume /path/to/data/pages:/pages:ro --entrypoint php php \
     tests/extensions/usage.php /pages                         # which plugin syntax a wiki uses (counts only)
 ```
@@ -74,7 +74,7 @@ docker compose run --rm --no-deps --volume /path/to/data/pages:/pages:ro --entry
 - `wiki-e2e` has `lib/plugins` and `lib/tpl` in tmpfs too, seeded from the repo plus the set, and gets the set's example
   pages from `tests/extensions/data/<set>` and conf from `tests/extensions/conf`. `specs/extensions/` tests each plugin on
   its page and fails on errors in `data/log` that point into it. A plugin marked `broken` is expected to fail.
-- With `used` every test runs once per template (Playwright projects `dokuwiki`, `bootstrap3`, `white`, picked by the
+- With `primary` every test runs once per template (Playwright projects `dokuwiki`, `bootstrap3`, `white`, picked by the
   `X-E2E-Template` header; `--project white` for one); `templates.spec.ts` and `deeper.spec.ts` need it too.
 - In CI the workflow `extensions.yml` runs one job per set, nightly and on demand (with an optional `--grep`).
 

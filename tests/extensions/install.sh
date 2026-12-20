@@ -1,19 +1,23 @@
 #!/bin/sh
-# Installs the pinned external plugins and templates of each set (used.txt,
-# popular.txt; all sets without arguments) into $EXTENSIONS_DIR/<set>/{plugins,tpl}/<name>.
+# Installs the pinned external plugins and templates of each set (primary, popular;
+# all sets without arguments) from extensions.json into $EXTENSIONS_DIR/<set>/{plugins,tpl}/<name>.
 # A directory already at its pinned commit is kept; anything not in the list is removed.
 set -o errexit -o nounset
 
 HERE=$(dirname "$0")
-[ $# -gt 0 ] || set -- used popular
+[ $# -gt 0 ] || set -- primary popular
 for set in "$@"; do
-    LIST=$HERE/$set.txt
     DEST=${EXTENSIONS_DIR:-/extensions}/$set
     mkdir --parents "$DEST/plugins" "$DEST/tpl"
     keep=$(mktemp)
 
-    grep --invert-match --extended-regexp '^[[:space:]]*(#|$)' "$LIST" |
-    while read -r type name repo commit status _; do
+    # shellcheck disable=SC2016 # PHP, not shell
+    php -r '
+        $list = json_decode(file_get_contents($argv[2]), true, 512, JSON_THROW_ON_ERROR);
+        foreach ($list as $e) {
+            if ($e["set"] === $argv[1]) echo "$e[type] $e[name] $e[repo] $e[commit] $e[status]\n";
+        }' "$set" "$HERE/extensions.json" |
+    while read -r type name repo commit status; do
         case $type in
             plugin) dir=$DEST/plugins/$name ;;
             template) dir=$DEST/tpl/$name ;;

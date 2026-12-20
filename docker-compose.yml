@@ -43,7 +43,7 @@ services:
   # Throwaway wiki for the E2E tests: data/ and conf/ live in tmpfs and are
   # filled on every start the same way the PHPUnit bootstrap does it:
   # conf/ defaults + tests/conf, data from tests/data. lib/plugins and lib/tpl
-  # are tmpfs copies of the repo ones; DOKUWIKI_EXTENSIONS=used|popular adds that set's external
+  # are tmpfs copies of the repo ones; DOKUWIKI_EXTENSIONS=primary|popular adds that set's external
   # ones from the extensions volume, its example pages and tests/extensions/conf. data/log is shared
   # with e2e, which checks it after every test.
   wiki-e2e:
@@ -70,7 +70,7 @@ services:
       - /var/www/dokuwiki/lib/plugins
       - /var/www/dokuwiki/lib/tpl
 
-  # Installs the pinned external plugins and templates (tests/extensions/{used,popular}.txt)
+  # Installs the pinned external plugins and templates (tests/extensions/extensions.json)
   # into the extensions volume, outside the repo tree.
   extensions-install:
     <<: *php
