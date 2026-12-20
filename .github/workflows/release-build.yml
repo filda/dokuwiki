@@ -12,11 +12,17 @@ on:
       - main
   pull_request:
     paths:
+      - '.github/actions/setup-php/**'
       - '.github/release-archives.sh'
+      - '.github/release.php'
       - '.github/workflows/release-build.yml'
       - '.gitattributes'
       - 'composer.json'
       - 'composer.lock'
+      - 'docker/php/extensions'
+      - 'docker/php/php.ini'
+      - 'vendor/.htaccess'
+      - 'vendor/README'
   workflow_dispatch:
 
 permissions:
