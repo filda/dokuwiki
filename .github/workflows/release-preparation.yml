@@ -1,4 +1,5 @@
-# Manual: prepares a release commit (VERSION, $updateVersion, data/deleted.files) for the stable branch.
+# Manual: prepares a release commit (VERSION, data/deleted.files) for the stable branch.
+# $updateVersion is not changed: it is taken over from upstream only.
 # Creates a pull request to stable; the first release (no stable branch yet) is pushed directly.
 # A push to stable triggers release-build.yml.
 
@@ -6,6 +7,9 @@ name: "Release: Preparation 🚀"
 on:
   workflow_dispatch:
     inputs:
+      confirm:
+        description: 'Type "release DWA" to really prepare a release'
+        required: true
       type:
         description: 'What type of release is this?'
         required: true
@@ -32,6 +36,12 @@ jobs:
     name: Prepare Release
     runs-on: ubuntu-latest
     steps:
+      - name: Fail without confirmation
+        if: inputs.confirm != 'release DWA'
+        run: |
+          echo "::error::Type \"release DWA\" into the confirmation field to prepare a release"
+          exit 1
+
       - name: Fail if branch is not main
         if: github.ref != 'refs/heads/main'
         run: |
@@ -83,10 +93,7 @@ jobs:
             echo "first=1" >> "$GITHUB_ENV"
           fi
           echo '${{ env.next_raw }}' > VERSION
-          git add VERSION
-          # shellcheck disable=SC2016 # $updateVersion is PHP, not shell
-          sed -i 's/\$updateVersion = "[^"]*";/\$updateVersion = "${{ env.next_update }}";/' doku.php
-          git add doku.php data/deleted.files
+          git add VERSION data/deleted.files
           git commit --amend -m 'Release preparations for ${{ env.next_raw }}'
           git log -1
 
@@ -120,7 +127,6 @@ jobs:
             fix stuff and trigger the workflow again.
 
             * ${{ env.current_raw }} -> ${{ env.next_raw }}
-            * Update Version ${{ env.current_update }} -> ${{ env.next_update }}
 
             Before merging, make sure that the full CI run (nightly or manual) passes on `main`.
             After merging, the release workflow tags, builds and publishes the release.

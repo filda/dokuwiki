@@ -1,11 +1,22 @@
 # Push to stable (see release-preparation.yml): tags the release and publishes
-# the tgz/zip archives as a GitHub release.
+# the tgz/zip archives as a GitHub release, an RC as a pre-release.
+# Anywhere else (push to main = the latest channel, pull requests that touch the
+# build, manual runs on other branches) it only builds the archives and keeps each
+# as a workflow artifact.
 
 name: "Release: Tag, Build & Deploy"
 on:
   push:
     branches:
       - stable
+      - main
+  pull_request:
+    paths:
+      - '.github/release-archives.sh'
+      - '.github/workflows/release-build.yml'
+      - '.gitattributes'
+      - 'composer.json'
+      - 'composer.lock'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +26,7 @@ jobs:
 
   tag:
     name: Tag Release
+    if: github.ref == 'refs/heads/stable'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -55,6 +67,8 @@ jobs:
   build:
     name: Build Release
     needs: tag
+    # also when tag was skipped outside stable
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -68,17 +82,36 @@ jobs:
         run: composer install --no-dev --no-interaction --no-progress --prefer-dist
 
       - name: Prepare Environment
+        if: github.ref == 'refs/heads/stable'
         run: |
           php .github/release.php current >> "$GITHUB_ENV"
 
       - name: Build Archives
         run: .github/release-archives.sh "${{ env.current_file }}"
 
+      - name: Keep the test tgz
+        if: github.ref != 'refs/heads/stable'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dokuwiki-*.tgz
+          archive: false
+          retention-days: 7
+
+      - name: Keep the test zip
+        if: github.ref != 'refs/heads/stable'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dokuwiki-*.zip
+          archive: false
+          retention-days: 7
+
       - name: Release to Github
+        if: github.ref == 'refs/heads/stable'
         uses: softprops/action-gh-release@v3
         with:
           name: DokuWiki ${{ env.current_raw }} [${{ env.current_update }}]
           tag_name: release-${{ env.current_version }}
+          prerelease: ${{ env.current_type == 'rc' }}
           files: |
             dokuwiki-${{ env.current_file }}.tgz
             dokuwiki-${{ env.current_file }}.zip

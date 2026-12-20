@@ -1,8 +1,10 @@
 #!/bin/bash
-# Builds dokuwiki-<name>.tgz and .zip from HEAD plus vendor/, which is not in git.
-# Run after "composer install --no-dev". Usage: .github/release-archives.sh <name>
+# Builds dokuwiki-<name>.tgz and .zip from HEAD plus vendor/, which is not in git,
+# and checks what they contain.
+# Run after "composer install --no-dev". Usage: .github/release-archives.sh [<name>]
+# Without a name (outside a release) it builds dokuwiki-test-<short commit>.
 set -o errexit -o nounset -o pipefail
-name=$1
+name=${1:-test-$(git rev-parse --short=7 HEAD)}
 [[ -e vendor/autoload.php ]] || { echo "vendor/ is missing, run composer install --no-dev first" >&2; exit 1; }
 
 # files of the libraries that DokuWiki does not need at runtime
@@ -52,3 +54,22 @@ for format in tgz zip; do
         "$tree"
 done
 rm playground.txt
+
+# what a release must and must not contain
+for archive in "dokuwiki-$name.tgz" "dokuwiki-$name.zip"; do
+    if [[ $archive == *.zip ]]; then
+        files=$(unzip -Z1 "$archive")
+    else
+        files=$(tar --list --gzip --file "$archive")
+    fi
+    for path in doku.php vendor/autoload.php vendor/.htaccess data/pages/playground/playground.txt; do
+        grep --quiet --line-regexp --fixed-strings "dokuwiki-$name/$path" <<< "$files" ||
+            { echo "$archive lacks $path" >&2; exit 1; }
+    done
+    for path in tests/ docker/ vendor/bin/ composer.json phpcs.baseline.xml DEVELOPMENT.md docker-compose.yml; do
+        if grep --quiet "^dokuwiki-$name/$path" <<< "$files"; then
+            echo "$archive contains $path" >&2
+            exit 1
+        fi
+    done
+done
