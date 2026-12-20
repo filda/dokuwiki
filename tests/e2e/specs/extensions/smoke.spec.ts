@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { SET, logEntries, login, watchConsole } from './helpers';
 
-// Smoke tests for the external plugins of the set in tests/extensions/<set>.txt,
+// Smoke tests for the external plugins of the set in tests/extensions/extensions.json,
 // against its example pages from tests/extensions/data/<set>. Needs DOKUWIKI_EXTENSIONS=<set>.
 test.skip(!SET, 'needs DOKUWIKI_EXTENSIONS');
 
@@ -10,14 +10,8 @@ type Extension = { type: string; name: string; status: string };
 
 function extensions(): Extension[] {
     if (!SET) return [];
-    return readFileSync(`/extensions-tests/${SET}.txt`, 'utf8')
-        .split('\n')
-        .filter((line) => line.trim() && !line.trim().startsWith('#'))
-        .map((line) => {
-            const [type, name, , , status] = line.split(/\s+/);
-            return { type, name, status };
-        })
-        .filter((e) => e.status !== 'skip');
+    const list: (Extension & { set: string })[] = JSON.parse(readFileSync('/extensions-tests/extensions.json', 'utf8'));
+    return list.filter((e) => e.set === SET && e.status !== 'skip');
 }
 
 // What a plugin's example page must contain. Plugins without syntax are checked otherwise.

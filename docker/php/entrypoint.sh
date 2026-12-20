@@ -12,13 +12,13 @@ DEFAULT_CONF="acronyms.conf dokuwiki.php entities.conf interwiki.conf license.ph
 
 # E2E mode: data/ and conf/ are empty tmpfs mounts, fill them like the
 # PHPUnit bootstrap does: conf defaults + tests/conf, data from tests/data.
-# lib/plugins and lib/tpl get the repo ones. DOKUWIKI_EXTENSIONS=<set> (used,
+# lib/plugins and lib/tpl get the repo ones. DOKUWIKI_EXTENSIONS=<set> (primary,
 # popular) adds that set's external ones from tests/extensions/install.sh and its example pages.
 SET=${DOKUWIKI_EXTENSIONS:-}
 case $SET in
     ''|0) SET= ;;
-    used|popular) ;;
-    *) echo "dokuwiki-entrypoint: DOKUWIKI_EXTENSIONS must be used or popular, not '$SET'" >&2; exit 1 ;;
+    primary|popular) ;;
+    *) echo "dokuwiki-entrypoint: DOKUWIKI_EXTENSIONS must be primary or popular, not '$SET'" >&2; exit 1 ;;
 esac
 if [ "${DOKUWIKI_SEED:-0}" = 1 ]; then
     for f in $DEFAULT_CONF; do cp /seed/conf/$f "$DW/conf/"; done

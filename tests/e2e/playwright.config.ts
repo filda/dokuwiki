@@ -13,9 +13,9 @@ export default defineConfig({
         screenshot: 'only-on-failure',
         video: 'retain-on-failure',
     },
-    // With the used extensions installed, every test runs once per template
+    // With the primary extensions installed, every test runs once per template
     // (picked by a request header, see tests/extensions/conf/local.protected.php).
-    projects: (process.env.DOKUWIKI_EXTENSIONS === 'used' ? ['dokuwiki', 'bootstrap3', 'white'] : ['dokuwiki']).map(
+    projects: (process.env.DOKUWIKI_EXTENSIONS === 'primary' ? ['dokuwiki', 'bootstrap3', 'white'] : ['dokuwiki']).map(
         (tpl) => ({
             name: tpl,
             use: { ...devices['Desktop Chrome'], extraHTTPHeaders: { 'X-E2E-Template': tpl } },

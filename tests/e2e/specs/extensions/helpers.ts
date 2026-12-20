@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const LOG = '/wiki-log'; // data/log of wiki-e2e
 
-/** The extension set wiki-e2e runs with (tests/extensions/<set>.txt), or '' for none. */
+/** The extension set wiki-e2e runs with (set in tests/extensions/extensions.json), or '' for none. */
 export const SET = process.env.DOKUWIKI_EXTENSIONS === '0' ? '' : (process.env.DOKUWIKI_EXTENSIONS ?? '');
 
 /**
