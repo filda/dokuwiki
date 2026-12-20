@@ -1,11 +1,20 @@
 # Push to stable (see release-preparation.yml): tags the release and publishes
 # the tgz/zip archives as a GitHub release.
+# Anywhere else (pull requests that touch the build, manual runs on other branches)
+# it only builds and checks the archives and keeps them as a workflow artifact.
 
 name: "Release: Tag, Build & Deploy"
 on:
   push:
     branches:
       - stable
+  pull_request:
+    paths:
+      - '.github/release-archives.sh'
+      - '.github/workflows/release-build.yml'
+      - '.gitattributes'
+      - 'composer.json'
+      - 'composer.lock'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +24,7 @@ jobs:
 
   tag:
     name: Tag Release
+    if: github.ref == 'refs/heads/stable'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -55,6 +65,8 @@ jobs:
   build:
     name: Build Release
     needs: tag
+    # also when tag was skipped outside stable
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -68,13 +80,39 @@ jobs:
         run: composer install --no-dev --no-interaction --no-progress --prefer-dist
 
       - name: Prepare Environment
+        if: github.ref == 'refs/heads/stable'
         run: |
           php .github/release.php current >> "$GITHUB_ENV"
+
+      - name: Name a test build
+        if: github.ref != 'refs/heads/stable'
+        run: echo "current_file=test-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
       - name: Build Archives
         run: .github/release-archives.sh "${{ env.current_file }}"
 
+      - name: Check Archives
+        run: |
+          for f in dokuwiki-${{ env.current_file }}.tgz dokuwiki-${{ env.current_file }}.zip; do
+            if [[ $f == *.zip ]]; then files=$(unzip -Z1 "$f"); else files=$(tar --list --gzip --file "$f"); fi
+            for need in doku.php vendor/autoload.php vendor/.htaccess data/pages/playground/playground.txt; do
+              grep --quiet --line-regexp "dokuwiki-${{ env.current_file }}/$need" <<< "$files" || { echo "::error::$f lacks $need"; exit 1; }
+            done
+            for never in tests/ vendor/bin/ composer.json phpcs.baseline.xml; do
+              if grep --quiet "^dokuwiki-${{ env.current_file }}/$never" <<< "$files"; then echo "::error::$f contains $never"; exit 1; fi
+            done
+          done
+
+      - name: Keep a test build
+        if: github.ref != 'refs/heads/stable'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dokuwiki-${{ env.current_file }}
+          path: dokuwiki-${{ env.current_file }}.*
+          retention-days: 7
+
       - name: Release to Github
+        if: github.ref == 'refs/heads/stable'
         uses: softprops/action-gh-release@v3
         with:
           name: DokuWiki ${{ env.current_raw }} [${{ env.current_update }}]
