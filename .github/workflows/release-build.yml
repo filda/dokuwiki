@@ -1,13 +1,15 @@
 # Push to stable (see release-preparation.yml): tags the release and publishes
-# the tgz/zip archives as a GitHub release.
-# Anywhere else (pull requests that touch the build, manual runs on other branches)
-# it only builds the archives and keeps each as a workflow artifact.
+# the tgz/zip archives as a GitHub release, an RC as a pre-release.
+# Anywhere else (push to main = the latest channel, pull requests that touch the
+# build, manual runs on other branches) it only builds the archives and keeps each
+# as a workflow artifact.
 
 name: "Release: Tag, Build & Deploy"
 on:
   push:
     branches:
       - stable
+      - main
   pull_request:
     paths:
       - '.github/release-archives.sh'
@@ -109,6 +111,7 @@ jobs:
         with:
           name: DokuWiki ${{ env.current_raw }} [${{ env.current_update }}]
           tag_name: release-${{ env.current_version }}
+          prerelease: ${{ env.current_type == 'rc' }}
           files: |
             dokuwiki-${{ env.current_file }}.tgz
             dokuwiki-${{ env.current_file }}.zip
