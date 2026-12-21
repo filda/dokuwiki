@@ -185,7 +185,7 @@ class MapperTest extends DokuWikiTest
         $EVENT_HANDLER->register_hook('SITEMAP_PING', 'BEFORE', null, static function (Event $event) {
             /** @var array{ping_urls: array<string, string>} $data */
             $data = &$event->data;
-            $data['ping_urls'] = ['one' => 'http://ping.invalid/one', 'two' => 'http://ping.invalid/two'];
+            $data['ping_urls'] = ['one' => 'https://ping.invalid/one', 'two' => 'https://ping.invalid/two'];
         });
         $EVENT_HANDLER->register_hook('SITEMAP_PING', 'AFTER', null, static function () use (&$after) {
             $after = true;
@@ -198,12 +198,12 @@ class MapperTest extends DokuWikiTest
                 /** @var array{url: string} $data */
                 $data = &$event->data;
                 $requested[] = $data['url'];
-                $data['url'] = 'http://127.0.0.1:1/'; // closed port, fails at once
+                $data['url'] = 'https://127.0.0.1:1/'; // closed port, fails at once
             }
         );
 
         $this->assertTrue(Mapper::pingSearchEngines());
-        $this->assertSame(['http://ping.invalid/one', 'http://ping.invalid/two'], $requested);
+        $this->assertSame(['https://ping.invalid/one', 'https://ping.invalid/two'], $requested);
         $this->assertTrue($after);
     }
 
