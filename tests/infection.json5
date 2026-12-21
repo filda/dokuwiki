@@ -23,7 +23,8 @@
             "plugins/authad/"
         ]
     },
-    "bootstrap": "infection-bootstrap.php",
+    // relative to the working directory (the repo root), not to this file
+    "bootstrap": "tests/infection-bootstrap.php",
     "tmpDir": "/tmp/infection",
     "threads": 2,
     // seconds per mutant; mutants whose covering tests run longer are skipped
