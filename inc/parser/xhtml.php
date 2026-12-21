@@ -881,7 +881,7 @@ class Doku_Renderer_xhtml extends Doku_Renderer
      *
      * @param string $id pageid
      * @param string|null $name link name
-     * @param string|null $search adds search url param
+     * @param string|string[]|null $search adds search url param, one s[] per array item
      * @param bool $returnonly whether to return html or write to doc attribute
      * @param string $linktype type to set use of headings
      * @return void|string writes to doc attribute or returns html depends on $returnonly

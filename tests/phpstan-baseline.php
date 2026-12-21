@@ -14520,12 +14520,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$search of method Doku_Renderer_xhtml\\:\\:internallink\\(\\) expects string\\|null, array\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\$form of function html_sizechange\\(\\) has typehint with deprecated class Doku_Form\\:
 2019\\-07\\-14$#',
 	'identifier' => 'parameter.deprecatedClass',
@@ -17092,12 +17086,6 @@ $ignoreErrors[] = [
 	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
 	'identifier' => 'function.alreadyNarrowedType',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with non\\-falsy\\-string will always evaluate to false\\.$#',
-	'identifier' => 'function.impossibleType',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
 ];
 $ignoreErrors[] = [
