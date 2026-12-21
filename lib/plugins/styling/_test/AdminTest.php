@@ -84,7 +84,41 @@ class AdminTest extends DokuWikiTest
             $html
         );
         $this->assertStringContainsString('name="sectok"', $html);
-        $this->assertStringContainsString('name="run[save]"', $html);
+        $this->assertStringContainsString('<h1>Template Style Settings</h1>', $html);
+        $label = tpl_getLang('__text__') ?: 'Main text color';
+        $this->assertStringContainsString('<td><label for="tpl____text__">' . $label . '</label></td>', $html);
+        $this->assertStringContainsString(
+            '<p><button type="submit" name="run[preview]" class="btn_preview primary">Preview changes</button> ' .
+            '<button type="submit" name="run[reset]">Reset current changes</button></p>' .
+            '<p><button type="submit" name="run[save]" class="primary">Save changes</button></p>' .
+            '<p><button type="submit" name="run[revert]">Revert styles back to template\'s default</button></p>' .
+            '</form>',
+            $html
+        );
+    }
+
+    public function testFormShowsPreviewValues(): void
+    {
+        io_saveFile(
+            $this->previewIni,
+            "[replacements]\n__text__ = \"#a1b\"\n__background__ = \"x#abc\"\n__border__ = \"#abcd\"\n"
+        );
+        $html = $this->html($this->handle([]));
+
+        // short colors are expanded for the color input
+        $this->assertStringContainsString(
+            '<input type="color" name="tpl[__text__]" id="tpl____text__" value="#aa11bb"',
+            $html
+        );
+        // anything that is not exactly a color is edited as text
+        $this->assertStringContainsString(
+            '<input type="text" name="tpl[__background__]" id="tpl____background__" value="x#abc"',
+            $html
+        );
+        $this->assertStringContainsString(
+            '<input type="text" name="tpl[__border__]" id="tpl____border__" value="#abcd"',
+            $html
+        );
     }
 
     public function testPopupForm(): void
@@ -123,10 +157,28 @@ class AdminTest extends DokuWikiTest
         $this->assertStringNotContainsString('#111', $local);
         $this->assertSame('', file_get_contents($this->previewIni));
 
+        io_saveFile($this->previewIni, 'preview');
         $this->handle(['run' => ['revert' => '']]);
+        $this->assertSame('', file_get_contents($this->previewIni));
         $local = (string)file_get_contents($this->localIni);
         $this->assertStringNotContainsString('[replacements]', $local);
         $this->assertStringContainsString("[stylesheets]\nmy.css = screen", $local);
+    }
+
+    public function testSaveWritesTheWholeFile(): void
+    {
+        io_saveFile($this->localIni, "\n[stylesheets]\nmy.css = screen\n\n[replacements]\n__text__ = \"#111\"\n");
+
+        $this->handle(['run' => ['save' => ''], 'tpl' => ['__text__' => '#222']]);
+
+        $this->assertSame(
+            "[stylesheets]\nmy.css = screen\n\n" .
+            "[replacements]\n" .
+            ";These overwrites have been generated from the Template styling Admin interface\n" .
+            ";Any values in this section will be overwritten by that tool again\n" .
+            "__text__ = \"#222\"\n",
+            file_get_contents($this->localIni)
+        );
     }
 
     public function testActionsNeedSecurityToken(): void
