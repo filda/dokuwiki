@@ -40,4 +40,16 @@ class EventTest extends \DokuWikiTest
         Event::createAndTrigger('TESTTRIGGER', $data, [self::class, 'staticFunc']);
         $this->assertEquals(['test' => 'TEST'], $data);
     }
+
+    public function testHasHandlerForEvent(): void
+    {
+        global $EVENT_HANDLER;
+        $EVENT_HANDLER->register_hook('DWTEST_AFTER_ONLY', 'AFTER', null, static function () {
+        });
+
+        $this->assertTrue($EVENT_HANDLER->hasHandlerForEvent('DWTEST_AFTER_ONLY'));
+        $this->assertTrue($EVENT_HANDLER->hasHandlerForEvent('DWTEST_AFTER_ONLY', 'AFTER'));
+        $this->assertFalse($EVENT_HANDLER->hasHandlerForEvent('DWTEST_AFTER_ONLY', 'BEFORE'));
+        $this->assertFalse($EVENT_HANDLER->hasHandlerForEvent('DWTEST_NOTHING'));
+    }
 }

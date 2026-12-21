@@ -32,6 +32,11 @@ class DebugHelperTest extends DokuWikiTest
         DebugHelper::dbgDeprecatedFunction($alternative, 1, $thing);
     }
 
+    private function deprecatedWithDefaults(): void
+    {
+        DebugHelper::dbgDeprecatedFunction();
+    }
+
     private function wrapper(): void
     {
         DebugHelper::dbgDeprecatedFunction('', 2);
@@ -83,6 +88,29 @@ class DebugHelperTest extends DokuWikiTest
         $this->assertSame(self::class . '::testDeprecatedThingAndCallerOffset()', $this->events[1]['called']);
     }
 
+    public function testDefaultCallerOffset(): void
+    {
+        $this->listen();
+        $this->deprecatedWithDefaults();
+
+        $this->assertSame(self::class . '::deprecatedWithDefaults()', $this->events[0]['called']);
+        $this->assertSame(self::class . '::testDefaultCallerOffset()', $this->events[0]['caller']);
+        $this->assertSame('', $this->events[0]['alternative']);
+    }
+
+    public function testCalledFromInternalFunction(): void
+    {
+        $this->listen();
+        // the frame of a callback run by PHP itself has no file and line
+        $line = __LINE__ + 1;
+        array_map($this->deprecatedWithDefaults(...), [1]);
+
+        $this->assertSame(self::class . '::deprecatedWithDefaults()', $this->events[0]['called']);
+        $this->assertSame('array_map()', $this->events[0]['caller']);
+        $this->assertSame(__FILE__, $this->events[0]['file']);
+        $this->assertSame($line, $this->events[0]['line']);
+    }
+
     public function testDeprecatedProperty(): void
     {
         $this->listen();
@@ -104,6 +132,51 @@ class DebugHelperTest extends DokuWikiTest
             ['alternative' => 'alt()', 'called' => 'old()', 'caller' => 'caller()', 'file' => 'file.php', 'line' => 42],
             array_diff_key($this->events[0], ['trace' => true])
         );
+        // the trace starts at the caller of dbgCustomDeprecationEvent()
+        /** @var list<array{function: string}> $trace */
+        $trace = $this->events[0]['trace'];
+        $this->assertSame('testCustomEvent', $trace[0]['function']);
+    }
+
+    public function testListenersCanReplaceTheLogMessage(): void
+    {
+        global $EVENT_HANDLER;
+        $logged = [];
+        $after = 0;
+        $this->listen(); // prevents the default message
+        $collect = static function (Event $event) use (&$logged) {
+            /** @var array{facility: string, message: string} $data */
+            $data = $event->data;
+            if ($data['facility'] === Logger::LOG_DEPRECATED) $logged[] = $data['message'];
+            $event->preventDefault(); // nothing written to the log files
+        };
+        $EVENT_HANDLER->register_hook('LOGGER_DATA_FORMAT', 'BEFORE', null, $collect);
+        $EVENT_HANDLER->register_hook('INFO_DEPRECATION_LOG', 'AFTER', null, static function () use (&$after) {
+            $after++;
+        });
+
+        DebugHelper::dbgCustomDeprecationEvent('alt()', 'old()', 'caller()', 'file.php', 42);
+
+        $this->assertSame([], $logged);
+        $this->assertSame(1, $after);
+    }
+
+    public function testDefaultMessageIsWritten(): void
+    {
+        global $EVENT_HANDLER;
+        $logged = [];
+        $collect = static function (Event $event) use (&$logged) {
+            /** @var array{facility: string, message: string} $data */
+            $data = $event->data;
+            if ($data['facility'] === Logger::LOG_DEPRECATED) $logged[] = $data['message'];
+            $event->preventDefault(); // nothing written to the log files
+        };
+        $EVENT_HANDLER->register_hook('LOGGER_DATA_FORMAT', 'BEFORE', null, $collect);
+        if (!DebugHelper::isEnabled()) $this->markTestSkipped('deprecation log is disabled');
+
+        DebugHelper::dbgCustomDeprecationEvent('', 'other()', 'caller()', 'file.php', 7);
+
+        $this->assertSame(['other() is deprecated. It was called from caller() in file.php:7'], $logged);
     }
 
     public function testMessageIsLogged(): void
