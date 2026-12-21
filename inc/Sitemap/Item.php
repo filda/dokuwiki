@@ -40,7 +40,7 @@ class Item
      *                                 Valid values: always, hourly, daily, weekly, monthly, yearly, never.
      * @param float|string $priority   The priority of the item relative to other URLs on your site.
      *                                 Valid values range from 0.0 to 1.0.
-     * @return Item The sitemap item.
+     * @return Item|null The sitemap item, null when the page does not exist.
      */
     public static function createFromID($id, $changefreq = null, $priority = null)
     {

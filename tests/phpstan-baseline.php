@@ -10240,12 +10240,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Sitemap\\\\Item\\:\\:createFromID\\(\\) should return dokuwiki\\\\Sitemap\\\\Item but returns null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Property dokuwiki\\\\Sitemap\\\\Item\\:\\:\\$changefreq has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
@@ -10278,12 +10272,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'ping_urls\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Instanceof between dokuwiki\\\\Sitemap\\\\Item and dokuwiki\\\\Sitemap\\\\Item will always evaluate to true\\.$#',
-	'identifier' => 'instanceof.alwaysTrue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
 ];
