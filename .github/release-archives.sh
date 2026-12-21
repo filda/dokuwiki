@@ -31,13 +31,15 @@ trim=(
     'vendor/splitbrain/php-cli/apigen.neon'
 )
 
-# a tree of HEAD plus vendor/, built in a temporary index, so that git archive
-# applies export-ignore and the file modes the same way as for tracked files
+# a tree of HEAD plus vendor/ and the plugin compatibility list, built in a temporary
+# index, so that git archive applies export-ignore and the file modes the same way as
+# for tracked files
 index=$(mktemp)
 trap 'rm -f "$index"' EXIT
 export GIT_INDEX_FILE=$index
 git read-tree HEAD
 git add --force -- vendor "${trim[@]/#/:(glob,exclude)}"
+git update-index --add --cacheinfo "100644,$(git hash-object -w tests/extensions/extensions.json),data/extensions.json"
 tree=$(git write-tree)
 unset GIT_INDEX_FILE
 
@@ -62,7 +64,7 @@ for archive in "dokuwiki-$name.tgz" "dokuwiki-$name.zip"; do
     else
         files=$(tar --list --gzip --file "$archive")
     fi
-    for path in doku.php vendor/autoload.php vendor/.htaccess data/pages/playground/playground.txt; do
+    for path in doku.php vendor/autoload.php vendor/.htaccess data/extensions.json data/pages/playground/playground.txt; do
         grep --quiet --line-regexp --fixed-strings "dokuwiki-$name/$path" <<< "$files" ||
             { echo "$archive lacks $path" >&2; exit 1; }
     done

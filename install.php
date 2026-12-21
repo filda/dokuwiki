@@ -10,6 +10,7 @@
 
 </div>*/
 
+use dokuwiki\DistFiles;
 use dokuwiki\PassHash;
 
 if (!defined('DOKU_INC')) define('DOKU_INC', __DIR__ . '/');
@@ -486,6 +487,11 @@ EOT;
 
 EOT;
     $ok = $ok && fileWrite(DOKU_LOCAL . 'plugins.local.php', $output);
+
+    // the files of the fresh installation, for later upgrades; failing to write it is not fatal
+    if ($ok) {
+        DistFiles::write(__DIR__);
+    }
 
     return $ok;
 }

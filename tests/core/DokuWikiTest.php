@@ -222,6 +222,16 @@ abstract class DokuWikiTest extends TestCase
     }
 
     /**
+     * The temporary directory of the test run, for code that gets its paths as parameters
+     *
+     * @return string the value of TMP_DIR
+     */
+    protected static function getTmpDir(): string
+    {
+        return TMP_DIR;
+    }
+
+    /**
      * Allow for testing inaccessible methods (private or protected)
      *
      * This makes it easier to test protected methods without needing to create intermediate

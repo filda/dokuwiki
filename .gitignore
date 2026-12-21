@@ -90,3 +90,6 @@ tests/.phpunit.cache/
 tests/coverage/
 tests/infection/
 /tests/phpstan.neon
+
+# written by install.php, list of the files from the distribution archive
+/data/dist-files.sha256

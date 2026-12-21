@@ -2,11 +2,14 @@
 # Updates data/deleted.files (used by the upgrade plugin to remove obsolete files):
 # drops files that exist again and adds files deleted since the last release under
 # a "# removed on <date>" header. Base: origin/stable, before the first release the
-# fork point from origin/upstream. Adapted from upstream's deletedFiles workflow.
+# last upstream release (upstream's stable branch), so that switching from upstream
+# removes every file DWA no longer has. Adapted from upstream's deletedFiles workflow.
 # vendor/ is not in git but in the release (.github/release-archives.sh), so its
 # files count as present and are never listed. Needs composer install --no-dev.
 set -o errexit
-base=$(git rev-parse --quiet --verify origin/stable || git merge-base HEAD origin/upstream)
+base=$(git rev-parse --quiet --verify origin/stable || {
+    git fetch --quiet https://github.com/dokuwiki/dokuwiki.git stable && git rev-parse FETCH_HEAD
+})
 list=data/deleted.files
 
 # drop re-introduced files
