@@ -2,7 +2,9 @@
 # PHPUnit is skipped there when only lint configs/baselines, *.md files, JS or E2E-only files change,
 # and leaves out the tests that need the internet.
 # Manual: also code style and PHPStan. actionlint and oxlint/oxfmt on push and PRs that change workflows or JS/TS.
-# Nightly and manual: PHPUnit on 8.3-8.6 (8.6 may fail), PHPUnit on Windows (8.4) + Playwright E2E.
+# Nightly, manual and called by another workflow (workflow_call, e.g. before a release):
+# PHPUnit on 8.3-8.6 (8.6 may fail), PHPUnit on Windows (8.4) + Playwright E2E.
+# A call passes the commit to check in the input ref.
 # The nightly run is skipped when main got no commit in the last 26 hours.
 # PHP extensions and ini come from docker/php, same as the local Docker image.
 name: CI
@@ -14,6 +16,12 @@ on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Commit to check'
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -25,19 +33,19 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      # push and PR: by changed files; nightly: if main changed; manual: always
-      tests: ${{ github.event_name == 'schedule' && steps.recent.outputs.changed || (github.event_name == 'push' || github.event_name == 'pull_request') && steps.filter.outputs.tests || 'true' }}
+      # push and PR: by changed files; nightly: if main changed; manual and call: always
+      tests: ${{ inputs.ref == '' && github.event_name == 'schedule' && steps.recent.outputs.changed || inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && steps.filter.outputs.tests || 'true' }}
       workflows: ${{ steps.filter.outputs.workflows || 'false' }}
       scripts: ${{ steps.filter.outputs.scripts || 'false' }}
     steps:
-      - if: github.event_name == 'push' || github.event_name == 'schedule'
+      - if: inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'schedule')
         uses: actions/checkout@v7
       - id: recent
-        if: github.event_name == 'schedule'
+        if: inputs.ref == '' && github.event_name == 'schedule'
         # 26 hours so that a late-starting nightly run does not miss a commit
         run: echo "changed=$([ $(( $(date +%s) - $(git log -1 --format=%ct) )) -lt 93600 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - id: filter
-        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        if: inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request')
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           # true if any changed file is none of these
@@ -65,10 +73,12 @@ jobs:
 
   lint:
     name: Code style and PHPStan
-    if: github.event_name != 'schedule'
+    if: inputs.ref != '' || github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -85,6 +95,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - run: docker run --rm --volume "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
 
   scripts:
@@ -94,6 +106,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - run: docker compose --profile lint run --rm lint
 
   phpunit:
@@ -105,7 +119,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ${{ fromJSON((github.event_name == 'push' || github.event_name == 'pull_request') && '["8.4"]' || '["8.3","8.4","8.5","8.6"]') }}
+        php: ${{ fromJSON(inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && '["8.4"]' || '["8.3","8.4","8.5","8.6"]') }}
     services:
       mysql:
         image: mysql:5.7
@@ -122,6 +136,8 @@ jobs:
         ports: ['3128:3128']
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: ./.github/actions/setup-php
         with:
           php-version: ${{ matrix.php }}
@@ -133,15 +149,17 @@ jobs:
           for f in mysql pgsql proxy; do cp tests/$f.conf.php.dist tests/$f.conf.php; done
       # tests that need the internet (dokuwiki.org, W3C validator, remote HTTP) only nightly and manually:
       # from GitHub runners they can take 25 minutes
-      - run: composer test ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '-- --exclude-group internet' || '' }}
+      - run: composer test ${{ inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && '-- --exclude-group internet' || '' }}
 
   phpunit-windows:
     name: PHPUnit 8.4 Windows
     needs: changes
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.tests == 'true'
+    if: (inputs.ref != '' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.tests == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: ./.github/actions/setup-php
         with:
           php-version: '8.4'
@@ -153,10 +171,12 @@ jobs:
 
   e2e:
     needs: changes
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.tests == 'true'
+    if: (inputs.ref != '' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: ./.github/actions/setup-php
         with:
           php-version: '8.4'

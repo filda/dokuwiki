@@ -1,4 +1,5 @@
-# Nightly (an hour after ci.yml) and manual: E2E with each set of external plugins and templates,
+# Nightly (an hour after ci.yml), manual and called by another workflow (workflow_call with the
+# commit in the input ref, e.g. before a release): E2E with each set of external plugins and templates,
 # one job per set of tests/extensions/extensions.json: primary under every template, popular. Same commands as locally,
 # see DEVELOPMENT.md. Not on push or in pull requests. The nightly run is skipped when main
 # got no commit in the last 26 hours.
@@ -13,6 +14,12 @@ on:
         description: 'Only tests whose title matches (Playwright --grep), e.g. "plugin (move|tag)"'
         required: false
         default: ''
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Commit to check'
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -21,12 +28,12 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      run: ${{ github.event_name != 'schedule' && 'true' || steps.recent.outputs.changed }}
+      run: ${{ (inputs.ref != '' || github.event_name != 'schedule') && 'true' || steps.recent.outputs.changed }}
     steps:
-      - if: github.event_name == 'schedule'
+      - if: inputs.ref == '' && github.event_name == 'schedule'
         uses: actions/checkout@v7
       - id: recent
-        if: github.event_name == 'schedule'
+        if: inputs.ref == '' && github.event_name == 'schedule'
         # 26 hours so that a late-starting nightly run does not miss a commit
         run: echo "changed=$([ $(( $(date +%s) - $(git log -1 --format=%ct) )) -lt 93600 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
@@ -44,6 +51,8 @@ jobs:
       CI: '1'
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Keep the extensions outside the checkout
         # the runner context is not available in job-level env
