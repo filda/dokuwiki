@@ -44,7 +44,7 @@ class DistFiles
             if (!$file->isFile()) {
                 continue;
             }
-            $path = substr($file->getPathname(), strlen($root));
+            $path = str_replace('\\', '/', substr($file->getPathname(), strlen($root)));
             $files[$path] = hash_file('sha256', $file->getPathname());
         }
         ksort($files, SORT_STRING);

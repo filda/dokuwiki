@@ -28,8 +28,8 @@ jobs:
     outputs:
       # push and PR: by changed files; manual and call: always
       tests: ${{ inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && steps.filter.outputs.tests || 'true' }}
-      workflows: ${{ steps.filter.outputs.workflows || 'false' }}
-      scripts: ${{ steps.filter.outputs.scripts || 'false' }}
+      workflows: ${{ inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && steps.filter.outputs.workflows || 'true' }}
+      scripts: ${{ inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && steps.filter.outputs.scripts || 'true' }}
     steps:
       - if: inputs.ref == '' && github.event_name == 'push'
         uses: actions/checkout@v7
