@@ -1,8 +1,5 @@
-# Nightly (an hour after ci.yml), manual and called by another workflow (workflow_call with the
-# commit in the input ref, e.g. before a release): E2E with each set of external plugins and templates,
-# one job per set of tests/extensions/extensions.json: primary under every template, popular. Same commands as locally,
-# see DEVELOPMENT.md. Not on push or in pull requests. The nightly run is skipped when main
-# got no commit in the last 26 hours.
+# E2E against the external plugins and templates in tests/extensions/extensions.json, one job per set.
+# Too slow for every push, so it runs nightly, manually and when another workflow calls it for a commit.
 name: Extensions
 
 on:
