@@ -1,7 +1,5 @@
-# Manual: prepares a release commit (VERSION, data/deleted.files) for the stable branch.
-# $updateVersion is not changed: it is taken over from upstream only.
-# Creates a pull request to stable; the first release (no stable branch yet) is pushed directly.
-# A push to stable triggers release-build.yml.
+# Prepares the release commit for the stable branch; a push to stable triggers release-build.yml.
+# $updateVersion is not raised: it is taken over from upstream only.
 
 name: "Release: Preparation 🚀"
 on:
