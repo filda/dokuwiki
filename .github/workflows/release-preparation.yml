@@ -1,4 +1,5 @@
-# Prepares the release commit for the stable branch; a push to stable triggers release-build.yml.
+# Prepares the release commit for the stable branch once main passes the full checks and its
+# archive installs; a push to stable triggers release-build.yml.
 # $updateVersion is not raised: it is taken over from upstream only.
 
 name: "Release: Preparation 🚀"
@@ -25,13 +26,11 @@ on:
         required: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 
 jobs:
-  create:
-    name: Prepare Release
+  confirm:
+    name: Confirm
     runs-on: ubuntu-latest
     steps:
       - name: Fail without confirmation
@@ -46,6 +45,30 @@ jobs:
           echo "::error::This workflow should only be triggered on main"
           exit 1
 
+  ci:
+    needs: confirm
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.sha }}
+
+  extensions:
+    needs: confirm
+    uses: ./.github/workflows/extensions.yml
+    with:
+      ref: ${{ github.sha }}
+
+  create:
+    name: Prepare Release
+    needs: [ci, extensions]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -95,6 +118,11 @@ jobs:
           git commit --amend -m 'Release preparations for ${{ env.next_raw }}'
           git log -1
 
+      - name: Build and install the release archive
+        run: |
+          .github/release-archives.sh
+          .github/install-test.sh "dokuwiki-test-$(git rev-parse --short=7 HEAD).tgz"
+
       # a push made with GITHUB_TOKEN does not trigger workflows, so start the build explicitly
       - name: Push the first release directly to stable
         if: env.first
@@ -126,6 +154,6 @@ jobs:
 
             * ${{ env.current_raw }} -> ${{ env.next_raw }}
 
-            Before merging, make sure that the full CI run (nightly or manual) passes on `main`.
+            The full checks passed on ${{ github.sha }} and the archive installs.
             After merging, the release workflow tags, builds and publishes the release.
 
