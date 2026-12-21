@@ -2,11 +2,14 @@
 
 namespace dokuwiki\test\Action;
 
+use dokuwiki\Action\Authtoken;
 use dokuwiki\Action\Cancel;
 use dokuwiki\Action\Exception\ActionAbort;
 use dokuwiki\Action\Exception\ActionException;
+use dokuwiki\Action\Exception\ActionUserRequiredException;
 use dokuwiki\Action\Exception\FatalException;
 use dokuwiki\Action\Media;
+use dokuwiki\Action\ProfileDelete;
 use dokuwiki\Action\Redirect;
 use dokuwiki\Input\Input;
 use DokuWikiTest;
@@ -69,5 +72,49 @@ class ActionBaseTest extends DokuWikiTest
 
         $this->assertSame('A fatal error occured', $e->getMessage());
         $this->assertSame(500, $e->getCode());
+    }
+
+    /**
+     * The setter works, but the getter returns its argument instead of the setting
+     */
+    public function testDisplayToUserGetterReturnsTheArgument(): void
+    {
+        $e = new ActionException();
+
+        $this->assertTrue($e->displayToUser(true));
+        $this->assertTrue(self::getInaccessibleProperty($e, 'displayToUser'));
+        // upstream bug: the current setting is never returned
+        $this->assertNotTrue($e->displayToUser()); // null, despite the bool return type
+        $this->assertTrue(self::getInaccessibleProperty($e, 'displayToUser'));
+    }
+
+    /**
+     * @return array<string, array{class-string<\dokuwiki\Action\AbstractAction>}>
+     */
+    public static function userActionProvider(): array
+    {
+        return [
+            'authtoken' => [Authtoken::class],
+            'profile_delete' => [ProfileDelete::class],
+        ];
+    }
+
+    /**
+     * @param class-string<\dokuwiki\Action\AbstractAction> $class
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('userActionProvider')]
+    public function testUserActionsNeedALogin(string $class): void
+    {
+        global $INPUT;
+        unset($_SERVER['REMOTE_USER']);
+        $INPUT = new Input();
+
+        $this->expectException(ActionUserRequiredException::class);
+        (new $class())->checkPreconditions();
+    }
+
+    public function testAuthtokenNeedsNoPagePermission(): void
+    {
+        $this->assertSame(AUTH_NONE, (new Authtoken())->minimumPermission());
     }
 }

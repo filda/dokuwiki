@@ -5,7 +5,9 @@ namespace dokuwiki\test\Action;
 use dokuwiki\Action\Cancel;
 use dokuwiki\Action\Edit;
 use dokuwiki\Action\Recover;
+use dokuwiki\ChangeLog\PageChangeLog;
 use dokuwiki\Extension\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Editing, previewing, saving and reverting pages and handling their locks and drafts
@@ -334,6 +336,7 @@ class EditingTest extends ActionTestCase
 
         $this->assertSame('edit', $this->dispatchPost('save', ['wikitext' => 'zoosex']));
         $this->assertSame([$lang['wordblock']], $this->messages);
+        $this->assertSame(['error'], $this->messageLevels);
         $this->assertStringNotContainsString('zoosex', rawWiki(self::PAGE));
     }
 
@@ -354,7 +357,17 @@ class EditingTest extends ActionTestCase
         $this->assertSame('show', $this->dispatchPost('revert', ['rev' => (string)$rev]));
 
         $this->assertSame('good', rawWiki(self::PAGE));
-        $this->assertSame([sprintf($lang['restored'], dformat($rev))], $this->messages);
+        $this->assertSame([sprintf($lang['restored'], dformat($rev))], $this->messages);        $this->assertSame(['success'], $this->messageLevels);
+        $info = (new PageChangeLog(self::PAGE))->getRevisionInfo((int)filemtime(wikiFN(self::PAGE)));
+        $this->assertSame(DOKU_CHANGE_TYPE_REVERT, is_array($info) ? $info['type'] : null);
+    }
+
+    public function testRevertToMissingRevisionKeepsThePage(): void
+    {
+        $this->dispatchPost('revert', ['rev' => '1000']);
+
+        $this->assertStringContainsString('second', rawWiki(self::PAGE));
+        $this->assertSame([], $this->messages);
     }
 
     public function testRevertWithoutRevisionDeletesPage(): void
@@ -387,6 +400,38 @@ class EditingTest extends ActionTestCase
         $this->assertSame('edit', $this->dispatchPost('revert', ['rev' => (string)$rev]));
         $this->assertSame('clean', rawWiki(self::PAGE));
         $this->assertSame([$lang['wordblock']], $this->messages);
+        $this->assertSame(['error'], $this->messageLevels);
+    }
+
+    /**
+     * @return array<string, array{int, string}>
+     */
+    public static function lockMinutesProvider(): array
+    {
+        return [
+            '1.48 minutes left' => [89, '(1 min)'],
+            '1.52 minutes left' => [91, '(2 min)'],
+        ];
+    }
+
+    #[DataProvider('lockMinutesProvider')]
+    public function testLockedPageRoundsTheMinutesLeft(int $left, string $expected): void
+    {
+        global $conf;
+        $this->lockByOther();
+        touch(wikiLockFN(self::PAGE), time() - $conf['locktime'] + $left);
+        clearstatcache();
+
+        $this->dispatch('edit', ['id' => self::PAGE]);
+
+        $this->assertStringContainsString($expected, $this->content());
+    }
+
+    public function testSaveRedirectUrlKeepsThePage(): void
+    {
+        $urls = $this->redirects(fn() => $this->dispatchPost('save', ['wikitext' => 'text', 'hid' => 'my_section']));
+
+        $this->assertSame([wl(self::PAGE, '', true, '&') . '#my_section'], $urls);
     }
 
     public function testLockedPageShowsExpiry(): void
