@@ -1,12 +1,6 @@
-# Push to main and pull requests (drafts too): code style, PHPStan and PHPUnit on PHP 8.4 (the Docker default).
-# PHPUnit is skipped there when only lint configs/baselines, *.md files, JS or E2E-only files change,
-# and leaves out the tests that need the internet.
-# Manual: also code style and PHPStan. actionlint and oxlint/oxfmt on push and PRs that change workflows or JS/TS.
-# Nightly, manual and called by another workflow (workflow_call, e.g. before a release):
-# PHPUnit on 8.3-8.6 (8.6 may fail), PHPUnit on Windows (8.4) + Playwright E2E.
-# A call passes the commit to check in the input ref.
-# The nightly run is skipped when main got no commit in the last 26 hours.
-# PHP extensions and ini come from docker/php, same as the local Docker image.
+# Quick checks on every push and pull request; the full set (all PHP versions, Windows, E2E and the
+# tests that need the internet) nightly, manually and when another workflow calls it for a commit.
+# PHP extensions and ini come from docker/php, so CI matches the local Docker image.
 name: CI
 
 on:
