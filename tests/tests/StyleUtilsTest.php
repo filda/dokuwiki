@@ -15,10 +15,17 @@ class StyleUtilsTest extends DokuWikiTest
 
     private string $dir;
 
+    /** @var array<string, mixed> */
+    private array $cascade;
+
+    private string $template;
+
     public function setUp(): void
     {
         parent::setUp();
-        global $config_cascade;
+        global $config_cascade, $conf;
+        $this->cascade = $config_cascade;
+        $this->template = $conf['template'];
         $this->dir = TMP_DIR . '/styleutils/';
         io_mkdir_p($this->dir);
         $config_cascade['styleini'] = ['local' => [$this->dir . 'style.ini']];
@@ -27,7 +34,12 @@ class StyleUtilsTest extends DokuWikiTest
 
     public function tearDown(): void
     {
+        global $config_cascade, $conf;
         io_rmdir($this->dir, true);
+        // the styles are cached statically, don't leave our test styles to later tests
+        $config_cascade = $this->cascade;
+        $conf['template'] = $this->template;
+        (new StyleUtils('', false, true))->cssStyleini();
         parent::tearDown();
     }
 
