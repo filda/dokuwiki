@@ -1,10 +1,9 @@
 # E2E against the external plugins and templates in tests/extensions/extensions.json, one job per set.
-# Too slow for every push, so it runs nightly, manually and when another workflow calls it for a commit.
+# Too slow for every push, so it runs manually and when another workflow calls it for a commit,
+# e.g. the nightly dev promotion (release-dev.yml).
 name: Extensions
 
 on:
-  schedule:
-    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       grep:
@@ -22,22 +21,8 @@ permissions:
   contents: read
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      run: ${{ (inputs.ref != '' || github.event_name != 'schedule') && 'true' || steps.recent.outputs.changed }}
-    steps:
-      - if: inputs.ref == '' && github.event_name == 'schedule'
-        uses: actions/checkout@v7
-      - id: recent
-        if: inputs.ref == '' && github.event_name == 'schedule'
-        # 26 hours so that a late-starting nightly run does not miss a commit
-        run: echo "changed=$([ $(( $(date +%s) - $(git log -1 --format=%ct) )) -lt 93600 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
   e2e:
     name: E2E ${{ matrix.set }}
-    needs: changes
-    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

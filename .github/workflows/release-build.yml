@@ -1,8 +1,5 @@
-# Push to stable (see release-preparation.yml): tags the release and publishes
-# the tgz/zip archives as a GitHub release, an RC as a pre-release.
-# Anywhere else (push to main = the latest channel, pull requests that touch the
-# build, manual runs on other branches) it only builds the archives and keeps each
-# as a workflow artifact.
+# Builds the release archives and publishes them only from stable; anywhere else they are kept as
+# workflow artifacts for testing (the latest channel on main).
 
 name: "Release: Tag, Build & Deploy"
 on:

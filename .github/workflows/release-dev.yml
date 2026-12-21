@@ -1,0 +1,78 @@
+# Promotes a commit to a dev release once it passes the full checks and installs from its archive.
+# Nightly it promotes main when main has commits the tag dev does not; manually any commit.
+name: "Release: Dev"
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit, branch or tag to promote'
+        required: true
+        default: 'main'
+
+concurrency: release-dev
+
+permissions:
+  contents: read
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      promote: ${{ steps.commit.outputs.promote }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          fetch-depth: 0
+      - id: commit
+        run: |
+          commit=$(git rev-parse HEAD)
+          dev=$(git rev-parse --quiet --verify 'refs/tags/dev^{commit}' || true)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "promote=$([[ $GITHUB_EVENT_NAME == workflow_dispatch || $commit != "$dev" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: decide
+    if: needs.decide.outputs.promote == 'true'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.decide.outputs.commit }}
+
+  extensions:
+    needs: decide
+    if: needs.decide.outputs.promote == 'true'
+    uses: ./.github/workflows/extensions.yml
+    with:
+      ref: ${{ needs.decide.outputs.commit }}
+
+  release:
+    needs: [decide, ci, extensions]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.decide.outputs.commit }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.4'
+      - name: Install libraries
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist
+      - id: build
+        name: Build
+        run: .github/dev-build.sh >> "$GITHUB_OUTPUT"
+      - name: Install test
+        run: .github/install-test.sh "dokuwiki-${{ steps.build.outputs.name }}.tgz"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/dev-publish.sh "${{ steps.build.outputs.name }}" "${{ steps.build.outputs.version }}" "${{ needs.decide.outputs.commit }}"
