@@ -357,7 +357,8 @@ class EditingTest extends ActionTestCase
         $this->assertSame('show', $this->dispatchPost('revert', ['rev' => (string)$rev]));
 
         $this->assertSame('good', rawWiki(self::PAGE));
-        $this->assertSame([sprintf($lang['restored'], dformat($rev))], $this->messages);        $this->assertSame(['success'], $this->messageLevels);
+        $this->assertSame([sprintf($lang['restored'], dformat($rev))], $this->messages);
+        $this->assertSame(['success'], $this->messageLevels);
         $info = (new PageChangeLog(self::PAGE))->getRevisionInfo((int)filemtime(wikiFN(self::PAGE)));
         $this->assertSame(DOKU_CHANGE_TYPE_REVERT, is_array($info) ? $info['type'] : null);
     }
