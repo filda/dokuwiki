@@ -1,6 +1,6 @@
 # 6. Plugins and templates
 
-*17–19 December 2026*
+*17–22 December 2026*
 
 DokuWiki's own tests don't say whether a change breaks somebody's plugin, and plugins are half the reason
 to use DokuWiki. So we test them too, in a real browser.
@@ -17,8 +17,15 @@ The plugins' own PHPUnit tests stay out, as they are written for older PHPUnit v
 
 ## What we learned
 
-- **Some plugins are broken already.** They are marked `broken` with the reason, and the test expects
-  them to fail. When one starts to work, we hear about it.
+- **Some plugins are broken already.** They are marked `broken` with the reason. When one starts to work,
+  we hear about it.
+- **"Expected to fail" hides too much.** At first the test of a broken plugin could fail in any way, so a
+  second problem would have gone unnoticed. Filip asked if we would notice, and we would not. Now each
+  broken plugin lists its known errors, and the test fails on any other, or when a known one is gone.
+- **A green test may check nothing.** A few plugins had a test that never opened their page. Once it did,
+  one of them turned out to be broken. A plugin without a check of its own now fails.
+- **Flaky can mean the setup, not the plugin.** One broken plugin sometimes "worked", depending on whether
+  two steps of the test wiki's start fell into the same second.
 - **Real pages are a tempting test set.** We decided against it: a wiki collects things that don't belong
   in a public repository. A script only counted which plugin syntax is used, and the example pages were
   written from that.

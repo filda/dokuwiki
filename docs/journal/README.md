@@ -18,7 +18,7 @@ part or a problem worth remembering gets a new one.
 3. [PHPUnit 9 to 12](03-phpunit.md), one major version at a time (15–16 December)
 4. [Coverage](04-coverage.md): writing the missing tests (16–19 December)
 5. [Mutation testing](05-mutation-testing.md): do the tests notice a bug? (17–22 December)
-6. [Plugins and templates](06-extensions.md) of other people under test (17–19 December)
+6. [Plugins and templates](06-extensions.md) of other people under test (17–22 December)
 7. [Cleaning up the repository](07-repository.md): `tests/`, one `composer.json`, no `vendor/` (19–20 December)
 8. [Releases and compatible data](08-releases.md) (20–22 December)
 9. [Channel Upgrade](09-channel-upgrade.md): switching a wiki to DWA and back (20–22 December)
