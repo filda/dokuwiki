@@ -21,7 +21,7 @@ apart from generated autoload files and one stray config file.
 - **The move could have waited.** Merging the `composer.json` files and dropping `vendor/` prepared the
   release build. Renaming `_test/` didn't help anything at that point, we were just impatient. It touched
   over 400 files and every path that pointed to them, for a nicer name. A better time would have been
-  after the releases worked, right before the rewrite.
+  after the releases worked, right before the refactoring.
 - **Removed from git isn't removed from the product.** Upgrades delete the files listed in
   `data/deleted.files`, a list generated from git. It would have named every library, and upgrades would
   have deleted them. The generator now skips `vendor/`.

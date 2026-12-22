@@ -22,3 +22,4 @@ part or a problem worth remembering gets a new one.
 7. [Cleaning up the repository](07-repository.md): `tests/`, one `composer.json`, no `vendor/` (19–20 December)
 8. [Releases and compatible data](08-releases.md) (20–22 December)
 9. [Channel Upgrade](09-channel-upgrade.md): switching a wiki to DWA and back (20–22 December)
+10. [The first removals](10-first-removals.md): five plugins, and a warning before them (22–23 December)
