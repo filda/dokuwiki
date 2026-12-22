@@ -1,4 +1,5 @@
-# Promotes a commit to a dev release once it passes the full checks and installs from its archive.
+# Promotes a commit to a dev release once it passes the full checks, installs from its archive and
+# switches an upstream installation to it and back with Channel Upgrade.
 # Nightly it promotes main when main has commits the tag dev does not; manually any commit.
 name: "Release: Dev"
 
@@ -84,6 +85,11 @@ jobs:
         run: .github/install-test.sh "dokuwiki-$NAME.tgz"
         env:
           NAME: ${{ steps.build.outputs.name }}
+      - name: Upgrade cycle
+        run: .github/upgrade-cycle.sh "dokuwiki-$NAME.tgz"
+        env:
+          NAME: ${{ steps.build.outputs.name }}
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
