@@ -12,9 +12,7 @@ class PluginUtilsTest extends DokuWikiTest
             'authplain',
             'config',
             'info',
-            'popularity',
             'revert',
-            'safefnrecode',
             'usermanager',
         ];
 

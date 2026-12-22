@@ -321,8 +321,6 @@ $lang['i_allowreg']            = 'Salli käyttäjien rekisteröityminen';
 $lang['i_retry']               = 'Yritä uudelleen';
 $lang['i_license']             = 'Valitse lisenssi, jonka alle haluat sisältösi laittaa:';
 $lang['i_license_none']        = 'Älä näytä mitään lisenssitietoja';
-$lang['i_pop_field']           = 'Auta parantamaan DokuWikiä';
-$lang['i_pop_label']           = 'Lähetä kerran kuussa nimetöntä käyttäjätietoa DokuWikin kehittäjille';
 $lang['recent_global']         = 'Seuraat tällä hetkellä muutoksia nimiavaruuden <b>%s</b> sisällä. Voit myös <a href="%s">katsoa muutoksia koko wikissä</a>';
 $lang['years']                 = '%d vuotta sitten';
 $lang['months']                = '%d kuukautta sitten';

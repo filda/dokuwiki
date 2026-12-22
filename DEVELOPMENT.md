@@ -38,7 +38,7 @@ docker compose exec php composer infection -- /var/www/dokuwiki/lib/plugins/acl/
 
 Local PHPStan overrides go to the gitignored `tests/phpstan.neon` (`includes: [phpstan.neon.dist]`, e.g. `parameters: parallel: maximumNumberOfProcesses: 4`).
 
-The `authpdo` MySQL/PostgreSQL tests are skipped (no database). `general_html_test` is skipped when the W3C validator rate-limits.
+`general_html_test` is skipped when the W3C validator rate-limits.
 
 ## E2E (Playwright, `tests/e2e/specs/`)
 

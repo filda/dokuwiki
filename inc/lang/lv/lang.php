@@ -296,8 +296,6 @@ $lang['i_allowreg']            = 'Atļaut lietotājiem reģistrēties.';
 $lang['i_retry']               = 'Atkārtot';
 $lang['i_license']             = 'Ar kādu licenci saturs tiks publicēts:';
 $lang['i_license_none']        = 'Nerādīt nekādu licences informāciju';
-$lang['i_pop_field']           = 'Lūdzu palīdziet uzlabot DokuWiki';
-$lang['i_pop_label']           = 'Rezi mēnesī nosūtīt DokuWiki izstrādātājiem anonīmus lietošanas datus.';
 $lang['recent_global']         = 'Tu skati izmaiņas nodaļā <b>%s</b>. Ir iespējams <a href="%s">skatīt jaunākos grozījums visā viki</a>. ';
 $lang['years']                 = 'pirms %d gadiem';
 $lang['months']                = 'pirms %d mēnešiem';

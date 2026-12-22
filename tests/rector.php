@@ -30,7 +30,6 @@ use Rector\DeadCode\Rector\If_\RemoveDeadIfBlockRector;
 use Rector\DeadCode\Rector\If_\RemoveUnusedNonEmptyArrayBeforeForeachRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\StaticCall\RemoveParentCallWithoutParentRector;
-use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php81\Rector\FuncCall\NullToStrictStringFuncCallArgRector;
@@ -99,7 +98,6 @@ return static function (RectorConfig $rectorConfig): void {
         // third party libs, not yet moved to composer
         __DIR__ . '/../inc/DifferenceEngine.php',
         __DIR__ . '/../inc/JpegMeta.php',
-        __DIR__ . '/../lib/plugins/authad/adLDAP',
 
         // skip rules
         CompleteMissingIfElseBracketRector::class, // keep one-line guardians
@@ -115,7 +113,6 @@ return static function (RectorConfig $rectorConfig): void {
         RemoveUnusedConstructorParamRector::class, // see rectorphp/rector#8580
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class, // seems unreliable when checking on array keys
         RemoveAlwaysTrueIfConditionRector::class, // fails with if(defined(...)) constructs
-        RemoveUnreachableStatementRector::class, // fails GOTO in authpdo -> should be rewritten with exceptions
         ReturnNeverTypeRector::class,
         RemoveUselessParamTagRector::class, // keep doc blocks
         RemoveUselessVarTagRector::class, // keep doc blocks

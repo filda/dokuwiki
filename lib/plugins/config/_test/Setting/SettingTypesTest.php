@@ -295,9 +295,9 @@ class SettingTypesTest extends DokuWikiTest
         $this->assertTrue($setting->hasError());
         $this->assertSame(['Cannot load Auth Plugin "dwtestauth"'], $this->messages);
 
-        $conf['authtype'] = 'authad';
+        $conf['authtype'] = 'dwtestauth';
         $this->messages = [];
-        $setting = $this->setting(SettingAuthtype::class, 'authad');
+        $setting = $this->setting(SettingAuthtype::class, 'dwtestauth');
         $this->assertTrue($setting->update('authplain'));
         $this->assertSame(['Authentication system changed. Please re-login.'], $this->messages);
     }

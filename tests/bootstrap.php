@@ -37,9 +37,7 @@ $default_plugins = array(
     'config',
     'info',
     'plugin',
-    'popularity',
     'revert',
-    'safefnrecode',
     'usermanager'
 );
 

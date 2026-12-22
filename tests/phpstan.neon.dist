@@ -28,7 +28,6 @@ parameters:
             - ../lib/plugins/*/_test/data/*
             - ../lib/plugins/*/_test/testdata/*
         analyse:
-            - ../lib/plugins/authad/adLDAP/*   # bundled third-party libraries, scanned only
-            - core/phpQuery-onefile.php
+            - core/phpQuery-onefile.php        # bundled third-party library, scanned only
     bootstrapFiles:
         - phpstan-bootstrap.php

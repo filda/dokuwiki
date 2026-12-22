@@ -335,8 +335,6 @@ $lang['i_allowreg']            = 'Tillåt användare att registrera sig själva'
 $lang['i_retry']               = 'Försök igen';
 $lang['i_license']             = 'Vänligen välj licens du vill använda för ditt innehåll:';
 $lang['i_license_none']        = 'Visa ingen licensinformation';
-$lang['i_pop_field']           = 'Hjälp oss förbättra DokuWiki upplevelsen:';
-$lang['i_pop_label']           = 'Sänd anonym användarinformation en gång i månaden till DokuWikis utvecklare';
 $lang['recent_global']         = 'Du bevakar ändringar i namnrymden <b>%s</b>. Du kan också titta på <a href="%s">senaste ändringar för hela wikin</a>.';
 $lang['years']                 = '%d år sedan';
 $lang['months']                = '%d månader sedan';

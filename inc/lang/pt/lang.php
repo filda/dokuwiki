@@ -342,8 +342,6 @@ $lang['i_allowreg']            = 'Permitir aos utilizadores registarem-se sozinh
 $lang['i_retry']               = 'Repetir';
 $lang['i_license']             = 'Por favor escolha a licença sob a qual quer colocar o seu conteúdo:';
 $lang['i_license_none']        = 'Não mostrar nenhuma informação de licença';
-$lang['i_pop_field']           = 'Por favor ajude-nos a melhorar a experiência Dokuwiki:';
-$lang['i_pop_label']           = 'Uma vez por mês, enviar dados anônimos de uso para os desenvolvedores DokuWiki';
 $lang['recent_global']         = 'Você está vendo as alterações dentro do namespace <b>%s</b>. Também é possível ver as <a href="%s">modificações recentes no wiki inteiro</a>.';
 $lang['years']                 = '%d anos atrás';
 $lang['months']                = '%d meses atrás';

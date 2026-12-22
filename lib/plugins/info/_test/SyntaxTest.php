@@ -156,7 +156,7 @@ class SyntaxTest extends DokuWikiTest
     {
         $html = $this->render('hooks');
 
-        $this->assertStringContainsString('INDEXER_TASKS_RUN', $html);
+        $this->assertStringContainsString('AJAX_CALL_UNKNOWN', $html);
         $this->assertMatchesRegularExpression('/<li class="level2"><div class="li">[a-z_]+::\w+\(\)<\/div>/', $html);
     }
 
@@ -191,7 +191,7 @@ class SyntaxTest extends DokuWikiTest
 
         $hooks = $this->render('hooks');
         $this->assertMatchesRegularExpression(
-            '/<li class="level1"><div class="li">INDEXER_TASKS_RUN_\w+<\/div>\n<ol>\n<li class="level2">/',
+            '/<li class="level1"><div class="li">AJAX_CALL_UNKNOWN_\w+<\/div>\n<ol>\n<li class="level2">/',
             $hooks
         );
         $this->assertMatchesRegularExpression('/<\/div>\n<\/li>\n<\/ol>\n<\/li>\n/', $hooks);

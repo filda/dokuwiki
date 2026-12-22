@@ -322,8 +322,6 @@ $lang['i_allowreg']            = 'Permite utilizatorilor sa se inregistreze sing
 $lang['i_retry']               = 'Încearcă din nou';
 $lang['i_license']             = 'Te rugăm să alegi licența sub care dorești să publici conținutul:';
 $lang['i_license_none']        = 'Nu arăta nici o informație despre licență.';
-$lang['i_pop_field']           = 'Te rog, ajută-ne sa îmbunătățim experiența DokuWiki.';
-$lang['i_pop_label']           = 'Odată pe luna, trimite date către dezvoltatorii DokuWiki în mod anonim.';
 $lang['recent_global']         = 'În acest moment vizualizezi modificările în interiorul spațiului de nume <b>%s</b>. De asemenea poți <a href="%s">vizualiza modificările recente în întregului wiki-ul</a>.';
 $lang['years']                 = 'acum %d ani';
 $lang['months']                = 'acum %d luni';

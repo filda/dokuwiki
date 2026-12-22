@@ -35,6 +35,7 @@ $repository = [
         'tags' => ['test', 'alpha'],
         'types' => ['Syntax', 'Action'],
         'popularity' => 0.3,
+        'bundled' => true, // in upstream, which says nothing about this installation
         'compatible' => ['2025-05-14' => ['label' => 'Librarian', 'implicit' => false]],
     ],
     'dwtestbeta' => [

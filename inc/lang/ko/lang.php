@@ -332,8 +332,6 @@ $lang['i_allowreg']            = '사용자 자신이 등록할 수 있도록 �
 $lang['i_retry']               = '다시 시도';
 $lang['i_license']             = '내용을 배포하기 위한 라이선스를 선택하세요:';
 $lang['i_license_none']        = '라이선스 정보를 보여주지 않습니다';
-$lang['i_pop_field']           = '도쿠위키 경험을 개선하는 데 도움을 주세요:';
-$lang['i_pop_label']           = '한 달에 한 번씩, 도쿠위키 개발자에게 익명의 사용 데이터를 보냅니다';
 $lang['recent_global']         = '현재 <b>%s</b> 이름공간을 구독 중입니다. <a href="%s">전체 위키의 최근 바뀜도 볼 수</a> 있습니다.';
 $lang['years']                 = '%d년 전';
 $lang['months']                = '%d개월 전';

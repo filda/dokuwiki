@@ -375,8 +375,6 @@ $lang['i_allowreg']     = 'Leisti vartotojams registruotis patiems';
 $lang['i_retry']        = 'Bandykite dar kartą';
 $lang['i_license']      = 'Prašome pasirinkti licenciją, kuri bus taikoma wiki turiniui:';
 $lang['i_license_none'] = 'Nerodyti jokios licencijos informacijos';
-$lang['i_pop_field']    = 'Prašome padėti mums pagerinti DokuWiki patirtį:';
-$lang['i_pop_label']    = 'Kartą per mėnesį siųsti anoniminius naudojimo duomenis DokuWiki kūrėjams';
 
 $lang['recent_global'] = 'Šiuo metu stebite pakeitimus <b>%s</b> vardų erdvėje. Taip pat galite <a href="%s">žiūrėti visos wiki naujausius pakeitimus</a>.';
 $lang['years']         = 'prieš %d metus';

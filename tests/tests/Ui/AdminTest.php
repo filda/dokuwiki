@@ -69,7 +69,7 @@ class AdminTest extends \DokuWikiTest
         $this->assertStringStartsWith(
             '<div class="ui-admin">' . p_locale_xhtml('admin')
             . '<ul class="admin_tasks">' . implode('', array_map($this->item(...), $admin)) . '</ul>'
-            . '<ul class="admin_tasks">' . $this->item('popularity') . $this->item('revert') . '</ul>',
+            . '<ul class="admin_tasks">' . $this->item('revert') . '</ul>',
             $html
         );
         $this->assertStringNotContainsString('admin_plugins', $html);
@@ -82,7 +82,7 @@ class AdminTest extends \DokuWikiTest
         $html = $this->render(new Admin());
 
         $this->assertStringContainsString(
-            p_locale_xhtml('admin') . '<ul class="admin_tasks">' . $this->item('popularity') . $this->item('revert')
+            p_locale_xhtml('admin') . '<ul class="admin_tasks">' . $this->item('revert')
                 . '</ul>'
             . '<div id="admin__version">',
             $html

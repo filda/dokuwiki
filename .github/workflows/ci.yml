@@ -109,16 +109,6 @@ jobs:
       matrix:
         php: ${{ fromJSON(inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && '["8.4"]' || '["8.3","8.4","8.5","8.6"]') }}
     services:
-      mysql:
-        image: mysql:5.7
-        env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: yes
-        ports: ['3306:3306']
-      postgres:
-        image: postgres:latest
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
       squid:
         image: ubuntu/squid
         ports: ['3128:3128']
@@ -134,7 +124,7 @@ jobs:
           echo "::add-matcher::${{ runner.tool_cache }}/php.json"
           echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
           composer install --no-interaction --no-progress --prefer-dist
-          for f in mysql pgsql proxy; do cp tests/$f.conf.php.dist tests/$f.conf.php; done
+          cp tests/proxy.conf.php.dist tests/proxy.conf.php
       # tests that need the internet (dokuwiki.org, W3C validator, remote HTTP) only when called and manually:
       # from GitHub runners they can take 25 minutes
       - run: composer test ${{ inputs.ref == '' && (github.event_name == 'push' || github.event_name == 'pull_request') && '-- --exclude-group internet' || '' }}

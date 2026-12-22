@@ -323,8 +323,6 @@ $lang['i_allowreg']            = '訪問者自身でユーザー登録機能を�
 $lang['i_retry']               = '再試行';
 $lang['i_license']             = 'あなたが作成したコンテンツが属するライセンスを選択してください：';
 $lang['i_license_none']        = 'ライセンス情報を表示しません。';
-$lang['i_pop_field']           = 'Dokuwiki の内容の向上に協力して下さい：';
-$lang['i_pop_label']           = '月に一回、DokuWikiの開発者に匿名の使用データを送信する';
 $lang['recent_global']         = '現在、名前空間 <b>%s</b> 内の変更を閲覧中です。<a href="%s">Wiki全体の最近の変更の確認</a>もできます。';
 $lang['years']                 = '%d年前';
 $lang['months']                = '%dカ月前';

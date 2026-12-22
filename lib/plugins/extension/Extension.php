@@ -433,25 +433,21 @@ class Extension implements \Stringable
     /**
      * If the extension is bundled
      *
+     * The repository's bundled flag is not used, it describes the upstream release.
+     *
      * @return bool If the extension is bundled
      */
     public function isBundled()
     {
-        $this->loadRemoteInfo();
-        return $this->remoteInfo['bundled'] ?? in_array(
+        return in_array(
             $this->getId(),
             [
-                'authad',
-                'authldap',
-                'authpdo',
                 'authplain',
                 'acl',
                 'config',
                 'extension',
                 'info',
-                'popularity',
                 'revert',
-                'safefnrecode',
                 'styling',
                 'testing',
                 'usermanager',

@@ -329,8 +329,6 @@ $lang['i_allowreg']            = 'A felhasználók saját maguk is regisztrálha
 $lang['i_retry']               = 'Újra';
 $lang['i_license']             = 'Válassz licencet a feltöltött tartalomhoz:';
 $lang['i_license_none']        = 'Ne jelenítsen meg licencinformációt';
-$lang['i_pop_field']           = 'Kérjük, segíts a DokuWiki továbbfejlesztésében:';
-$lang['i_pop_label']           = 'Havonta egyszer névtelen üzenet küldése a DokuWiki fejlesztőinek';
 $lang['recent_global']         = 'Jelenleg csak a(z) <b>%s</b> névtér friss változásai látszanak. Megtekinthetők <a href="%s">a teljes wiki friss változásai</a> is.';
 $lang['years']                 = '%d évvel ezelőtt';
 $lang['months']                = '%d hónappal ezelőtt';

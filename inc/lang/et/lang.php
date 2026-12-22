@@ -306,8 +306,6 @@ $lang['i_allowreg']            = 'Luba kasutajail endid ise arvele võtta';
 $lang['i_retry']               = 'Proovi uuesti';
 $lang['i_license']             = 'Vali leping, mille alusel wiki sisu avaldatakse:';
 $lang['i_license_none']        = 'Ära näita mingit lepingu teavet';
-$lang['i_pop_field']           = 'Aitake meil täiendada DokuWiki kasutuskogemsut:';
-$lang['i_pop_label']           = 'Kord kuus, saada DokuWiki arendajatele anonüümseid kasutus andmeid.';
 $lang['recent_global']         = 'Uurid hetkel nimeruumi <b>%s</b> muudatusi. Võid uurida ka <a href="%s">kogu selle wiki</a> muudatusi.';
 $lang['years']                 = '%d aasta eest';
 $lang['months']                = '%d kuu eest';
