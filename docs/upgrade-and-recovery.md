@@ -1,4 +1,4 @@
-# Upgrade and recovery of DokuWiki NG
+# Upgrade and recovery
 
 ## Release channels
 
