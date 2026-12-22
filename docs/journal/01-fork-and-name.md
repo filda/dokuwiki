@@ -11,7 +11,7 @@ A rewrite from scratch would lose the plugins, and probably the data too. So we 
 - **The data stays compatible.** A wiki must be able to move to DWA and back to DokuWiki.
 - **No database**, not even SQLite.
 - **Plugins matter.** Some will need changes, but dropping the ecosystem is not an option.
-- **Safety net first.** No rewriting until the tests can tell us what we broke.
+- **Safety net first.** No refactoring until the tests can tell us what we broke.
 
 ## The fork
 

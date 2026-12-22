@@ -2,7 +2,7 @@
 
 *20–22 December 2026*
 
-Before rewriting anything, we wanted a way to get each change into a wiki quickly, and out again.
+Before changing the code itself, we wanted a way to get each change into a wiki quickly, and out again.
 
 ## The rule
 
