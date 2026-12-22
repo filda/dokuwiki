@@ -32,3 +32,5 @@ DEVELOPMENT.md export-ignore
 docker-compose.yml export-ignore
 /docker export-ignore
 /docker/** export-ignore
+/docs/journal export-ignore
+/docs/journal/** export-ignore
