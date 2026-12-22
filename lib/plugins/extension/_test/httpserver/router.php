@@ -100,6 +100,11 @@ if ($path === '/api.php') {
 } elseif ($path === '/attachment') {
     header('Content-Disposition: attachment; filename="../dwtestbeta.zip"');
     readfile("$dir/dwtestbeta.zip");
+} elseif ($path === '/generated/dwtestbeta.zip') {
+    // like GitHub: HTTP/1.0 clients get only a part of an archive that is not cached
+    $archive = (string)file_get_contents("$dir/dwtestbeta.zip");
+    $isHttp10 = ($_SERVER['SERVER_PROTOCOL'] ?? '') === 'HTTP/1.0';
+    echo $isHttp10 ? substr($archive, 0, intdiv(strlen($archive), 2)) : $archive;
 } elseif (str_starts_with($path, '/download/') && is_file("$dir/" . basename($path))) {
     readfile("$dir/" . basename($path));
 } else {

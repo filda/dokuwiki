@@ -284,6 +284,7 @@ class Installer
         // download
         $http = new DokuHTTPClient();
         $http->max_bodysize = 0;
+        $http->http = '1.1'; // GitHub cuts off archives it generates on the fly for HTTP/1.0 clients
         $http->keep_alive = false; // we do single ops here, no need for keep-alive
         $http->agent = 'DokuWiki HTTP Client (Extension Manager)';
 

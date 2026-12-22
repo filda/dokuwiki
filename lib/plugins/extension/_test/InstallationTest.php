@@ -134,6 +134,13 @@ class InstallationTest extends ExtensionTestCase
         $this->assertFileEquals(self::$archives . '/dwtestbeta.zip', $archive);
     }
 
+    public function testGeneratedArchiveIsComplete(): void
+    {
+        (new Installer())->installFromUrl('https://example.com/generated/dwtestbeta.zip');
+
+        $this->assertFileExists(DOKU_PLUGIN . 'dwtestbeta/style.css');
+    }
+
     public function testDownloadRejectsOtherSchemes(): void
     {
         $this->expectExtensionException('error_badurl');
