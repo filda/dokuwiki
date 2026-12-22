@@ -69,6 +69,8 @@ class XhtmlRendererDetailsTest extends DokuWikiTest
         $renderer->internallink('wiki:syntax', 'S', ['a b', 'c']);
         $renderer->internallink('wiki:syntax', 'S', 'one two');
         $conf['userewrite'] = 1;
+        // with useslash off, rewritten ids get ';' instead of ':' on Windows
+        $conf['useslash'] = 1;
         $renderer->internallink('wiki:syntax', 'S', ['a']);
 
         $link = static fn(string $url) => '<a href="' . $url . '" class="wikilink1" title="wiki:syntax"'
@@ -76,7 +78,7 @@ class XhtmlRendererDetailsTest extends DokuWikiTest
         $this->assertSame(
             $link('/doku.php?id=wiki:syntax&amp;s[]=a%20b&amp;s[]=c')
             . $link('/doku.php?id=wiki:syntax&amp;s=one%20two')
-            . $link('/wiki:syntax?s[]=a'),
+            . $link('/wiki/syntax?s[]=a'),
             $renderer->doc
         );
     }
