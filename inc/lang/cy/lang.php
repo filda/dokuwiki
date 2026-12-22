@@ -322,8 +322,6 @@ $lang['i_allowreg']            = 'Caniatáu defnyddwyr i gofrestru eu hunain';
 $lang['i_retry']               = 'Ailgeisio';
 $lang['i_license']             = 'Dewiswch y drwydded rydych chi am osod ar eich cynnwys:';
 $lang['i_license_none']        = 'Peidio â dangos unrhyw wybodaeth drwyddedu';
-$lang['i_pop_field']           = 'Plis, helpwch ni i wella\'r profiad o ddefnyddio DokuWiki:';
-$lang['i_pop_label']           = 'Anfon data defnydd anhysbys i ddatblygwyr DokuWiki unwaith y mis';
 
 $lang['recent_global']         = 'Yn bresennol, rydych chi\'n gwylio newidiadau tu fewn namespace <b>%s</b>. Gallwch chi hefyd <a href="%s">weld y newidiadau diweddar ar gyfer y wici cyfan</a>.'; //namespace
 

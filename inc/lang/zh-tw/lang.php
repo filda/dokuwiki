@@ -329,8 +329,6 @@ $lang['i_allowreg']            = '允許使用者自行註冊';
 $lang['i_retry']               = '重試';
 $lang['i_license']             = '請選擇您想要的內容發佈授權方式：';
 $lang['i_license_none']        = '不要顯示任何關於授權方式的訊息';
-$lang['i_pop_field']           = '請協助我們改進 Dokuwiki：';
-$lang['i_pop_label']           = '每月向 Dokuwiki 開發者發送匿名的使用數據';
 $lang['recent_global']         = '您正在閱讀分類名稱： <b>%s</b> 中的變更。您亦可觀看本 wiki <a href="%s">所有的最近更新</a>。';
 $lang['years']                 = '%d 年前';
 $lang['months']                = '%d 個月前';

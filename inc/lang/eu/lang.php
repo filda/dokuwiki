@@ -297,8 +297,6 @@ $lang['i_allowreg']            = 'Baimendu erabiltzaileei bere burua erregistrat
 $lang['i_retry']               = 'Berriz saiatu';
 $lang['i_license']             = 'Mesedez, aukeratu zein lizentzipean ezarri nahi duzun zure edukia:';
 $lang['i_license_none']        = 'Ez erakutsi lizentzia informaziorik';
-$lang['i_pop_field']           = 'Lagundu gaitzazu Dokuwiki esperientzia hobetzen:';
-$lang['i_pop_label']           = 'Hilean behin bidali erabilera datu anonimoak Dokuwiki garatzaileei';
 $lang['recent_global']         = 'Une honetan <b>%s</b> izen-espazioaren barneko aldaketak ikusten ari zara.<a href="%s"> Wiki osoaren azken aldaketak</a> ere ikusi ditzakezu.';
 $lang['years']                 = 'duela %d urte';
 $lang['months']                = 'duela %d hilabete';

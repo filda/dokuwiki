@@ -364,8 +364,6 @@ $lang['i_allowreg']            = 'Permettre aux utilisateurs de s\'enregistrer e
 $lang['i_retry']               = 'Réessayer';
 $lang['i_license']             = 'Veuillez choisir la licence sous laquelle vous souhaitez placer votre contenu :';
 $lang['i_license_none']        = 'Ne pas afficher d\'information de licence.';
-$lang['i_pop_field']           = 'Merci de nous aider à améliorer l\'expérience DokuWiki:';
-$lang['i_pop_label']           = 'Une fois par mois, envoyer des données d\'utilisation anonymes aux développeurs DokuWiki';
 $lang['recent_global']         = 'Vous êtes actuellement en train de regarder les modifications au sein de la catégorie <strong>%s</strong>. Vous pouvez également <a href="%s">afficher les derniers changements sur l\'ensemble du wiki</a>.';
 $lang['years']                 = 'il y a %d ans';
 $lang['months']                = 'il y a %d mois';

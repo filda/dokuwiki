@@ -1,10 +1,48 @@
-All documentation for DokuWiki is available online
+DWA - a fork of DokuWiki
+========================
+
+DWA is DokuWiki with modernized code. It reads and writes the same
+pages, media, history and configuration as DokuWiki, so a wiki can
+switch to DWA and back. It is in development: there are dev builds,
+no stable release yet.
+
+Releases, upgrading, switching from and to DokuWiki, and recovery:
+see docs/upgrade-and-recovery.md
+
+Everything else works as in DokuWiki, documented online
 at https://www.dokuwiki.org/
 
-For Installation Instructions see
-https://www.dokuwiki.org/install
+How the fork came to be and why, in short chapters:
+Fildo's Grimoire of Diabolicite Forking
+https://github.com/filda/dokuwiki/tree/main/docs/journal
+
+
+What DWA does not have
+----------------------
+
+Check this list before you switch a wiki from DokuWiki.
+
+Login through LDAP, Active Directory or a database
+  The plugins authldap, authad and authpdo are gone. If your wiki uses
+  one of them, nobody can log in after the switch. Channel Upgrade
+  warns about it. Instead: change the authentication before the
+  switch, or install a plugin made from the DokuWiki code; it is not
+  tested with DWA.
+
+Popularity feedback
+  The popularity plugin and the question about it in the installer are
+  gone. Nothing changes for the wiki itself.
+
+Renaming of files with the old "safe" encoding
+  The plugin safefnrecode is gone. It matters only to a wiki with the
+  setting fnencode = safe and files last touched by a DokuWiki older
+  than 2011-05-25 "Rincewind": their pages would not be found.
+  Instead: run such a wiki on DokuWiki first, it renames the files.
+
+After switching back to DokuWiki, all of this works again with the
+settings it had before.
+
 
 DokuWiki - 2004-2026 (c) Andreas Gohr <andi@splitbrain.org>
                          and the DokuWiki Community
 See COPYING and file headers for license info
-

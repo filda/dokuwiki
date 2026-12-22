@@ -112,7 +112,7 @@ class NoticeListTest extends ExtensionTestCase
         $this->assertSame([$this->lang('git')], Notice::list(Extension::createFromId('dwtestbeta'))[Notice::INFO]);
 
         $this->assertSame([], Notice::list(Extension::createFromId('authplain'))[Notice::INFO]);
-        $conf['authtype'] = 'authad';
+        $conf['authtype'] = 'dwtestauth';
         $this->assertSame([$this->lang('auth')], Notice::list(Extension::createFromId('authplain'))[Notice::INFO]);
     }
 

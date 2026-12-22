@@ -17,10 +17,7 @@
             "Feed/",
             "Subscriptions/",
             "Subscribe.php",
-            "Mailer.class.php",
-            "plugins/authpdo/",
-            "plugins/authldap/",
-            "plugins/authad/"
+            "Mailer.class.php"
         ]
     },
     // relative to the working directory (the repo root), not to this file

@@ -39,7 +39,6 @@
     <!-- 3rd party libs, these should be moved to composer some day -->
     <exclude-pattern>*/inc/DifferenceEngine.php</exclude-pattern>
     <exclude-pattern>*/inc/JpegMeta.php</exclude-pattern>
-    <exclude-pattern>*/lib/plugins/authad/adLDAP</exclude-pattern>
     <exclude-pattern>*/tests/core/phpQuery-onefile.php</exclude-pattern>
 
     <!-- rules on top of PSR-12 -->

@@ -323,8 +323,6 @@ $lang['i_allowreg']            = 'Cho phép người dùng tự đăng ký';
 $lang['i_retry']               = 'Thử lại';
 $lang['i_license']             = 'Vui lòng chọn giấy phép bạn muốn đặt nội dung của bạn dưới:';
 $lang['i_license_none']        = 'Không hiển thị bất kỳ thông tin giấy phép nào';
-$lang['i_pop_field']           = 'Vui lòng giúp chúng tôi cải thiện trải nghiệm DokuWiki:';
-$lang['i_pop_label']           = 'Mỗi tháng một lần, gửi dữ liệu sử dụng ẩn danh đến các nhà phát triển DokuWiki';
 $lang['recent_global']         = 'Bạn hiện đang xem những thay đổi bên trong không gian tên <b>%s</b>. Bạn cũng có thể <a href="%s">xem những thay đổi gần đây trên toàn bộ wiki</a>.';
 $lang['years']                 = '%d năm trước';
 $lang['months']                = '%d tháng trước';
