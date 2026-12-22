@@ -24,7 +24,7 @@ url=$(curl --silent https://api.github.com/repos/filda/dokuwiki/releases \
 # or upstream stable
 url=https://download.dokuwiki.org/src/dokuwiki/dokuwiki-stable.tgz
 
-curl --location --fail --output dokuwiki.tgz "$url"
+curl --location --proto-redir =https --fail --output dokuwiki.tgz "$url"
 tar --extract --gzip --file dokuwiki.tgz --strip-components=1
 rm dokuwiki.tgz install.php
 touch conf/local.php
