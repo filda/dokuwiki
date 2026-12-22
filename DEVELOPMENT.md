@@ -73,10 +73,13 @@ docker compose run --rm --no-deps --volume /path/to/data/pages:/pages:ro --entry
 - They go to the `extensions` volume (or `EXTENSIONS_DIR` in `.env`, outside the repo), so phpcs, PHPStan and the dev wiki never see them.
 - `wiki-e2e` has `lib/plugins` and `lib/tpl` in tmpfs too, seeded from the repo plus the set, and gets the set's example
   pages from `tests/extensions/data/<set>` and conf from `tests/extensions/conf`. `specs/extensions/` tests each plugin on
-  its page and fails on errors in `data/log` that point into it. A plugin marked `broken` is expected to fail.
+  its page and fails on errors in `data/log` that point into it. A plugin marked `broken` lists
+  its known problems in `errors` (parts of the messages): the test fails on any other problem and on a known one that is
+  gone. A plugin without a check fails, add one to the tables in `smoke.spec.ts`.
 - With `primary` every test runs once per template (Playwright projects `dokuwiki`, `bootstrap3`, `white`, picked by the
   `X-E2E-Template` header; `--project white` for one); `templates.spec.ts` and `deeper.spec.ts` need it too.
-- In CI the workflow `extensions.yml` runs one job per set, nightly and on demand (with an optional `--grep`).
+- In CI the workflow `extensions.yml` runs one job per set, nightly and on demand (with an optional `--grep`),
+  and puts the result of every extension into the job summary.
 
 ## JS and TS (oxlint, oxfmt)
 

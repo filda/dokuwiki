@@ -1,18 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { SET, logEntries, login, watchConsole } from './helpers';
+import { SET, extensions, logEntries, logSize, login, watchConsole } from './helpers';
 
 // Smoke tests for the external plugins of the set in tests/extensions/extensions.json,
 // against its example pages from tests/extensions/data/<set>. Needs DOKUWIKI_EXTENSIONS=<set>.
 test.skip(!SET, 'needs DOKUWIKI_EXTENSIONS');
-
-type Extension = { type: string; name: string; status: string };
-
-function extensions(): Extension[] {
-    if (!SET) return [];
-    const list: (Extension & { set: string })[] = JSON.parse(readFileSync('/extensions-tests/extensions.json', 'utf8'));
-    return list.filter((e) => e.set === SET && e.status !== 'skip');
-}
 
 // What a plugin's example page must contain. Plugins without syntax are checked otherwise.
 const rendered: Record<string, string> = {
@@ -65,51 +56,119 @@ const scripts: Record<string, string> = {
     shortcutkey: 'key_nsrandom',
 };
 
+// Admin pages: page name => what the plugin puts on it. They are only opened, nothing is submitted.
+const admin: Record<string, Record<string, string>> = {
+    advanced: {
+        advanced_config: '#plugin_advanced_config',
+        advanced_export: '#plugin_advanced_export',
+        advanced_import: '#plugin_advanced_export', // sic
+    },
+    loadskin: { loadskin: '#plugin__loadskin' },
+    move: { move_main: '.plugin_move_form, #plugin_move__progress' }, // progress while deeper.spec.ts moves pages
+    searchindex: { searchindex: '#plugin__searchindex' },
+    searchstats: { searchstats: '.plugin_searchstats_chart' },
+    upgrade: { upgrade: '#plugin__upgrade' },
+};
+
 // Raw syntax that must not survive rendering.
 const RAW =
     /<\/?(box|note|WRAP|wrap|todo|columns|newcolumn|blockquote|nspages|pagelist|hidden|menu|acmenu|mermaid|diagram|alert|panel)[\s>|]|~~[A-Z]+[^~]*~~|\{\{(NEWPAGE|tag>|topic>|gallery>|page>|navi>|pagehere|pagequery>|filelist>|backlinks>|yearbox>|statdisplay>|drawio>)/;
 
-for (const ext of extensions().filter((e) => e.type === 'plugin')) {
+for (const ext of extensions.filter((e) => e.type === 'plugin')) {
     test(`plugin ${ext.name}`, async ({ page, request }) => {
-        if (ext.status === 'broken') test.fail();
-        const errors = watchConsole(page);
+        const { name } = ext;
+        expect(
+            name in rendered || name in scripts || name in admin || name === 'mcp',
+            `${name} has no check, add one to smoke.spec.ts`,
+        ).toBe(true);
 
-        if (ext.name === 'copy2clipboard') {
+        const known = ext.errors ?? [];
+        expect(known.length > 0, 'errors in extensions.json belong to status broken').toBe(ext.status === 'broken');
+        const logStart = logSize('error');
+        const consoleErrors = watchConsole(page);
+        const problems: string[] = [];
+        const expectOutput = async (selector: string) => {
+            await expect(page.locator(`div.page ${selector}`).first())
+                .toBeAttached()
+                .catch(() => problems.push(`missing output: ${selector}`));
+        };
+        // the log is shared with all tests, only the entries since the start can come from this one
+        const found = (since: number) => [
+            ...new Set([
+                ...problems,
+                ...consoleErrors.map((e) => `console: ${e}`),
+                ...logEntries('error', `lib/plugins/${name}/`, true, since).map((e) => `error log: ${e}`),
+            ]),
+        ];
+        const goneErrors = () => known.filter((k) => !found(logStart).some((p) => p.includes(k)));
+
+        if (name === 'copy2clipboard') {
             // wiki-e2e is plain http, where browsers offer no navigator.clipboard
             await page.addInitScript(() =>
                 Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }),
             );
         }
-        if (ext.name in rendered) {
-            await page.goto(`/doku.php?id=extensions:${ext.name}`);
-            await expect(page.locator(`div.page ${rendered[ext.name]}`).first()).toBeAttached();
-            expect(await page.locator('div.page').innerText()).not.toMatch(RAW);
-            if (ext.name === 'dw2pdf') {
-                const pdf = await request.get(`/doku.php?id=extensions:dw2pdf&do=export_pdf`);
-                expect(pdf.headers()['content-type']).toBe('application/pdf');
+        if (name in rendered) {
+            await page.goto(`/doku.php?id=extensions:${name}`);
+            await expectOutput(rendered[name]);
+            const raw = (await page.locator('div.page').allInnerTexts()).join('\n').match(RAW);
+            if (raw) {
+                problems.push(`raw syntax: ${raw[0]}`);
             }
-        } else if (ext.name in scripts) {
+            if (name === 'dw2pdf') {
+                const pdf = await request.get(`/doku.php?id=extensions:dw2pdf&do=export_pdf`);
+                const type = pdf.headers()['content-type'];
+                if (type !== 'application/pdf') {
+                    problems.push(`PDF export has type ${type}`);
+                }
+            }
+            if (goneErrors().length) {
+                // Another test or the indexer may have filled the cache and got the errors. Only when needed,
+                // because a purge also hides errors that come from the instructions the indexer cached.
+                await page.goto(`/doku.php?id=extensions:${name}&purge=true`);
+            }
+        }
+        if (name in scripts) {
             const js = await (await request.get('/lib/exe/js.php')).text();
-            expect(js).toContain(scripts[ext.name]);
+            if (!js.includes(scripts[name])) {
+                problems.push(`missing in js.php: ${scripts[name]}`);
+            }
             await login(page);
             await page.goto('/doku.php?id=playground:playground&do=edit');
-        } else if (ext.name === 'mcp') {
+        }
+        if (name in admin) {
+            // loadskin's known error needs an anonymous visitor, searchstats a search to count
+            await page.goto('/doku.php?do=search&q=dokuwiki');
+            await login(page);
+            for (const [id, selector] of Object.entries(admin[name])) {
+                await page.goto(`/doku.php?do=admin&page=${id}`);
+                await expectOutput(selector);
+            }
+        }
+        if (name === 'mcp') {
             const res = await request.post('/lib/plugins/mcp/mcp.php', {
                 data: { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} },
             });
-            expect(res.status()).toBeLessThan(500);
-            expect((await res.json()).jsonrpc).toBe('2.0');
+            const body = await res.text();
+            if (res.status() >= 500 || !/"jsonrpc":\s*"2\.0"/.test(body)) {
+                problems.push(`initialize answers ${res.status()}: ${body.slice(0, 200)}`);
+            }
         }
 
-        const deprecated = logEntries('deprecated', `lib/plugins/${ext.name}/`).length;
-        if (deprecated) test.info().annotations.push({ type: 'deprecated', description: `${deprecated} calls` });
-        expect(errors, 'console errors').toEqual([]);
-        expect(logEntries('error', `lib/plugins/${ext.name}/`), 'error log').toEqual([]);
+        const deprecated = logEntries('deprecated', `lib/plugins/${name}/`).length;
+        if (deprecated) {
+            test.info().annotations.push({ type: 'deprecated', description: `${deprecated} calls` });
+        }
+        // new problems from the whole log: some only show up while the indexer or another test parses the page
+        const newProblems = found(0).filter((p) => !known.some((k) => p.includes(k)));
+        expect.soft(newProblems, `new problem in ${name}`).toEqual([]);
+        expect.soft(goneErrors(), `known error of ${name} is gone, update extensions.json`).toEqual([]);
     });
 }
 
 test('every admin page loads', async ({ page }) => {
     const errors = watchConsole(page);
+    const logStart = logSize('error');
     await login(page);
     await page.goto('/doku.php?do=admin');
     const ids = await page
@@ -121,4 +180,6 @@ test('every admin page loads', async ({ page }) => {
         await expect(page.locator('div.page'), id ?? '').toBeVisible();
     }
     expect(errors, 'console errors').toEqual([]);
+
+    expect([...new Set(logEntries('error', 'lib/plugins/', false, logStart))], 'error log').toEqual([]);
 });

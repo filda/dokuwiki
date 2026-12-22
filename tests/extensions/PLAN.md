@@ -10,7 +10,7 @@ There are two sets, each in its own `wiki-e2e`: `primary` (the plugins and templ
 
 Only the list, the scripts and example pages are in the repo. The external extensions and the production wiki data never are.
 
-- `extensions.json` pins each external extension to a full commit SHA, with its set (`primary`, `popular`), a status (`ok`, `broken` with the reason in `note`, or `skip`) and an optional `note`. Bundled plugins are not in it because they live in the repo. Versions are bumped deliberately, one commit per bump.
+- `extensions.json` pins each external extension to a full commit SHA, with its set (`primary`, `popular`), a status (`ok`, `broken` with the known problems in `errors` and the reason in `note`, or `skip`) and an optional `note`. Bundled plugins are not in it because they live in the repo. Versions are bumped deliberately, one commit per bump.
 - `install.sh` (service `extensions-install`) puts them into the Docker volume `extensions`, or a host path outside the repo in `EXTENSIONS_DIR`. phpcs, PHPStan, Infection, coverage and the dev wiki never see them.
 - `wiki-e2e` has `lib/plugins` and `lib/tpl` in tmpfs, filled from the repo and, with `DOKUWIKI_EXTENSIONS=<set>`, from that set in the volume.
 - Example pages that use the plugins live in `tests/extensions/data/<set>`, not in `tests/data`: the PHPUnit bootstrap seeds from there, so new pages would change index, search and namespace listings, and without the external plugins their syntax would only be raw text. `wiki-e2e` seeds them on top of `tests/data`.
@@ -21,9 +21,10 @@ Only the list, the scripts and example pages are in the repo. The external exten
 
 - The example pages cover each plugin's syntax with the parameters and plugin combinations we really use (see below). Each one is rendered. The test checks for a selector the plugin produces (e.g. `div.wrap_info`) and that the syntax did not stay as raw text.
 - Plugins the production wiki does not use (marked `unused in production` in the `note` of `extensions.json`, found by `usage.php`) get only a minimal test: the page renders and the log stays clean.
-- Plugins with an admin component (discussion, loadskin, move, searchindex, searchstats, upgrade and the bundled ones) get a test that the admin page loads. Nothing is submitted for `upgrade`.
+- Plugins with only an admin page (advanced, loadskin, move, searchindex, searchstats, upgrade) are checked for what they put on it; nothing is submitted. One more test opens every admin page, including those of the bundled plugins, and checks the error log.
+- A plugin without any check fails, so a new one can't be added without it.
 - Plugins without syntax (copy2clipboard, shortcutkey, dropfiles, mcp) are checked for their JS loading without console errors; `mcp` with one API call.
-- After every test, `data/log/error` is checked. A line pointing into `lib/plugins/<name>/` or `lib/tpl/<name>/` fails the test. `data/log/deprecated` does not fail tests but goes into the report as a map of what the legacy adapter has to cover.
+- After every test, `data/log/error` is checked. An entry caused by `lib/plugins/<name>/` or `lib/tpl/<name>/` fails the test, unless it is a known error. `data/log/deprecated` does not fail tests but goes into the report as a map of what the legacy adapter has to cover.
 
 **Real usage as the source of the examples:** a local script reads the production wiki data once and counts which plugins, parameters and combinations are used, for example `{{nspages}}` 40 times, 12 of them with `-exclude`. Only these counts leave the machine; no page content is copied, and the production data is not used by the tests themselves.
 
@@ -43,9 +44,9 @@ A new workflow runs nightly and on demand, optionally for selected plugins only.
 
 Known broken is the `status` column in the set's list:
 
-- `broken` makes the plugin's Playwright tests run with `test.fail()`. The nightly run stays green, and once the plugin starts working the test turns into an "unexpected pass", so the marker can't be forgotten.
+- `broken` lists the known problems in `errors`, as stable parts of the messages. The smoke test passes when it finds exactly those, so the nightly run stays green. A new problem fails it, and so does a known one that is gone, so the list can't be forgotten.
 - `skip` is for a plugin that is not installed at all (for example an unavailable source).
-- The job summary prints an `ok` / `broken` / `skip` table to show how much debt we carry.
+- The job summary prints a table with the expected status and the real result (`passed`, `failed`, `not run`) of each extension.
 
 ## Steps
 

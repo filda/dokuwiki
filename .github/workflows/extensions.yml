@@ -40,15 +40,6 @@ jobs:
         # the runner context is not available in job-level env
         run: echo "EXTENSIONS_DIR=$RUNNER_TEMP/extensions" >> "$GITHUB_ENV"
 
-      - name: Summary of extension status
-        run: |
-          {
-            echo '| Extension | Type | Status |'
-            echo '| --- | --- | --- |'
-            jq --raw-output --arg set "${{ matrix.set }}" \
-              '.[] | select(.set == $set) | "| \(.name) | \(.type) | \(.status) |"' tests/extensions/extensions.json
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/extensions
@@ -64,6 +55,32 @@ jobs:
         env:
           GREP: ${{ inputs.grep }}
         run: docker compose --profile e2e run --rm e2e ${GREP:+--grep "$GREP"}
+
+      - name: Summary of results
+        if: always()
+        # a plugin's result covers its smoke test and its tests in deeper.spec.ts, a template's its templates.spec.ts
+        run: |
+          report=tests/e2e/test-results/report.json
+          [ -f "$report" ] || report=/dev/null
+          {
+            echo '| Extension | Type | Expected | Result |'
+            echo '| --- | --- | --- | --- |'
+            jq --raw-output --arg set "$DOKUWIKI_EXTENSIONS" --slurpfile report "$report" '
+              [$report[] | .. | .specs? | arrays[] | {file, title, test: .tests[]}] as $runs
+              | .[] | select(.set == $set) | . as $ext
+              | [$runs[] | select(
+                  if $ext.type == "template" then
+                    (.file | endswith("templates.spec.ts")) and .test.projectName == $ext.name
+                  else
+                    .title == "plugin \($ext.name)"
+                    or ((.file | endswith("deeper.spec.ts")) and (.title | startswith("\($ext.name) ")))
+                  end
+                ) | .test.status] as $results
+              | (if any($results[]; . == "unexpected") then "failed"
+                 elif any($results[]; . == "expected" or . == "flaky") then "passed"
+                 else "not run" end) as $result
+              | "| \(.name) | \(.type) | \(.status) | \($result) |"' tests/extensions/extensions.json
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: wiki-e2e log
         if: failure()
