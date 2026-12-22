@@ -6,7 +6,11 @@ export default defineConfig({
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 1 : 0,
-    reporter: [['list'], ['html', { open: 'never' }]],
+    reporter: [
+        ['list'],
+        ['html', { open: 'never' }],
+        ['json', { outputFile: 'test-results/report.json' }], // for the job summary in extensions.yml
+    ],
     use: {
         baseURL: process.env.BASE_URL ?? 'http://localhost:8080',
         trace: 'retain-on-failure',

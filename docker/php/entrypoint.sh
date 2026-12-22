@@ -21,7 +21,8 @@ case $SET in
     *) echo "dokuwiki-entrypoint: DOKUWIKI_EXTENSIONS must be primary or popular, not '$SET'" >&2; exit 1 ;;
 esac
 if [ "${DOKUWIKI_SEED:-0}" = 1 ]; then
-    for f in $DEFAULT_CONF; do cp /seed/conf/$f "$DW/conf/"; done
+    # a conf file as new as the cache makes it stale, so what the indexer cached below would sometimes be redone
+    for f in $DEFAULT_CONF; do cp --preserve=timestamps /seed/conf/$f "$DW/conf/"; done
     cp --archive "$TEST_CONF/." "$DW/conf/"
     if [ -d "$DW/data/log" ]; then find "$DW/data/log" -mindepth 1 -delete; fi  # shared volume, survives restarts
     cp --archive /seed/data/. "$DW/data/"
