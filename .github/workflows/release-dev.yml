@@ -1,6 +1,8 @@
 # Promotes a commit to a dev release once it passes the full checks, installs from its archive and
 # switches an upstream installation to it and back with Channel Upgrade.
 # Nightly it promotes main when main has commits the tag dev does not; manually any commit.
+# A commit that is not in main gets the same checks, but nothing is published. If it changes the
+# workflows too, run this workflow from its branch, since they come from the branch it runs on.
 name: "Release: Dev"
 
 on:
@@ -9,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Commit, branch or tag to promote'
+        description: 'Commit, branch or tag to promote; only checked if it is not in main'
         required: true
         default: 'main'
 
@@ -24,6 +26,7 @@ jobs:
     outputs:
       commit: ${{ steps.commit.outputs.commit }}
       promote: ${{ steps.commit.outputs.promote }}
+      publish: ${{ steps.commit.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,6 +38,12 @@ jobs:
           dev=$(git rev-parse --quiet --verify 'refs/tags/dev^{commit}' || true)
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "promote=$([[ $GITHUB_EVENT_NAME == workflow_dispatch || $commit != "$dev" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor "$commit" origin/main; then
+              echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+              echo 'publish=false' >> "$GITHUB_OUTPUT"
+              echo "::notice::$commit is not in main, so it is only checked and not published"
+          fi
 
   ci:
     needs: decide
@@ -91,6 +100,7 @@ jobs:
           NAME: ${{ steps.build.outputs.name }}
           GITHUB_TOKEN: ${{ github.token }}
       - name: Publish
+        if: needs.decide.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ steps.build.outputs.name }}
@@ -105,6 +115,7 @@ jobs:
               gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" --field ref=refs/tags/dev --field sha="$COMMIT" > /dev/null
       # the newest 10 dev releases and all from the last 30 days stay
       - name: Delete old dev releases
+        if: needs.decide.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
