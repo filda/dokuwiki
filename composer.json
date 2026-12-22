@@ -32,7 +32,11 @@
         "ext-bcmath": "*",
         "ext-zlib": "*",
         "ext-bz2": "*",
-        "ext-xml": "*"
+        "ext-xml": "*",
+        "ext-ctype": "*",
+        "ext-filter": "*",
+        "ext-session": "*",
+        "ext-tokenizer": "*"
     },
     "require-dev": {
         "scotteh/php-dom-wrapper": "^3.0",
@@ -54,6 +58,8 @@
         }
     },
     "suggest": {
+        "ext-gd": "The gd extension is needed to resize and crop images, unless ImageMagick is configured",
+        "ext-openssl": "The openssl extension is needed for HTTPS requests, e.g. by the extension manager",
         "ext-mbstring": "The mbstring extension is highly recommended to speed up all UTF-8 handling",
         "ext-intl": "The intl extension allows for better locale specific sorting"
     },

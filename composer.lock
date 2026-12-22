@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "715db1dc46c213bbd1e0a2508599ac81",
+    "content-hash": "d0dc2cba99ffbb3fd3287b00d80786c8",
     "packages": [
         {
             "name": "aziraphale/email-address-validator",
@@ -5574,7 +5574,11 @@
         "ext-bcmath": "*",
         "ext-zlib": "*",
         "ext-bz2": "*",
-        "ext-xml": "*"
+        "ext-xml": "*",
+        "ext-ctype": "*",
+        "ext-filter": "*",
+        "ext-session": "*",
+        "ext-tokenizer": "*"
     },
     "platform-dev": {},
     "platform-overrides": {
