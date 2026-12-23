@@ -3,5 +3,5 @@ author Andreas Gohr
 email  andi@splitbrain.org
 date   2026-12-23
 name   Feed Export Plugin
-desc   Generates the RSS and Atom feeds of the wiki returned by feed.php
+desc   Placeholder: feed.php returns a feed saying that the export is missing
 url    https://www.dokuwiki.org/syndication

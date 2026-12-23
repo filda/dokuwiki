@@ -73,13 +73,6 @@ config:dontlog
 config:logretain
 config:sitemap
 config:feedplugin
-config:rss_type
-config:rss_linkto
-config:rss_content
-config:rss_media
-config:rss_update
-config:rss_show_summary
-config:rss_show_deleted
 config:updatecheck
 config:userewrite
 config:useslash

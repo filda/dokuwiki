@@ -2,33 +2,17 @@
 
 namespace dokuwiki\plugin\feedreader;
 
-use SimplePie\File;
-use SimplePie\SimplePie;
-
 /**
- * We override some methods of the original SimplePie class here
+ * Placeholder for plugins that read feeds, such as gallery: they get an exception they can handle
+ * instead of a missing class
  */
-class FeedParser extends SimplePie
+class FeedParser
 {
     /**
-     * Constructor. Set some defaults
+     * @throws \RuntimeException always
      */
     public function __construct()
     {
-        parent::__construct();
-        $this->enable_cache(false);
-        $this->registry->register(File::class, FeedParserFile::class);
-        $this->registry->register('Item', FeedParserItem::class);
-    }
-
-    /**
-     * Backward compatibility for older plugins
-     *
-     * phpcs:disable PSR1.Methods.CamelCapsMethodName.NotCamelCaps
-     * @param string $url
-     */
-    public function feed_url($url)
-    {
-        $this->set_feed_url($url);
+        throw new \RuntimeException((new \syntax_plugin_feedreader())->getLang('missing'));
     }
 }

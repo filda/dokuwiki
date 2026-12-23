@@ -158,16 +158,6 @@ $lang['logretain'] = 'How many days of logs to keep.';
 /* Syndication Settings */
 $lang['sitemap']           = 'Generate Google sitemap this often (in days). 0 to disable';
 $lang['feedplugin']        = 'Plugin that generates the feed of the wiki (feed.php)';
-$lang['rss_type']          = 'XML feed type';
-$lang['rss_linkto']        = 'XML feed links to';
-$lang['rss_content']       = 'What to display in the XML feed items?';
-$lang['rss_update']        = 'XML feed update interval (sec)';
-$lang['rss_show_summary']  = 'XML feed show summary in title';
-$lang['rss_show_deleted']  = 'XML feed Show deleted feeds';
-$lang['rss_media']         = 'What kind of changes should be listed in the XML feed?';
-$lang['rss_media_o_both']  = 'both';
-$lang['rss_media_o_pages'] = 'pages';
-$lang['rss_media_o_media'] = 'media';
 
 
 /* Advanced Options */
@@ -240,25 +230,6 @@ $lang['deaccent_o_2'] = 'romanize';
 $lang['gdlib_o_0'] = 'GD Lib not available';
 $lang['gdlib_o_1'] = 'Version 1.x';
 $lang['gdlib_o_2'] = 'Autodetection';
-
-/* rss_type options */
-$lang['rss_type_o_rss']   = 'RSS 0.91';
-$lang['rss_type_o_rss1']  = 'RSS 1.0';
-$lang['rss_type_o_rss2']  = 'RSS 2.0';
-$lang['rss_type_o_atom']  = 'Atom 0.3';
-$lang['rss_type_o_atom1'] = 'Atom 1.0';
-
-/* rss_content options */
-$lang['rss_content_o_abstract'] = 'Abstract';
-$lang['rss_content_o_diff']     = 'Unified Diff';
-$lang['rss_content_o_htmldiff'] = 'HTML formatted diff table';
-$lang['rss_content_o_html']     = 'Full HTML page content';
-
-/* rss_linkto options */
-$lang['rss_linkto_o_diff']    = 'difference view';
-$lang['rss_linkto_o_page']    = 'the revised page';
-$lang['rss_linkto_o_rev']     = 'list of revisions';
-$lang['rss_linkto_o_current'] = 'the current page';
 
 /* compression options */
 $lang['compression_o_0']   = 'none';

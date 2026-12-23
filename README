@@ -53,6 +53,19 @@ Flash
   Pages show a download link instead of a Flash movie, if the wiki
   allows swf files. Browsers cannot play them since 2021.
 
+RSS
+  Neither reading nor export of feeds works, the bundled plugins for it
+  are only placeholders. The settings rss_* are gone.
+  - The syntax {{rss>...}} shows a message and the address of the feed.
+  - feed.php returns a feed with a single entry saying that the export
+    is missing, so subscribers no longer learn about changes in the
+    wiki. Instead: subscribe to pages or namespaces by e-mail.
+  - The gallery plugin shows a message instead of a gallery made from
+    a feed. Galleries of images in the wiki work as before.
+  - Plugins that use the libraries SimplePie or UniversalFeedCreator
+    from DokuWiki need their own copy.
+  Another plugin can take over feed.php, see the setting feedplugin.
+
 Deprecated functions
   73 old PHP functions and classes are gone, those that neither DWA nor
   the plugins and templates it is tested with call: most html_* and

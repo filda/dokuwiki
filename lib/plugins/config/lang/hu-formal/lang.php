@@ -6,7 +6,6 @@
  * Moved here from inc/lang/hu-formal/lang.php, where these settings descriptions were added by mistake.
  */
 $lang['samesitecookie']        = 'A használandó samesite-sütiházirend. Üresen hagyva a böngésző dönti el.';
-$lang['rss_show_deleted']      = 'XML-hírfolyam Törölt hírfolyamok megjelenítése';
 $lang['search_nslimit']        = 'Keresés korlátozása a jelenlegi X névtérre. Ha egy mélyebb névtérről indít keresést, akkor az első X névtér szűrőként lesz felhasználva.';
 $lang['search_fragment']       = 'Alapértelmezett töredékes keresési viselkedés';
 $lang['defer_js']              = 'JavaScript futtatása a HTML-tartalom vizsgálata után. Ez javít a látszólagos betöltési sebességen, de bizonyos bővítményeknél nem kívánt viselkedést eredményezhet.';
