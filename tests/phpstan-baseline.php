@@ -1028,12 +1028,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ajax.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Ajax\\:\\:callSuggestions\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Ajax.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$haystack of function str_contains expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -10264,18 +10258,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'ping_urls\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Sitemap\\\\Mapper\\:\\:generate\\(\\) should return bool but returns mixed\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
@@ -10296,18 +10278,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$file of function io_saveFile expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$url of method dokuwiki\\\\HTTP\\\\HTTPClient\\:\\:get\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Part \\$name \\(mixed\\) of encapsed string cannot be cast to string\\.$#',
-	'identifier' => 'encapsedStringPart.nonString',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
 ];
@@ -13463,18 +13433,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/deprecated.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function ft_snippet\\(\\) has parameter \\$highlight with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function ft_snippet\\(\\) should return string but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function idx_getIndex\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -13529,30 +13487,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/deprecated.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function mail_quotedprintable_encode\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function mail_quotedprintable_encode\\(\\) has parameter \\$bEmulate_imap_8bit with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function mail_quotedprintable_encode\\(\\) has parameter \\$maxlen with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function mail_quotedprintable_encode\\(\\) has parameter \\$sText with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function obfuscate\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -13571,140 +13505,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/deprecated.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function p_sort_modes\\(\\) has parameter \\$a with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_sort_modes\\(\\) has parameter \\$b with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function ptln\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Base64\\:\\:__construct\\(\\) has parameter \\$data with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Client\\:\\:__construct\\(\\) has parameter \\$path with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Client\\:\\:__construct\\(\\) has parameter \\$port with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Client\\:\\:__construct\\(\\) has parameter \\$server with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Client\\:\\:__construct\\(\\) has parameter \\$timeout with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Client\\:\\:__construct\\(\\) has parameter \\$timeout_io with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_ClientMulticall\\:\\:__construct\\(\\) has parameter \\$path with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_ClientMulticall\\:\\:__construct\\(\\) has parameter \\$port with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_ClientMulticall\\:\\:__construct\\(\\) has parameter \\$server with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Date\\:\\:__construct\\(\\) has parameter \\$time with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Error\\:\\:__construct\\(\\) has parameter \\$code with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Error\\:\\:__construct\\(\\) has parameter \\$message with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Message\\:\\:__construct\\(\\) has parameter \\$message with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Request\\:\\:__construct\\(\\) has parameter \\$args with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Request\\:\\:__construct\\(\\) has parameter \\$method with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Server\\:\\:__construct\\(\\) has parameter \\$callbacks with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Server\\:\\:__construct\\(\\) has parameter \\$data with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Server\\:\\:__construct\\(\\) has parameter \\$wait with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Value\\:\\:__construct\\(\\) has parameter \\$data with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/deprecated.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method IXR_Value\\:\\:__construct\\(\\) has parameter \\$type with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/deprecated.php',
 ];
@@ -14232,12 +14034,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot call method show\\(\\) on array\\|dokuwiki\\\\Ui\\\\PageDiff\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Constant DOKU_URL not found\\.$#',
 	'identifier' => 'constant.notFound',
 	'count' => 1,
@@ -14250,80 +14046,14 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function html_backlinks\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function html_buildlist\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function html_conflict\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function html_debug\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_denied\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_diff\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_draft\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_edit\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_edit_form\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_edit_form\\(\\) has parameter \\$param with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_flashobject\\(\\) has parameter \\$atts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_flashobject\\(\\) has parameter \\$flashvars with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_flashobject\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
@@ -14340,19 +14070,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function html_index\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function html_li_default\\(\\) has parameter \\$item with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_li_index\\(\\) has parameter \\$item with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
@@ -14370,18 +14088,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function html_locked\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_login\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function html_mktocitem\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -14389,30 +14095,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Function html_msgarea\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_recent\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_register\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_resendpwd\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_revisions\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
@@ -14442,26 +14124,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function html_show\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_showrev\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function html_tabs\\(\\) has parameter \\$tabs with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_updateprofile\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
@@ -14492,12 +14156,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^PHPDoc tag @var with type Doku_Renderer_xhtml is not subtype of native type null\\.$#',
 	'identifier' => 'varTag.nativeType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\Ui\\\\Editor\\:\\:addTextarea\\(\\) expects array\\{wr\\: bool, media_manager\\: bool, target\\: string, intro_locale\\: string, form\\: dokuwiki\\\\Form\\\\Form\\}, array given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
@@ -15445,18 +15103,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function _media_file_diff\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function _media_file_diff\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function _media_get_display_param\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -15488,18 +15134,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Function media_details\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_diff\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_file_diff\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
@@ -15543,24 +15177,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function media_getuploadsize\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_image_diff\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_image_diff\\(\\) has parameter \\$l_size with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_image_diff\\(\\) has parameter \\$r_size with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
@@ -17713,12 +17329,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$width of function html_flashobject expects int, int\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$width of method Doku_Renderer_xhtml\\:\\:_video\\(\\) expects int, int\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -17728,12 +17338,6 @@ $ignoreErrors[] = [
 	'message' => '#^Parameter \\#3 \\$align of method Doku_Renderer_xhtml\\:\\:_getMediaLinkConf\\(\\) expects string, string\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$height of function html_flashobject expects int, int\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
 ];
 $ignoreErrors[] = [
@@ -18469,12 +18073,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function tpl_actiondropdown\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function tpl_favicon\\(\\) has parameter \\$types with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -18590,12 +18188,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Function tpl_mediaTree\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function tpl_subscribe\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
@@ -18829,282 +18421,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/toolbar.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function unicode_to_utf8\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function unicode_to_utf8\\(\\) has parameter \\$arr with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function unicode_to_utf8\\(\\) has parameter \\$strict with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf16be_to_utf8\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf16be_to_utf8\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_bad_replace\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_bad_replace\\(\\) has parameter \\$replace with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_bad_replace\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_basename\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_basename\\(\\) has parameter \\$path with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_basename\\(\\) has parameter \\$suffix with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_check\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_check\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_correctIdx\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_correctIdx\\(\\) has parameter \\$i with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_correctIdx\\(\\) has parameter \\$next with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_correctIdx\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_deaccent\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_deaccent\\(\\) has parameter \\$case with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_deaccent\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_isASCII\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_isASCII\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_ltrim\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_ltrim\\(\\) has parameter \\$charlist with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_ltrim\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_romanize\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_romanize\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_rtrim\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_rtrim\\(\\) has parameter \\$charlist with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_rtrim\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strip\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strip\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_stripspecials\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_stripspecials\\(\\) has parameter \\$additional with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_stripspecials\\(\\) has parameter \\$repl with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_stripspecials\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strlen\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strlen\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strpos\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strpos\\(\\) has parameter \\$haystack with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strpos\\(\\) has parameter \\$needle with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strpos\\(\\) has parameter \\$offset with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strtolower\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strtolower\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strtoupper\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_strtoupper\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function utf8_substr\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -19124,150 +18440,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Function utf8_substr\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_substr_replace\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_substr_replace\\(\\) has parameter \\$length with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_substr_replace\\(\\) has parameter \\$replacement with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_substr_replace\\(\\) has parameter \\$start with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_substr_replace\\(\\) has parameter \\$string with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_to_unicode\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_to_unicode\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_to_unicode\\(\\) has parameter \\$strict with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_to_utf16be\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_to_utf16be\\(\\) has parameter \\$bom with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_to_utf16be\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_tohtml\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_tohtml\\(\\) has parameter \\$all with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_tohtml\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_trim\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_trim\\(\\) has parameter \\$charlist with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_trim\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_ucfirst\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_ucfirst\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_ucwords\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_ucwords\\(\\) has parameter \\$str with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_unhtml\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_unhtml\\(\\) has parameter \\$enties with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/utf8.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function utf8_unhtml\\(\\) has parameter \\$str with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/utf8.php',
@@ -19989,7 +19161,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$ns of function media_upload expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
-	'count' => 2,
+	'count' => 1,
 	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
 ];
 $ignoreErrors[] = [
@@ -20009,18 +19181,6 @@ $ignoreErrors[] = [
 	'identifier' => 'constant.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../lib/exe/openapi.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 6,
-	'path' => __DIR__ . '/../lib/exe/opensearch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$conf might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 3,
-	'path' => __DIR__ . '/../lib/exe/opensearch.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',

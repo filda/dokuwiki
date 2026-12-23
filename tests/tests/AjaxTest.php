@@ -129,31 +129,6 @@ class AjaxTest extends DokuWikiTest
         $this->assertStringNotContainsString('<li>...</li>', $html);
     }
 
-    public function testSuggestionsAreShortUniqueAndSorted(): void
-    {
-        $pages = ['b:zeta' => '', 'a:zeta' => '', 'alpha' => '', 'c:beta' => ''];
-        for ($i = 1; $i <= 11; $i++) {
-            $pages[sprintf('d:gamma%02d', $i)] = '';
-        }
-        $pages['e:omega'] = '';
-        $this->fakeLookup($pages);
-
-        $json = json_decode($this->ajax('suggestions', [], ['q' => 'Some Query']), true, 512, JSON_THROW_ON_ERROR);
-        $this->assertIsArray($json);
-        $this->assertSame('some_query', $json[0]);
-        $this->assertSame('some_query', $this->looked('id'));
-
-        $expected = ['alpha', 'beta'];
-        for ($i = 1; $i <= 11; $i++) {
-            $expected[] = sprintf('gamma%02d', $i);
-        }
-        $expected[] = 'zeta';
-        // only the first 15 hits are used, so omega is missing, and zeta is listed once
-        $this->assertSame($expected, $json[1]);
-        $this->assertSame([], $json[2]);
-        $this->assertSame([], $json[3]);
-    }
-
     public function testLockReportsDraftErrors(): void
     {
         global $EVENT_HANDLER;

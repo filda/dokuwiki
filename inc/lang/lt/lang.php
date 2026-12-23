@@ -239,7 +239,6 @@ $lang['restored']        = 'atstatyta sena versija (%s)';
 $lang['external_edit']   = 'redaguoti papildomomis priemonėmis';
 $lang['summary']         = 'Redaguoti santrauką';
 $lang['unknowndate']     = 'Nežinoma data';
-$lang['noflash']         = '<a href="http://get.adobe.com/flashplayer">Adobe Flash Plugin</a> reikalingas šios medžiagos peržiūrai.';
 $lang['download']        = 'Atsisiųsti iškarpą';
 $lang['tools']           = 'Įrankiai';
 $lang['user_tools']      = 'Vartotojo įrankiai';

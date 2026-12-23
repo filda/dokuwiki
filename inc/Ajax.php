@@ -7,7 +7,6 @@ use dokuwiki\Search\MetadataSearch;
 use dokuwiki\Ui\MediaDiff;
 use dokuwiki\Ui\Index;
 use dokuwiki\Ui;
-use dokuwiki\Utf8\Sort;
 
 /**
  * Manage all builtin AJAX calls
@@ -82,43 +81,6 @@ class Ajax
             }
         }
         echo '</ul>';
-    }
-
-    /**
-     * Support OpenSearch suggestions
-     *
-     * @link   http://www.opensearch.org/Specifications/OpenSearch/Extensions/Suggestions/1.0
-     * @author Mike Frysinger <vapier@gentoo.org>
-     */
-    protected function callSuggestions()
-    {
-        global $INPUT;
-
-        $query = cleanID($INPUT->post->str('q'));
-        if (empty($query)) $query = cleanID($INPUT->get->str('q'));
-        if (empty($query)) return;
-
-        $data = (new MetadataSearch())->pageLookup($query);
-        if ($data === []) return;
-        $data = array_keys($data);
-
-        // limit results to 15 hits
-        $data = array_slice($data, 0, 15);
-        $data = array_map(trim(...), $data);
-        $data = array_map(noNS(...), $data);
-        $data = array_unique($data);
-        Sort::sort($data);
-
-        /* now construct a json */
-        $suggestions = [
-            $query, // the original query
-            $data, // some suggestions
-            [], // no description
-            [], // no urls
-        ];
-
-        header('Content-Type: application/x-suggestions+json');
-        echo json_encode($suggestions, JSON_THROW_ON_ERROR);
     }
 
     /**

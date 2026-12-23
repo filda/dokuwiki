@@ -18,7 +18,6 @@ class ajax_requests_test extends DokuWikiTest {
             // TODO: better logic and DOM walks
             // Call           | POST     |   regexp pattern to match
             [ 'linkwiz',      ['q' => ''], '/^<div class="odd type_d/' ],
-            [ 'suggestions',  ['q' => ''], null ],
             [ 'lock',         ['id' => ''], null ],
             [ 'draftdel',     ['id' => ''], null ],
             [ 'medians',      ['ns' => 'some:ns'], null ],

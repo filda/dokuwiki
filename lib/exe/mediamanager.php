@@ -54,18 +54,6 @@ if ($AUTH < AUTH_READ && !$fullscreen) {
     die($lang['accessdenied']);
 }
 
-// handle flash upload
-if (isset($_FILES['Filedata'])) {
-    $_FILES['upload'] =& $_FILES['Filedata'];
-    $JUMPTO = media_upload($NS, $AUTH);
-    if ($JUMPTO == false) {
-        http_status(400);
-        echo 'Upload failed';
-    }
-    echo 'ok';
-    exit;
-}
-
 // give info on PHP caught upload errors
 if (!empty($_FILES['upload']['error'])) {
     match ($_FILES['upload']['error']) {

@@ -220,7 +220,6 @@ $lang['created']               = 'creat';
 $lang['restored']              = 'versiune veche restaurată (%s)';
 $lang['external_edit']         = 'editare externă';
 $lang['summary']               = 'Editează sumarul';
-$lang['noflash']               = 'Extensia <a href="http://get.adobe.com/flashplayer">Adobe Flash Plugin</a> este necesară pentru afișarea corectă a conținutului.';
 $lang['download']              = 'Bloc descărcări';
 $lang['tools']                 = 'Unelte';
 $lang['user_tools']            = 'Unelte utilizator';

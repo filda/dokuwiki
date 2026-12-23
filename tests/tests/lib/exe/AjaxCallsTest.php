@@ -52,14 +52,6 @@ class AjaxCallsTest extends DokuWikiTest
         $this->assertStringContainsString('>Formatting Syntax</a>', $this->call(['call' => 'qsearch', 'q' => 'synt']));
     }
 
-    public function testSuggestions(): void
-    {
-        $json = json_decode($this->call(['call' => 'suggestions', 'q' => 'Wiki']), true, 512, JSON_THROW_ON_ERROR);
-
-        $this->assertSame(['wiki', ['dokuwiki'], [], []], $json);
-        $this->assertSame('', $this->call(['call' => 'suggestions', 'q' => 'nosuchpageanywhere']));
-    }
-
     public function testLinkWizardListsNamespace(): void
     {
         global $lang;

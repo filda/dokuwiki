@@ -212,7 +212,6 @@ $lang['created']               = 'دروست کراوە';
 $lang['restored']              = 'پێداچوونەوەی کۆن گەڕێندرایەوە (%s)';
 $lang['external_edit']         = 'بژارکردنی دەرەکی';
 $lang['summary']               = 'بژارکردنی کورتە';
-$lang['noflash']               = '<a href="http://get.adobe.com/flashplayer">زیادکراوەی ئادۆبی فلاش</a> پێویستە بۆ نیشاندانی ئەم ناوەڕۆکە.';
 $lang['download']              = 'داگرتنی پارچەی بچوک';
 $lang['tools']                 = 'ئامێرەکان';
 $lang['user_tools']            = 'ئامێرەکانی بەکارهێنەر';

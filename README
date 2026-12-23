@@ -39,6 +39,27 @@ Renaming of files with the old "safe" encoding
   than 2011-05-25 "Rincewind": their pages would not be found.
   Instead: run such a wiki on DokuWiki first, it renames the files.
 
+OpenSearch
+  Browsers no longer offer the wiki as a search engine. Searching in
+  the wiki works as before. Instead: add the address
+  doku.php?do=search&id=%s as a search engine in the browser.
+
+Notifying search engines about a new sitemap
+  DWA does not send the address of the sitemap to Google and Yandex.
+  Google stopped accepting it in 2023. The sitemap itself stays.
+  Instead: enter its address in robots.txt.
+
+Flash
+  Pages show a download link instead of a Flash movie, if the wiki
+  allows swf files. Browsers cannot play them since 2021.
+
+Deprecated functions
+  73 old PHP functions and classes are gone, those that neither DWA nor
+  the plugins and templates it is tested with call: most html_* and
+  utf8_* functions, the IXR_* classes and a few more. Another plugin or
+  template that still calls one stops with an error. Instead: update
+  it; they are marked as deprecated in DokuWiki, too.
+
 After switching back to DokuWiki, all of this works again with the
 settings it had before.
 

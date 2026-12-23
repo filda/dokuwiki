@@ -249,7 +249,6 @@ $lang['restored']              = 'versione precedente ripristinata (%s)';
 $lang['external_edit']         = 'modifica esterna';
 $lang['summary']               = 'Oggetto della modifica';
 $lang['unknowndate']           = 'Data sconosciuta';
-$lang['noflash']               = 'E\' necessario <a href="http://get.adobe.com/flashplayer">il plugin Adobe Flash</a> per visualizzare questo contenuto.';
 $lang['download']              = 'Scarica il frammento';
 $lang['tools']                 = 'Strumenti';
 $lang['user_tools']            = 'Strumenti Utente';

@@ -232,7 +232,6 @@ $lang['restored']              = 'відновлено стару ревізію
 $lang['external_edit']         = 'зовнішнє редагування';
 $lang['summary']               = 'Підсумок змін';
 $lang['unknowndate']           = 'Невідома дата';
-$lang['noflash']               = 'Для перегляду цієї сторінки необхідно встановити <a href="http://get.adobe.com/flashplayer">Adobe Flash Plugin</a>.';
 $lang['download']              = 'Завантажити фрагмент';
 $lang['tools']                 = 'Налаштування';
 $lang['user_tools']            = 'Користувальницькі налаштування';

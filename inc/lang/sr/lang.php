@@ -216,7 +216,6 @@ $lang['created']               = 'направљено';
 $lang['restored']              = 'стара верзија повраћена (%s)';
 $lang['external_edit']         = 'спољна измена';
 $lang['summary']               = 'Сажетак измене';
-$lang['noflash']               = 'За приказивање ове врсте материјала потребан вам је <a href="http://get.adobe.com/flashplayer">Adobe Flash Plugin</a>.';
 $lang['download']              = 'Преузми снипет';
 $lang['tools']                 = 'Алатке';
 $lang['user_tools']            = 'Корисничке алатке';

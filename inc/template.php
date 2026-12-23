@@ -15,8 +15,6 @@ use dokuwiki\Ui\Admin;
 use dokuwiki\StyleUtils;
 use dokuwiki\Menu\Item\AbstractItem;
 use dokuwiki\Form\Form;
-use dokuwiki\Menu\MobileMenu;
-use dokuwiki\Ui\Subscribe;
 use dokuwiki\Extension\AdminPlugin;
 use dokuwiki\Extension\Event;
 use dokuwiki\File\PageResolver;
@@ -249,15 +247,6 @@ function tpl_metaheaders($alt = true)
 
     // the usual stuff
     $head['meta'][] = ['name' => 'generator', 'content' => 'DokuWiki'];
-    if (actionOK('search')) {
-        $head['link'][] = [
-            'rel' => 'search',
-            'type' => 'application/opensearchdescription+xml',
-            'href' => DOKU_BASE . 'lib/exe/opensearch.php',
-            'title' => $conf['title']
-        ];
-    }
-
     $head['link'][] = ['rel' => 'start', 'href' => DOKU_BASE];
     if (actionOK('index')) {
         $head['link'][] = [
@@ -1578,24 +1567,6 @@ function tpl_mediaTree()
 }
 
 /**
- * Print a dropdown menu with all DokuWiki actions
- *
- * Note: this will not use any pretty URLs
- *
- * @param string $empty empty option label
- * @param string $button submit button label
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @deprecated 2017-09-01 see devel:menus
- */
-function tpl_actiondropdown($empty = '', $button = '&gt;')
-{
-    dbg_deprecated('see devel:menus');
-    $menu = new MobileMenu();
-    echo $menu->getDropdown($empty, $button);
-}
-
-/**
  * Print a informational line about the used license
  *
  * @param string $img print image? (|button|badge)
@@ -1666,18 +1637,6 @@ function tpl_include_page($pageid, $print = true, $propagate = false, $useacl = 
 
     if ($print) echo $html;
     return $html;
-}
-
-/**
- * Display the subscribe form
- *
- * @author Adrian Lang <lang@cosmocode.de>
- * @deprecated 2020-07-23
- */
-function tpl_subscribe()
-{
-    dbg_deprecated(Subscribe::class . '::show()');
-    (new Subscribe())->show();
 }
 
 /**
