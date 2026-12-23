@@ -189,7 +189,6 @@ $lang['maxuploadsize']         = 'Enviar %s max. por arquivo.';
 $lang['allowedmime']           = 'Lista de extensões de arquivo permitidas';
 $lang['lockedby']              = 'Bloqueado por:';
 $lang['lockexpire']            = 'Expira em:';
-$lang['rssfailed']             = 'Erro ao buscar informação deste feed:';
 $lang['nothingfound']          = 'Nada foi encontrado.';
 $lang['mediaselect']           = 'Seleção de arquivos';
 $lang['uploadsucc']            = 'Enviado com sucesso';

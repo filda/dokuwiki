@@ -169,7 +169,6 @@ $lang['txt_overwrt']           = 'Suprascrie fișierul existent';
 $lang['maxuploadsize']         = 'Încarcare maximă %s per fișier.';
 $lang['lockedby']              = 'Momentan blocat de:';
 $lang['lockexpire']            = 'Blocarea expiră la:';
-$lang['rssfailed']             = 'A apărut o eroare in timpul descărcării acestui câmp: ';
 $lang['nothingfound']          = 'Nu s-a găsit nimic.';
 $lang['mediaselect']           = 'Fișiere media';
 $lang['uploadsucc']            = 'Încărcare reușită';

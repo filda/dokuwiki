@@ -524,19 +524,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../doku.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Variable \\$INPUT might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 4,
-	'path' => __DIR__ . '/../feed.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Variable \\$conf might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 2,
-	'path' => __DIR__ . '/../feed.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$depends might not be defined\\.$#',
 	'identifier' => 'variable.undefined',
 	'count' => 1,
 	'path' => __DIR__ . '/../feed.php',
@@ -3589,270 +3577,6 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Extension/SyntaxPlugin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'data\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 4,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedCreator\\:\\:createAndAddItem\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedCreator\\:\\:fetchItemsFromNamespace\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedCreator\\:\\:fetchItemsFromPlugin\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedCreator\\:\\:fetchItemsFromPlugin\\(\\) should return array but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedCreator\\:\\:fetchItemsFromRecentChanges\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedCreator\\:\\:fetchItemsFromSearch\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$content of method dokuwiki\\\\Feed\\\\FeedPageProcessor\\:\\:getBody\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\Feed\\\\FeedCreator\\:\\:createAndAddItem\\(\\) expects array\\|string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$linkto of method dokuwiki\\\\Feed\\\\FeedPageProcessor\\:\\:getURL\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$query of method dokuwiki\\\\Search\\\\FulltextSearch\\:\\:pageSearch\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$raw_id of function cleanID expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$num of function getRecents expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$func of function search expects Callback, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$ns of function getRecents expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property FeedCreator\\:\\:\\$description \\(string\\) does not accept mixed\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Invalid array key type array\\.$#',
-	'identifier' => 'offsetAccess.invalidOffset',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedCreatorOptions\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$array of function implode expects array\\<string\\>, array\\<array\\|string\\> given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept array\\<array\\|bool\\>\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept array\\<array\\|float\\|int\\>\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept array\\<array\\|string\\>\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept default value of type array\\<string, int\\|string\\|false\\>\\.$#',
-	'identifier' => 'property.defaultValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedCreatorOptions\\:\\:\\$options type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedCreatorOptions\\:\\:\\$types type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedCreatorOptions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_REL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedItemProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedItemProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedItemProcessor\\:\\:__construct\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedItemProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedItemProcessor\\:\\:cleanHTML\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedItemProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/Feed/FeedItemProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedItemProcessor\\:\\:\\$data type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedItemProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedMediaProcessor\\:\\:getCategory\\(\\) should return array\\<string\\> but returns list\\<bool\\|string\\>\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedMediaProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedMediaProcessor\\:\\:getURL\\(\\) should return string but returns array\\|string\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedMediaProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedPageProcessor\\:\\:getMetaData\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedPageProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$html of method dokuwiki\\\\Feed\\\\FeedItemProcessor\\:\\:cleanHTML\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedPageProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedPageProcessor\\:\\:\\$meta \\(array\\<array\\>\\) does not accept array\\<mixed, mixed\\>\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedPageProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedPageProcessor\\:\\:\\$meta \\(array\\<array\\>\\) in isset\\(\\) is not nullable\\.$#',
-	'identifier' => 'isset.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedPageProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Feed\\\\FeedPageProcessor\\:\\:\\$meta type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedPageProcessor.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedParser\\:\\:feed_url\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedParser.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Feed\\\\FeedParserFile\\:\\:get_headers\\(\\) should return array\\<non\\-empty\\-array\\<string\\>\\> but returns array\\<string, array\\<string\\>\\>\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedParserFile.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of method SimplePie\\\\Item\\:\\:sanitize\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedParserItem.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\!\\=\\= between int and false will always evaluate to true\\.$#',
-	'identifier' => 'notIdentical.alwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Feed/FeedParserItem.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\File\\\\MediaFile\\:\\:getDisplayDimensions\\(\\) return type has no value type specified in iterable type array\\.$#',
@@ -7862,12 +7586,6 @@ $ignoreErrors[] = [
 	'identifier' => 'binaryOp.invalid',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Quotes.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Rss.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\Smiley\\:\\:\\$pattern has no type specified\\.$#',
@@ -15985,18 +15703,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/parser/metadata.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method Doku_Renderer_metadata\\:\\:rss\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/metadata.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method Doku_Renderer_metadata\\:\\:rss\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/metadata.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method Doku_Renderer_metadata\\:\\:singlequoteclosing\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -16717,36 +16423,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot call method get_author\\(\\) on SimplePie\\\\Item\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method get_description\\(\\) on SimplePie\\\\Item\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method get_local_date\\(\\) on SimplePie\\\\Item\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method get_permalink\\(\\) on SimplePie\\\\Item\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method get_title\\(\\) on SimplePie\\\\Item\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Constant DOKU_URL not found\\.$#',
 	'identifier' => 'constant.notFound',
 	'count' => 1,
@@ -17059,18 +16735,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method Doku_Renderer_xhtml\\:\\:rss\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method Doku_Renderer_xhtml\\:\\:rss\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method Doku_Renderer_xhtml\\:\\:section_close\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -17275,31 +16939,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, array\\<string\\>\\|string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function html_entity_decode expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$string of function rawurlencode expects string, int\\<min, \\-1\\>\\|int\\<1, max\\>\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function strip_tags expects string, string\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
@@ -17314,12 +16954,6 @@ $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$title of method Doku_Renderer_xhtml\\:\\:_getLinkTitle\\(\\) expects array\\|string, string\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/parser/xhtml.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$url of method Doku_Renderer_xhtml\\:\\:externallink\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/parser/xhtml.php',
 ];
 $ignoreErrors[] = [
@@ -21769,6 +21403,583 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../lib/plugins/extension/cli.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'data\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 4,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreator\\:\\:createAndAddItem\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreator\\:\\:fetchItemsFromNamespace\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreator\\:\\:fetchItemsFromPlugin\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreator\\:\\:fetchItemsFromPlugin\\(\\) should return array but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreator\\:\\:fetchItemsFromRecentChanges\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreator\\:\\:fetchItemsFromSearch\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$content of method dokuwiki\\\\plugin\\\\feedexport\\\\FeedPageProcessor\\:\\:getBody\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreator\\:\\:createAndAddItem\\(\\) expects array\\|string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$linkto of method dokuwiki\\\\plugin\\\\feedexport\\\\FeedPageProcessor\\:\\:getURL\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$query of method dokuwiki\\\\Search\\\\FulltextSearch\\:\\:pageSearch\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$raw_id of function cleanID expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$num of function getRecents expects int, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$func of function search expects Callback, string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$ns of function getRecents expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property FeedCreator\\:\\:\\$description \\(string\\) does not accept mixed\\.$#',
+	'identifier' => 'assign.propertyType',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Invalid array key type array\\.$#',
+	'identifier' => 'offsetAccess.invalidOffset',
+	'count' => 2,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreatorOptions\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$array of function implode expects array\\<string\\>, array\\<array\\|string\\> given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept array\\<array\\|bool\\>\\.$#',
+	'identifier' => 'assign.propertyType',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept array\\<array\\|float\\|int\\>\\.$#',
+	'identifier' => 'assign.propertyType',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept array\\<array\\|string\\>\\.$#',
+	'identifier' => 'assign.propertyType',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreatorOptions\\:\\:\\$options \\(array\\<array\\>\\) does not accept default value of type array\\<string, int\\|string\\|false\\>\\.$#',
+	'identifier' => 'property.defaultValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreatorOptions\\:\\:\\$options type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedCreatorOptions\\:\\:\\$types type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedCreatorOptions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedItemProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedItemProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedItemProcessor\\:\\:__construct\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedItemProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedItemProcessor\\:\\:cleanHTML\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedItemProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedItemProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedItemProcessor\\:\\:\\$data type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedItemProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedMediaProcessor\\:\\:getCategory\\(\\) should return array\\<string\\> but returns list\\<bool\\|string\\>\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedMediaProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedMediaProcessor\\:\\:getURL\\(\\) should return string but returns array\\|string\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedMediaProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\FeedPageProcessor\\:\\:getMetaData\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedPageProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$html of method dokuwiki\\\\plugin\\\\feedexport\\\\FeedItemProcessor\\:\\:cleanHTML\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedPageProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedPageProcessor\\:\\:\\$meta \\(array\\<array\\>\\) does not accept array\\<mixed, mixed\\>\\.$#',
+	'identifier' => 'assign.propertyType',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedPageProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedPageProcessor\\:\\:\\$meta \\(array\\<array\\>\\) in isset\\(\\) is not nullable\\.$#',
+	'identifier' => 'isset.property',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedPageProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\plugin\\\\feedexport\\\\FeedPageProcessor\\:\\:\\$meta type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/FeedPageProcessor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testContentTypeAffectsRecentKey\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testItemsAffectsRecentKey\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testItemsClampedToMaximum\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testItemsClampedToMinimumOne\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testItemsValidValuePassesThrough\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testListModeIsNotCacheable\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testNamespaceAffectsRecentKey\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testRecentModeIsCacheable\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testSearchModeIsNotCacheable\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testSearchQueryDoesNotAffectRecentKey\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testShowMinorAffectsRecentKey\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testSortDoesNotAffectRecentKey\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedCreatorOptionsTest\\:\\:testUnknownModeIsNotCacheable\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorOptionsTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
+	'identifier' => 'method.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorValidationTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset 0 on array\\<SimpleXMLElement\\>\\|false\\|null\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 10,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedCreatorValidationTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedMediaProcessorTest\\:\\:provideData\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedMediaProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedMediaProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$data with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedMediaProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedAuthor with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedMediaProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedMtime with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedMediaProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedSummary with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedMediaProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedPageProcessorTest\\:\\:provideData\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedPageProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedPageProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$data with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedPageProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedAuthor with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedPageProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedMtime with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedPageProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedexport\\\\test\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedSummary with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedexport/_test/FeedPageProcessorTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\FeedParser\\:\\:feed_url\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/FeedParser.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\FeedParserFile\\:\\:get_headers\\(\\) should return array\\<non\\-empty\\-array\\<string\\>\\> but returns array\\<string, array\\<string\\>\\>\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/FeedParserFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of method SimplePie\\\\Item\\:\\:sanitize\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/FeedParserItem.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Strict comparison using \\!\\=\\= between int and false will always evaluate to true\\.$#',
+	'identifier' => 'notIdentical.alwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/FeedParserItem.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to deprecated method set_file\\(\\) of class SimplePie\\\\SimplePie\\:
+since SimplePie 1\\.9\\.0, use \\\\SimplePie\\\\SimplePie\\:\\:set_http_client\\(\\) or \\\\SimplePie\\\\SimplePie\\:\\:set_raw_data\\(\\) instead\\.$#',
+	'identifier' => 'method.deprecated',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method get_permalink\\(\\) on SimplePie\\\\Item\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method get_title\\(\\) on SimplePie\\\\Item\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 2,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$body with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$error with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$headers with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$status with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:testFeedItemsAreParsed\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:testRepeatedHeadersAreFlattened\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:testSuccessfulResponseIsAcceptedBySimplePie\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\plugin\\\\feedreader\\\\test\\\\FeedParserTest\\:\\:testTransportFailureIsReportedWithStatusZero\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/_test/FeedParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\-" between int and int\\|string results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method get_author\\(\\) on SimplePie\\\\Item\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method get_description\\(\\) on SimplePie\\\\Item\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method get_local_date\\(\\) on SimplePie\\\\Item\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method get_permalink\\(\\) on SimplePie\\\\Item\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 2,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method get_title\\(\\) on SimplePie\\\\Item\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 2,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method syntax_plugin_feedreader\\:\\:handle\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method syntax_plugin_feedreader\\:\\:render\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, array\\<string\\>\\|string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function html_entity_decode expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function strip_tags expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$url of method Doku_Renderer_xhtml\\:\\:externallink\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../lib/plugins/feedreader/syntax.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method syntax_plugin_info\\:\\:handle\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -24051,235 +24262,6 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testContentTypeAffectsRecentKey\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testItemsAffectsRecentKey\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testItemsClampedToMaximum\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testItemsClampedToMinimumOne\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testItemsValidValuePassesThrough\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testListModeIsNotCacheable\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testNamespaceAffectsRecentKey\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testRecentModeIsCacheable\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testSearchModeIsNotCacheable\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testSearchQueryDoesNotAffectRecentKey\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testShowMinorAffectsRecentKey\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testSortDoesNotAffectRecentKey\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedCreatorOptionsTest\\:\\:testUnknownModeIsNotCacheable\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorOptionsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
-	'identifier' => 'method.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorValidationTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset 0 on array\\<SimpleXMLElement\\>\\|false\\|null\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 10,
-	'path' => __DIR__ . '/tests/Feed/FeedCreatorValidationTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedMediaProcessorTest\\:\\:provideData\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedMediaProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedMediaProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$data with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedMediaProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedAuthor with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedMediaProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedMtime with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedMediaProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedMediaProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedSummary with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedMediaProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedPageProcessorTest\\:\\:provideData\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedPageProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedPageProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$data with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedPageProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedAuthor with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedPageProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedMtime with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedPageProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedPageProcessorTest\\:\\:testProcessing\\(\\) has parameter \\$expectedSummary with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedPageProcessorTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to deprecated method set_file\\(\\) of class SimplePie\\\\SimplePie\\:
-since SimplePie 1\\.9\\.0, use \\\\SimplePie\\\\SimplePie\\:\\:set_http_client\\(\\) or \\\\SimplePie\\\\SimplePie\\:\\:set_raw_data\\(\\) instead\\.$#',
-	'identifier' => 'method.deprecated',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method get_permalink\\(\\) on SimplePie\\\\Item\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method get_title\\(\\) on SimplePie\\\\Item\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$body with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$error with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$headers with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:fetchedFile\\(\\) has parameter \\$status with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:testFeedItemsAreParsed\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:testRepeatedHeadersAreFlattened\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:testSuccessfulResponseIsAcceptedBySimplePie\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Feed\\\\FeedParserTest\\:\\:testTransportFailureIsReportedWithStatusZero\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Feed/FeedParserTest.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\File\\\\MediaFileTest\\:\\:testDisplayDimsForNonImageReturnsZero\\(\\) has no return type specified\\.$#',
@@ -29272,54 +29254,6 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Parsing/ParserMode/ReplacementsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssAllParams\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssAuthorAlias\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssBasic\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssDetailAlias\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssMaxItems\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssNotMatched\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssRefreshDays\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\RssTest\\:\\:testRssRefreshMinimum\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/RssTest.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\TableTest\\:\\:testCellAlignment\\(\\) has no return type specified\\.$#',

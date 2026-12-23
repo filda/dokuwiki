@@ -163,7 +163,6 @@ $lang['txt_overwrt']           = 'Kirjutan olemasoleva faili üle';
 $lang['maxuploadsize']         = 'Üleslaadimiseks lubatu enim %s faili kohta.';
 $lang['lockedby']              = 'Praegu on selle lukustanud:';
 $lang['lockexpire']            = 'Lukustus aegub:';
-$lang['rssfailed']             = 'Sinu soovitud info ammutamisel tekkis viga: ';
 $lang['nothingfound']          = 'Oops, aga mitte muhvigi ei leitud.';
 $lang['mediaselect']           = 'Hunnik faile';
 $lang['uploadsucc']            = 'Üleslaadimine läks ootuspäraselt hästi';

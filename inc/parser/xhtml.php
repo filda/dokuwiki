@@ -1,12 +1,10 @@
 <?php
 
 use dokuwiki\ChangeLog\MediaChangeLog;
-use dokuwiki\Feed\FeedParser;
 use dokuwiki\File\MediaResolver;
 use dokuwiki\File\PageResolver;
 use dokuwiki\MailUtils;
 use dokuwiki\Utf8\PhpString;
-use SimplePie\Author;
 
 /**
  * Renderer for XHTML output
@@ -1326,95 +1324,6 @@ class Doku_Renderer_xhtml extends Doku_Renderer
         if ($linking == 'nolink' || $noLink) {
             $this->doc .= $link['name'];
         } else $this->doc .= $this->_formatLink($link);
-    }
-
-    /**
-     * Renders an RSS feed
-     *
-     * @param string $url URL of the feed
-     * @param array $params Finetuning of the output
-     *
-     * @author Andreas Gohr <andi@splitbrain.org>
-     */
-    public function rss($url, $params)
-    {
-        global $lang;
-        global $conf;
-
-        $feed = new FeedParser();
-        $feed->set_feed_url($url);
-
-        //disable warning while fetching
-        if (!defined('DOKU_E_LEVEL')) {
-            $elvl = error_reporting(E_ERROR);
-        }
-        $rc = $feed->init();
-        if (isset($elvl)) {
-            error_reporting($elvl);
-        }
-
-        if ($params['nosort']) $feed->enable_order_by_date(false);
-
-        //decide on start and end
-        if ($params['reverse']) {
-            $mod = -1;
-            $start = $feed->get_item_quantity() - 1;
-            $end = $start - ($params['max']);
-            $end = ($end < -1) ? -1 : $end;
-        } else {
-            $mod = 1;
-            $start = 0;
-            $end = $feed->get_item_quantity();
-            $end = ($end > $params['max']) ? $params['max'] : $end;
-        }
-
-        $this->doc .= '<ul class="rss">';
-        if ($rc) {
-            for ($x = $start; $x != $end; $x += $mod) {
-                $item = $feed->get_item($x);
-                $this->doc .= '<li><div class="li">';
-
-                $lnkurl = $item->get_permalink();
-                $title = html_entity_decode($item->get_title(), ENT_QUOTES, 'UTF-8');
-
-                // support feeds without links
-                if ($lnkurl) {
-                    $this->externallink($item->get_permalink(), $title);
-                } else {
-                    $this->doc .= ' ' . hsc($item->get_title());
-                }
-                if ($params['author']) {
-                    $author = $item->get_author(0);
-                    if ($author instanceof Author) {
-                        $name = $author->get_name();
-                        if (!$name) $name = $author->get_email();
-                        if ($name) $this->doc .= ' ' . $lang['by'] . ' ' . hsc($name);
-                    }
-                }
-                if ($params['date']) {
-                    $this->doc .= ' (' . $item->get_local_date($conf['dformat']) . ')';
-                }
-                if ($params['details']) {
-                    $desc = $item->get_description();
-                    $desc = strip_tags($desc);
-                    $desc = html_entity_decode($desc, ENT_QUOTES, 'UTF-8');
-                    $this->doc .= '<div class="detail">';
-                    $this->doc .= hsc($desc);
-                    $this->doc .= '</div>';
-                }
-
-                $this->doc .= '</div></li>';
-            }
-        } else {
-            $this->doc .= '<li><div class="li">';
-            $this->doc .= '<em>' . $lang['rssfailed'] . '</em>';
-            $this->externallink($url);
-            if ($conf['allowdebug']) {
-                $this->doc .= '<!--' . hsc($feed->error) . '-->';
-            }
-            $this->doc .= '</div></li>';
-        }
-        $this->doc .= '</ul>';
     }
 
     /**

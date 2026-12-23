@@ -659,22 +659,6 @@ class Doku_Renderer_metadata extends Doku_Renderer
         $this->_firstimage($src);
     }
 
-    /**
-     * Render the output of an RSS feed
-     *
-     * @param string $url URL of the feed
-     * @param array $params Finetuning of the output
-     */
-    public function rss($url, $params)
-    {
-        $this->meta['relation']['haspart'][$url] = true;
-
-        $this->meta['date']['valid']['age'] =
-            isset($this->meta['date']['valid']['age']) ?
-                min($this->meta['date']['valid']['age'], $params['refresh']) :
-                $params['refresh'];
-    }
-
     #region Utils
 
     /**

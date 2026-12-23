@@ -146,7 +146,6 @@ $lang['js']['media_done_btn']  = 'Gatavs';
 $lang['js']['media_drop']      = 'Nomet te augšuplādējamos failus';
 $lang['js']['media_cancel']    = 'atlikt';
 $lang['js']['media_overwrt']   = 'Rakstīt pāri esošajiem failiem';
-$lang['rssfailed']             = 'Kļūda saņemot saturu no ';
 $lang['nothingfound']          = 'Nekas nav atrasts.';
 $lang['mediaselect']           = 'Mēdiju faila izvēle';
 $lang['uploadsucc']            = 'Veiksmīgi ielādēts';

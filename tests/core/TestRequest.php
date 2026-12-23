@@ -11,7 +11,13 @@ use dokuwiki\Input\Input;
  */
 class TestRequest {
 
-    protected $valid_scripts = array('/doku.php', '/lib/exe/fetch.php', '/lib/exe/detail.php', '/lib/exe/ajax.php');
+    protected $valid_scripts = [
+        '/doku.php',
+        '/feed.php',
+        '/lib/exe/fetch.php',
+        '/lib/exe/detail.php',
+        '/lib/exe/ajax.php',
+    ];
     protected $script;
 
     protected $server = array();

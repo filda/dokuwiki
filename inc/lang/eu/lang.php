@@ -148,7 +148,6 @@ $lang['js']['media_done_btn']  = 'Egina';
 $lang['js']['media_drop']      = 'Fitxategiak igotzeko hona bota';
 $lang['js']['media_cancel']    = 'ezabatu';
 $lang['js']['media_overwrt']   = 'Dauden fitxategiak berridatzi';
-$lang['rssfailed']             = 'Errorea gertatu da feed hau irakurtzean:';
 $lang['nothingfound']          = 'Ez da ezer aurkitu.';
 $lang['mediaselect']           = 'Aukeratu Multimedia fitxategia';
 $lang['uploadsucc']            = 'Igoera arrakastatsua';

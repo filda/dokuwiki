@@ -192,7 +192,6 @@ $lang['maxuploadsize']         = 'Max. velikost souboru %s';
 $lang['allowedmime']           = 'Seznam povolených přípon souboru';
 $lang['lockedby']              = 'Právě zamknuto:';
 $lang['lockexpire']            = 'Zámek vyprší:';
-$lang['rssfailed']             = 'Nastala chyba při vytváření tohoto RSS: ';
 $lang['nothingfound']          = 'Nic nenalezeno.';
 $lang['mediaselect']           = 'Výběr dokumentu';
 $lang['uploadsucc']            = 'Přenos proběhl v pořádku';

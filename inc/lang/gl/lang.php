@@ -136,7 +136,6 @@ $lang['js']['media_done_btn']  = 'Feito';
 $lang['js']['media_drop']      = 'Solta aquí os arquivos a subir';
 $lang['js']['media_cancel']    = 'eliminar';
 $lang['js']['media_overwrt']   = 'Sobreescribir os arquivos existentes';
-$lang['rssfailed']             = 'Houbo un erro ao tentar obter esta corrente RSS: ';
 $lang['nothingfound']          = 'Non se atopou nada.';
 $lang['mediaselect']           = 'Arquivos-Media';
 $lang['uploadsucc']            = 'Subida correcta';

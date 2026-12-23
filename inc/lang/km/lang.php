@@ -106,7 +106,6 @@ $lang['txt_filename']          = 'រុញឡើងជា (ស្រេច​�
 $lang['txt_overwrt']           = 'កត់ពីលើ';
 $lang['lockedby']              = 'ឥឡូវនេះចកជាប់​:';
 $lang['lockexpire']            = 'សោជាប់ផុត​កំណត់ម៉ោង:';
-$lang['rssfailed']             = 'មានកំហុសពេលទៅ​ប្រមូល​យកមតិ​ព័ត៌មាន៖ ';
 $lang['nothingfound']          = 'រកមិនឃើញអ្វីទេ។';
 $lang['mediaselect']           = 'ឯកសារមីឌៀ';
 $lang['uploadsucc']            = 'រុញចូលមានជ័យ';

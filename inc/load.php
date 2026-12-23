@@ -47,7 +47,6 @@ return new class {
         'cache_instructions' => 'cache.php',
         'cache_renderer' => 'cache.php',
         'JpegMeta' => 'JpegMeta.php',
-        'FeedParser' => 'FeedParser.php',
         'SafeFN' => 'SafeFN.class.php',
         'Mailer' => 'Mailer.class.php',
         'Doku_Renderer' => 'parser/renderer.php',

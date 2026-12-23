@@ -135,7 +135,6 @@ $lang['js']['media_upload_btn'] = 'अपलोड';
 $lang['js']['media_done_btn']  = 'झालं';
 $lang['js']['media_drop']      = 'अपलोड करण्यासाठी इथे फाईल टाका';
 $lang['js']['media_cancel']    = 'काढा';
-$lang['rssfailed']             = 'ही पुरवणी आणण्यात काही चूक झाली:';
 $lang['nothingfound']          = 'काही सापडला नाही.';
 $lang['mediaselect']           = 'दृकश्राव्य फाइल';
 $lang['uploadsucc']            = 'अपलोड यशस्वी';

@@ -184,7 +184,6 @@ $lang['js']['clipboard_button'] = 'Copy';
 $lang['js']['clipboard_success'] = 'Copied!';
 $lang['js']['clipboard_error'] = 'Copy failed';
 
-$lang['rssfailed']             = 'An error occurred while fetching this feed: ';
 $lang['nothingfound']          = 'Nothing was found.';
 
 $lang['mediaselect']           = 'Media Files';

@@ -211,7 +211,6 @@ $lang['maxuploadsize']         = '上传限制：每个文件最大 %s';
 $lang['allowedmime']           = '允许文件扩展名列表';
 $lang['lockedby']              = '目前已被下列人员锁定:';
 $lang['lockexpire']            = '预计锁定解除于:';
-$lang['rssfailed']             = '获取该 RSS 信息时产生错误：';
 $lang['nothingfound']          = '什么都没有找到。';
 $lang['mediaselect']           = '媒体文件';
 $lang['uploadsucc']            = '上传成功';

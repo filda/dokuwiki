@@ -72,6 +72,7 @@ config:htmlmail
 config:dontlog
 config:logretain
 config:sitemap
+config:feedplugin
 config:rss_type
 config:rss_linkto
 config:rss_content

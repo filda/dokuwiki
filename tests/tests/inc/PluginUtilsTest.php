@@ -11,6 +11,8 @@ class PluginUtilsTest extends DokuWikiTest
             'acl',
             'authplain',
             'config',
+            'feedexport',
+            'feedreader',
             'info',
             'revert',
             'usermanager',

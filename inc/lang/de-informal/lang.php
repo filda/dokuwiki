@@ -187,7 +187,6 @@ $lang['maxuploadsize']         = 'Max. %s pro Datei-Upload.';
 $lang['allowedmime']           = 'Liste der erlaubten Dateiendungen';
 $lang['lockedby']              = 'Momentan gesperrt von:';
 $lang['lockexpire']            = 'Sperre läuft ab am:';
-$lang['rssfailed']             = 'Es ist ein Fehler beim Laden des Feeds aufgetreten: ';
 $lang['nothingfound']          = 'Nichts gefunden.';
 $lang['mediaselect']           = 'Dateiauswahl';
 $lang['uploadsucc']            = 'Datei wurde erfolgreich hochgeladen';

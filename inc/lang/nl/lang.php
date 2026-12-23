@@ -189,7 +189,6 @@ $lang['txt_overwrt']           = 'Overschrijf bestaand bestand';
 $lang['maxuploadsize']         = 'Max %s per bestand';
 $lang['lockedby']              = 'Momenteel in gebruik door:';
 $lang['lockexpire']            = 'Exclusief gebruiksrecht vervalt op:';
-$lang['rssfailed']             = 'Er is een fout opgetreden bij het ophalen van de feed: ';
 $lang['nothingfound']          = 'Er werd niets gevonden.';
 $lang['mediaselect']           = 'Bestandsselectie';
 $lang['uploadsucc']            = 'Upload geslaagd';

@@ -156,7 +156,6 @@ $lang['js']['media_drop']          = 'Gollwng ffeiliau yma i\'w lanlwytho';
 $lang['js']['media_cancel']        = 'tynnu';
 $lang['js']['media_overwrt']       = 'Trosysgrifo ffeiliau sy\'n bodoli';
 
-$lang['rssfailed']             = 'Roedd gwall wrth hôl y ffrwd hwn: ';
 $lang['nothingfound']          = 'Dim wedi\'i ddarganfod.';
 
 $lang['mediaselect']           = 'Ffeiliau Cyfrwng';

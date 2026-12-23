@@ -83,7 +83,6 @@ $lang['lockedby']              = 'Am Moment gespaart vun:';
 $lang['lockexpire']            = 'D\'Spär leeft of ëm:';
 $lang['js']['willexpire']            = 'Deng Spär fir d\'Säit ze änneren leeft an enger Minutt of.\nFir Konflikter ze verhënneren, dréck op Kucken ouni ofzespäicheren.';
 $lang['js']['notsavedyet']     = 'Net gespäicher Ännerunge gi verluer.\nWierklech weiderfueren?';
-$lang['rssfailed']             = 'Et ass e Feeler virkomm beim erofluede vun dësem Feed: ';
 $lang['nothingfound']          = 'Näischt fond.';
 $lang['mediaselect']           = 'Mediadateien';
 $lang['uploadsucc']            = 'Upload erfollegräich';

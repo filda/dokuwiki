@@ -446,6 +446,8 @@ class Extension implements \Stringable
                 'acl',
                 'config',
                 'extension',
+                'feedexport',
+                'feedreader',
                 'info',
                 'revert',
                 'styling',

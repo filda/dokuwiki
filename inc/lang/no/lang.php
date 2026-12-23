@@ -177,7 +177,6 @@ $lang['txt_overwrt']           = 'Overskriv eksisterende fil';
 $lang['maxuploadsize']         = 'Opplast maks %s per fil.';
 $lang['lockedby']              = 'Låst av:';
 $lang['lockexpire']            = 'Låsingen utløper:';
-$lang['rssfailed']             = 'En feil oppstod da denne kilden skulle hentes:';
 $lang['nothingfound']          = 'Ingen data funnet.';
 $lang['mediaselect']           = 'Mediefiler';
 $lang['uploadsucc']            = 'Opplastingen var vellykket';

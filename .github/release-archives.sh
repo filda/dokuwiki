@@ -24,7 +24,6 @@ trim=(
     'vendor/paragonie/random_compat/build-phar.sh'
     'vendor/paragonie/random_compat/dist/**'
     'vendor/paragonie/random_compat/other/**'
-    'vendor/simplepie/simplepie/db.sql'
     'vendor/splitbrain/php-cli/examples/**'
     'vendor/splitbrain/php-cli/screenshot*'
     'vendor/splitbrain/php-cli/generate-api.sh'

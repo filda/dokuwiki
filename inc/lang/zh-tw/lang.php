@@ -176,7 +176,6 @@ $lang['maxuploadsize']         = '每個上傳檔案不可大於 %s 。';
 $lang['allowedmime']           = '允許的副檔名列表';
 $lang['lockedby']              = '目前已被下列人員鎖定:';
 $lang['lockexpire']            = '預計解除鎖定於:';
-$lang['rssfailed']             = '擷取 RSS 饋送檔時發生錯誤：';
 $lang['nothingfound']          = '沒找到任何結果。';
 $lang['mediaselect']           = '媒體檔案';
 $lang['uploadsucc']            = '已上傳';

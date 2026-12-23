@@ -1,0 +1,6 @@
+/vendor/*/*/.*
+/vendor/*/*/phpunit.xml*
+/vendor/*/*/phpstan*
+/vendor/*/*/test/
+/vendor/*/*/utils/
+/vendor/*/*/db.sql
