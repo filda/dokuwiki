@@ -95,19 +95,6 @@ function plugin_disable($plugin)
 }
 
 /**
- * Returns directory name of plugin
- *
- * @param string $plugin name of plugin
- * @return string name of directory
- * @deprecated 2018-07-20
- */
-function plugin_directory($plugin)
-{
-    dbg_deprecated('$plugin directly');
-    return $plugin;
-}
-
-/**
  * Returns cascade of the config files
  *
  * @return array with arrays of plugin configs

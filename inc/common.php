@@ -1269,21 +1269,6 @@ function saveWikiText($id, $text, $summary, $minor = false)
 }
 
 /**
- * moves the current version to the attic and returns its revision date
- *
- * @param string $id page id
- * @return int|string revision timestamp
- * @author Andreas Gohr <andi@splitbrain.org>
- *
- * @deprecated 2021-11-28
- */
-function saveOldRevision($id)
-{
-    dbg_deprecated(PageFile::class . '::saveOldRevision()');
-    return (new PageFile($id))->saveOldRevision();
-}
-
-/**
  * Sends a notify mail on page change or registration
  *
  * @param string $id The changed page

@@ -10,12 +10,11 @@
 namespace dokuwiki\Sitemap;
 
 use dokuwiki\Extension\Event;
-use dokuwiki\HTTP\DokuHTTPClient;
 use dokuwiki\Logger;
 use dokuwiki\Search\Indexer;
 
 /**
- * A class for building sitemaps and pinging search engines with the sitemap URL.
+ * A class for building sitemaps
  *
  * @author Michael Hamann
  */
@@ -133,44 +132,5 @@ class Mapper
     {
         global $conf;
         return $conf['compression'] === 'bz2' || $conf['compression'] === 'gz';
-    }
-
-    /**
-     * Pings search engines with the sitemap url. Plugins can add or remove
-     * urls to ping using the SITEMAP_PING event.
-     *
-     * @author Michael Hamann
-     *
-     * @return bool
-     */
-    public static function pingSearchEngines()
-    {
-        //ping search engines...
-        $http = new DokuHTTPClient();
-        $http->timeout = 8;
-
-        $encoded_sitemap_url = urlencode(wl('', ['do' => 'sitemap'], true, '&'));
-        $ping_urls = [
-            'google'    => 'https://www.google.com/ping?sitemap=' . $encoded_sitemap_url,
-            'yandex'    => 'https://webmaster.yandex.com/ping?sitemap=' . $encoded_sitemap_url
-        ];
-
-        $data = [
-            'ping_urls' => $ping_urls,
-            'encoded_sitemap_url' => $encoded_sitemap_url
-        ];
-        $event = new Event('SITEMAP_PING', $data);
-        if ($event->advise_before(true)) {
-            foreach ($data['ping_urls'] as $name => $url) {
-                Logger::debug("Sitemapper::PingSearchEngines(): pinging $name");
-                $resp = $http->get($url);
-                if ($http->error) {
-                    Logger::debug("Sitemapper:pingSearchengines(): $http->error", $resp);
-                }
-            }
-        }
-        $event->advise_after();
-
-        return true;
     }
 }

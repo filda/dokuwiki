@@ -218,7 +218,6 @@ $lang['restored']              = 'đã khôi phục phiên bản cũ (%s)';
 $lang['external_edit']         = 'sửa đổi bên ngoài';
 $lang['summary']               = 'Tóm lược sửa đổi';
 $lang['unknowndate']           = 'Ngày không xác định';
-$lang['noflash']               = 'Cần có <a href="http://get.adobe.com/flashplayer">Adobe Flash Plugin</a> mới có thể xem được nội dung này.';
 $lang['download']              = 'Tải xuống đoạn trích';
 $lang['tools']                 = 'Công cụ';
 $lang['user_tools']            = 'Công cụ thành viên';

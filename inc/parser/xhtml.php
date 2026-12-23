@@ -1218,7 +1218,7 @@ class Doku_Renderer_xhtml extends Doku_Renderer
                 ],
                 ($linking == 'direct')
             );
-        } elseif (($mime == 'application/x-shockwave-flash' || media_supportedav($mime)) && $render) {
+        } elseif (media_supportedav($mime) && $render) {
             // don't link movies
             $noLink = true;
         } else {
@@ -1306,7 +1306,7 @@ class Doku_Renderer_xhtml extends Doku_Renderer
         if (str_starts_with($mime, 'image') && $render) {
             // link only jpeg images
             // if ($ext != 'jpg' && $ext != 'jpeg') $noLink = true;
-        } elseif (($mime == 'application/x-shockwave-flash' || media_supportedav($mime)) && $render) {
+        } elseif (media_supportedav($mime) && $render) {
             // don't link movies
             $noLink = true;
         } else {
@@ -1764,30 +1764,6 @@ class Doku_Renderer_xhtml extends Doku_Renderer
                 //add audio
                 $ret .= $this->_audio($src, $att);
             }
-        } elseif ($mime == 'application/x-shockwave-flash') {
-            if (!$render) {
-                // if the flash is not supposed to be rendered
-                // return the title of the flash
-                if (!$title) {
-                    // just show the sourcename
-                    $title = PhpString::basename(noNS($src));
-                }
-                return $this->_xmlEntities($title);
-            }
-
-            $att = [];
-            $att['class'] = "media$align";
-            if ($align == 'right') $att['align'] = 'right';
-            if ($align == 'left') $att['align'] = 'left';
-            $ret .= html_flashobject(
-                ml($src, ['cache' => $cache], true, '&'),
-                $width,
-                $height,
-                ['quality' => 'high'],
-                null,
-                $att,
-                $this->_xmlEntities($title)
-            );
         } elseif ($title) {
             // well at least we have a title to display
             $ret .= $this->_xmlEntities($title);

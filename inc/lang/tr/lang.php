@@ -230,7 +230,6 @@ $lang['restored']              = 'eski sürüme dönüldü (%s)';
 $lang['external_edit']         = 'Dışarıdan düzenle';
 $lang['summary']               = 'Özeti düzenle';
 $lang['unknowndate']           = 'Bilinmeyen tarih';
-$lang['noflash']               = 'Bu içeriği göstermek için <a href="http://get.adobe.com/flashplayer">Adobe Flash Eklentisi</a> gerekmektedir.';
 $lang['download']              = 'Parçacığı indir';
 $lang['tools']                 = 'Alet';
 $lang['user_tools']            = 'Kullanıcı Aletleri';

@@ -261,7 +261,6 @@ $lang['restored']              = 'старая версия восстановл
 $lang['external_edit']         = 'внешнее изменение';
 $lang['summary']               = 'Сводка изменений';
 $lang['unknowndate']           = 'Дата неизвестна';
-$lang['noflash']               = 'Для просмотра этого содержимого требуется <a href="http://get.adobe.com/flashplayer">Adobe Flash Plugin</a>.';
 $lang['download']              = 'Скачать фрагмент кода';
 $lang['tools']                 = 'Инструменты';
 $lang['user_tools']            = 'Инструменты пользователя';

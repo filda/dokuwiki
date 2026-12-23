@@ -7,28 +7,10 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\Ui\MediaRevisions;
-use dokuwiki\Form\Form;
-use dokuwiki\Action\Denied;
-use dokuwiki\Action\Locked;
-use dokuwiki\ChangeLog\PageChangeLog;
 use dokuwiki\Extension\AuthPlugin;
 use dokuwiki\Extension\Event;
 use dokuwiki\Search\FulltextSearch;
-use dokuwiki\Utf8;
-use dokuwiki\Ui\Backlinks;
-use dokuwiki\Ui\Editor;
 use dokuwiki\Ui\Index;
-use dokuwiki\Ui\Login;
-use dokuwiki\Ui\PageConflict;
-use dokuwiki\Ui\PageDiff;
-use dokuwiki\Ui\PageDraft;
-use dokuwiki\Ui\PageRevisions;
-use dokuwiki\Ui\PageView;
-use dokuwiki\Ui\Recent;
-use dokuwiki\Ui\UserProfile;
-use dokuwiki\Ui\UserRegister;
-use dokuwiki\Ui\UserResendPwd;
 use dokuwiki\Utf8\Clean;
 
 if (!defined('SEC_EDIT_PATTERN')) {
@@ -54,32 +36,6 @@ function html_wikilink($id, $name = null, $search = '')
     }
 
     return $xhtml_renderer->internallink($id, $name, $search, true, 'navigation');
-}
-
-/**
- * The loginform
- *
- * @author   Andreas Gohr <andi@splitbrain.org>
- *
- * @param bool $svg Whether to show svg icons in the register and resendpwd links or not
- * @deprecated 2020-07-18
- */
-function html_login($svg = false)
-{
-    dbg_deprecated(Login::class . '::show()');
-    (new Login($svg))->show();
-}
-
-
-/**
- * Denied page content
- *
- * @deprecated 2020-07-18 not called anymore, see inc/Action/Denied::tplContent()
- */
-function html_denied()
-{
-    dbg_deprecated(Denied::class . '::showBanner()');
-    (new Denied())->showBanner();
 }
 
 /**
@@ -248,42 +204,6 @@ function html_btn($name, $id, $akey, $params, $method = 'get', $tooltip = '', $l
 
     return $html;
 }
-/**
- * show a revision warning
- *
- * @author Szymon Olewniczak <dokuwiki@imz.re>
- * @deprecated 2020-07-18
- */
-function html_showrev()
-{
-    dbg_deprecated(PageView::class . '::showrev()');
-}
-
-/**
- * Show a wiki page
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- *
- * @param null|string $txt wiki text or null for showing $ID
- * @deprecated 2020-07-18
- */
-function html_show($txt = null)
-{
-    dbg_deprecated(PageView::class . '::show()');
-    (new PageView($txt))->show();
-}
-
-/**
- * ask the user about how to handle an exisiting draft
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @deprecated 2020-07-18
- */
-function html_draft()
-{
-    dbg_deprecated(PageDraft::class . '::show()');
-    (new PageDraft())->show();
-}
 
 /**
  * Highlights searchqueries in HTML code
@@ -318,72 +238,6 @@ function html_hilight($html, $phrases)
 }
 
 /**
- * Display error on locked pages
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @deprecated 2020-07-18 not called anymore, see inc/Action/Locked::tplContent()
- */
-function html_locked()
-{
-    dbg_deprecated(Locked::class . '::showBanner()');
-    (new Locked())->showBanner();
-}
-
-/**
- * list old revisions
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @author Ben Coburn <btcoburn@silicodon.net>
- * @author Kate Arzamastseva <pshns@ukr.net>
- *
- * @param int $first skip the first n changelog lines
- * @param string $media_id id of media, or empty for current page
- * @deprecated 2020-07-18
- */
-function html_revisions($first = -1, $media_id = '')
-{
-    dbg_deprecated(PageRevisions::class . '::show()');
-    if ($media_id) {
-        (new MediaRevisions($media_id))->show($first);
-    } else {
-        global $INFO;
-        (new PageRevisions($INFO['id']))->show($first);
-    }
-}
-
-/**
- * display recent changes
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @author Matthias Grimm <matthiasgrimm@users.sourceforge.net>
- * @author Ben Coburn <btcoburn@silicodon.net>
- * @author Kate Arzamastseva <pshns@ukr.net>
- *
- * @param int $first
- * @param string $show_changes
- * @deprecated 2020-07-18
- */
-function html_recent($first = 0, $show_changes = 'both')
-{
-    dbg_deprecated(Recent::class . '::show()');
-    (new Recent($first, $show_changes))->show();
-}
-
-/**
- * Display page index
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- *
- * @param string $ns
- * @deprecated 2020-07-18
- */
-function html_index($ns)
-{
-    dbg_deprecated(Index::class . '::show()');
-    (new Index($ns))->show();
-}
-
-/**
  * Index tree item formatter for html_buildlist()
  *
  * User function for html_buildlist()
@@ -398,25 +252,6 @@ function html_list_index($item)
 {
     dbg_deprecated(Index::class . '::formatListItem()');
     return (new Index())->formatListItem($item);
-}
-
-/**
- * Index list item formatter for html_buildlist()
- *
- * This user function is used in html_buildlist to build the
- * <li> tags for namespaces when displaying the page index
- * it gives different classes to opened or closed "folders"
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- *
- * @param array $item
- * @return string html
- * @deprecated 2020-07-18
- */
-function html_li_index($item)
-{
-    dbg_deprecated(Index::class . '::tagListItem()');
-    return (new Index())->tagListItem($item);
 }
 
 /**
@@ -520,117 +355,6 @@ function html_buildlist($data, $class, $func, $lifunc = null, $forcewrapper = fa
 }
 
 /**
- * display backlinks
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @author Michael Klier <chi@chimeric.de>
- * @deprecated 2020-07-18
- */
-function html_backlinks()
-{
-    dbg_deprecated(Backlinks::class . '::show()');
-    (new Backlinks())->show();
-}
-
-/**
- * Get header of diff HTML
- *
- * @param string $l_rev   Left revisions
- * @param string $r_rev   Right revision
- * @param string $id      Page id, if null $ID is used
- * @param bool   $media   If it is for media files
- * @param bool   $inline  Return the header on a single line
- * @return string[] HTML snippets for diff header
- * @deprecated 2020-07-18
- */
-function html_diff_head($l_rev, $r_rev, $id = null, $media = false, $inline = false)
-{
-    dbg_deprecated('see ' . PageDiff::class . '::buildDiffHead()');
-    return ['', '', '', ''];
-}
-
-/**
- * Show diff
- * between current page version and provided $text
- * or between the revisions provided via GET or POST
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @param  string $text  when non-empty: compare with this text with most current version
- * @param  bool   $intro display the intro text
- * @param  string $type  type of the diff (inline or sidebyside)
- * @deprecated 2020-07-18
- */
-function html_diff($text = '', $intro = true, $type = null)
-{
-    dbg_deprecated(PageDiff::class . '::show()');
-    global $INFO;
-    (new PageDiff($INFO['id']))->compareWith($text)->preference([
-        'showIntro' => $intro,
-        'difftype'  => $type,
-    ])->show();
-}
-
-/**
- * Create html for revision navigation
- *
- * @param PageChangeLog $pagelog changelog object of current page
- * @param string        $type    inline vs sidebyside
- * @param int           $l_rev   left revision timestamp
- * @param int           $r_rev   right revision timestamp
- * @return string[] html of left and right navigation elements
- * @deprecated 2020-07-18
- */
-function html_diff_navigation($pagelog, $type, $l_rev, $r_rev)
-{
-    dbg_deprecated('see ' . PageDiff::class . '::buildRevisionsNavigation()');
-    return ['', ''];
-}
-
-/**
- * Create html link to a diff defined by two revisions
- *
- * @param string $difftype display type
- * @param string $linktype
- * @param int $lrev oldest revision
- * @param int $rrev newest revision or null for diff with current revision
- * @return string html of link to a diff
- * @deprecated 2020-07-18
- */
-function html_diff_navigationlink($difftype, $linktype, $lrev, $rrev = null)
-{
-    dbg_deprecated('see ' . PageDiff::class . '::diffViewlink()');
-    return '';
-}
-
-/**
- * Insert soft breaks in diff html
- *
- * @param string $diffhtml
- * @return string
- * @deprecated 2020-07-18
- */
-function html_insert_softbreaks($diffhtml)
-{
-    dbg_deprecated(PageDiff::class . '::insertSoftbreaks()');
-    return (new PageDiff())->insertSoftbreaks($diffhtml);
-}
-
-/**
- * show warning on conflict detection
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- *
- * @param string $text
- * @param string $summary
- * @deprecated 2020-07-18
- */
-function html_conflict($text, $summary)
-{
-    dbg_deprecated(PageConflict::class . '::show()');
-    (new PageConflict($text, $summary))->show();
-}
-
-/**
  * Prints the global message array
  *
  * @author Andreas Gohr <andi@splitbrain.org>
@@ -657,58 +381,6 @@ function html_msgarea()
     }
 
     unset($GLOBALS['MSG']);
-}
-
-/**
- * Prints the registration form
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @deprecated 2020-07-18
- */
-function html_register()
-{
-    dbg_deprecated(UserRegister::class . '::show()');
-    (new UserRegister())->show();
-}
-
-/**
- * Print the update profile form
- *
- * @author Christopher Smith <chris@jalakai.co.uk>
- * @author Andreas Gohr <andi@splitbrain.org>
- * @deprecated 2020-07-18
- */
-function html_updateprofile()
-{
-    dbg_deprecated(UserProfile::class . '::show()');
-    (new UserProfile())->show();
-}
-
-/**
- * Preprocess edit form data
- *
- * @author   Andreas Gohr <andi@splitbrain.org>
- *
- * @deprecated 2020-07-18
- */
-function html_edit()
-{
-    dbg_deprecated(Editor::class . '::show()');
-    (new Editor())->show();
-}
-
-/**
- * Display the default edit form
- *
- * Is the default action for HTML_EDIT_FORMSELECTION.
- *
- * @param array $param
- * @deprecated 2020-07-18
- */
-function html_edit_form($param)
-{
-    dbg_deprecated(Editor::class . '::addTextarea()');
-    (new Editor())->addTextarea($param);
 }
 
 /**
@@ -811,19 +483,6 @@ function html_debug()
 }
 
 /**
- * Form to request a new password for an existing account
- *
- * @author Benoit Chesneau <benoit@bchesneau.info>
- * @author Andreas Gohr <gohr@cosmocode.de>
- * @deprecated 2020-07-18
- */
-function html_resendpwd()
-{
-    dbg_deprecated(UserResendPwd::class . '::show()');
-    (new UserResendPwd())->show();
-}
-
-/**
  * Return the TOC rendered to XHTML
  *
  * @author Andreas Gohr <andi@splitbrain.org>
@@ -883,117 +542,6 @@ function html_mktocitem($link, $text, $level, $hash = '#')
         'type'  => 'ul',
         'level' => $level
     ];
-}
-
-/**
- * Output a Doku_Form object.
- * Triggers an event with the form name: HTML_{$name}FORM_OUTPUT
- *
- * @author Tom N Harris <tnharris@whoopdedo.org>
- *
- * @param string     $name The name of the form
- * @param Doku_Form  $form The form
- * @return void
- * @deprecated 2020-07-18
- */
-function html_form($name, $form)
-{
-    dbg_deprecated('use dokuwiki\Form\Form instead of Doku_Form');
-    // Safety check in case the caller forgets.
-    $form->endFieldset();
-    Event::createAndTrigger('HTML_' . strtoupper($name) . 'FORM_OUTPUT', $form, 'html_form_output', false);
-}
-
-/**
- * Form print function.
- * Just calls printForm() on the form object.
- *
- * @param Doku_Form $form The form
- * @return void
- * @deprecated 2020-07-18
- */
-function html_form_output($form)
-{
-    dbg_deprecated('use ' . Form::class . '::toHTML()');
-    $form->printForm();
-}
-
-/**
- * Embed a flash object in HTML
- *
- * This will create the needed HTML to embed a flash movie in a cross browser
- * compatble way using valid XHTML
- *
- * The parameters $params, $flashvars and $atts need to be associative arrays.
- * No escaping needs to be done for them. The alternative content *has* to be
- * escaped because it is used as is. If no alternative content is given
- * $lang['noflash'] is used.
- *
- * @author Andreas Gohr <andi@splitbrain.org>
- * @link   http://latrine.dgx.cz/how-to-correctly-insert-a-flash-into-xhtml
- *
- * @param string $swf      - the SWF movie to embed
- * @param int $width       - width of the flash movie in pixels
- * @param int $height      - height of the flash movie in pixels
- * @param array $params    - additional parameters (<param>)
- * @param array $flashvars - parameters to be passed in the flashvar parameter
- * @param array $atts      - additional attributes for the <object> tag
- * @param string $alt      - alternative content (is NOT automatically escaped!)
- * @return string         - the XHTML markup
- */
-function html_flashobject($swf, $width, $height, $params = null, $flashvars = null, $atts = null, $alt = '')
-{
-    global $lang;
-
-    $out = '';
-
-    // prepare the object attributes
-    if (is_null($atts)) $atts = [];
-    $atts['width']  = (int) $width;
-    $atts['height'] = (int) $height;
-    if (!$atts['width'])  $atts['width']  = 425;
-    if (!$atts['height']) $atts['height'] = 350;
-
-    // add object attributes for standard compliant browsers
-    $std = $atts;
-    $std['type'] = 'application/x-shockwave-flash';
-    $std['data'] = $swf;
-
-    // add object attributes for IE
-    $ie  = $atts;
-    $ie['classid'] = 'clsid:D27CDB6E-AE6D-11cf-96B8-444553540000';
-
-    // open object (with conditional comments)
-    $out .= '<!--[if !IE]> -->' . NL;
-    $out .= '<object ' . buildAttributes($std) . '>' . NL;
-    $out .= '<!-- <![endif]-->' . NL;
-    $out .= '<!--[if IE]>' . NL;
-    $out .= '<object ' . buildAttributes($ie) . '>' . NL;
-    $out .= '    <param name="movie" value="' . hsc($swf) . '" />' . NL;
-    $out .= '<!--><!-- -->' . NL;
-
-    // print params
-    if (is_array($params)) foreach ($params as $key => $val) {
-        $out .= '  <param name="' . hsc($key) . '" value="' . hsc($val) . '" />' . NL;
-    }
-
-    // add flashvars
-    if (is_array($flashvars)) {
-        $out .= '  <param name="FlashVars" value="' . buildURLparams($flashvars) . '" />' . NL;
-    }
-
-    // alternative content
-    if ($alt) {
-        $out .= $alt . NL;
-    } else {
-        $out .= $lang['noflash'] . NL;
-    }
-
-    // finish
-    $out .= '</object>' . NL;
-    $out .= '<!-- <![endif]-->' . NL;
-
-    return $out;
 }
 
 /**

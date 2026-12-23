@@ -1061,7 +1061,7 @@ function media_tab_history($image, $ns, $auth = null)
 
     if ($auth >= AUTH_READ && $image) {
         if ($do == 'diff') {
-            (new MediaDiff($image))->show(); //media_diff($image, $ns, $auth);
+            (new MediaDiff($image))->show();
         } else {
             $first = $INPUT->int('first', -1);
             (new MediaRevisions($image))->show($first);
@@ -1226,72 +1226,6 @@ function media_details($image, $auth, $rev = '', $meta = false)
         echo '<dd>' . $lang['nothingfound'] . '</dd>';
     }
     echo '</dl>' . NL;
-}
-
-/**
- * Shows difference between two revisions of file
- *
- * @author Kate Arzamastseva <pshns@ukr.net>
- *
- * @param string $image  image id
- * @param string $ns
- * @param int $auth permission level
- * @param bool $fromajax
- *
- * @deprecated 2020-12-31
- */
-function media_diff($image, $ns, $auth, $fromajax = false)
-{
-    dbg_deprecated('see ' . MediaDiff::class . '::show()');
-}
-
-/**
- * Callback for media file diff
- *
- * @param array $data event data
- *
- * @deprecated 2020-12-31
- */
-function _media_file_diff($data)
-{
-    dbg_deprecated('see ' . MediaDiff::class . '::show()');
-}
-
-/**
- * Shows difference between two revisions of image
- *
- * @author Kate Arzamastseva <pshns@ukr.net>
- *
- * @param string $image
- * @param string|int $l_rev revision timestamp, or empty string
- * @param string|int $r_rev revision timestamp, or empty string
- * @param string $ns
- * @param int $auth permission level
- * @param bool $fromajax
- * @deprecated 2020-12-31
- */
-function media_file_diff($image, $l_rev, $r_rev, $ns, $auth, $fromajax)
-{
-    dbg_deprecated('see ' . MediaDiff::class . '::showFileDiff()');
-}
-
-/**
- * Prints two images side by side
- * and slider
- *
- * @author Kate Arzamastseva <pshns@ukr.net>
- *
- * @param string $image   image id
- * @param int    $l_rev   revision timestamp, or empty string
- * @param int    $r_rev   revision timestamp, or empty string
- * @param array  $l_size  array with width and height
- * @param array  $r_size  array with width and height
- * @param string $type
- * @deprecated 2020-12-31
- */
-function media_image_diff($image, $l_rev, $r_rev, $l_size, $r_size, $type)
-{
-    dbg_deprecated('see ' . MediaDiff::class . '::showImageDiff()');
 }
 
 /**

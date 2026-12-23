@@ -234,7 +234,7 @@ class TaskRunner
     protected function runSitemapper()
     {
         echo 'runSitemapper(): started' . NL;
-        $result = Mapper::generate() && Mapper::pingSearchEngines();
+        $result = Mapper::generate();
         echo 'runSitemapper(): finished' . NL;
         return $result;
     }

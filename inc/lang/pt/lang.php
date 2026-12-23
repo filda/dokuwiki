@@ -241,7 +241,6 @@ $lang['restored']              = 'versão anterior restaurada (%s)';
 $lang['external_edit']         = 'edição externa';
 $lang['summary']               = 'Sumário da edição';
 $lang['unknowndate']           = 'Data desconhecida';
-$lang['noflash']               = 'O <a href="http://get.adobe.com/flashplayer">Plugin Adobe Flash</a> é necessário para exibir este conteúdo.';
 $lang['download']              = 'Baixar Snippet';
 $lang['tools']                 = 'Ferramentas';
 $lang['user_tools']            = 'Ferramentas de Usuário';

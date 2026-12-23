@@ -111,25 +111,6 @@ class TemplateFunctionsTest extends DokuWikiTest
         $this->assertNull(html_sizechange(null)); // @phpstan-ignore argument.type
     }
 
-    public function testFlashObject(): void
-    {
-        global $lang;
-        $html = html_flashobject('/movie.swf', 0, 0, ['quality' => 'high'], ['a' => 'b c'], ['id' => 'f']);
-
-        $this->assertStringContainsString(
-            '<object id="f" width="425" height="350" type="application/x-shockwave-flash" data="/movie.swf">',
-            $html
-        );
-        $this->assertStringContainsString('classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000"', $html);
-        $this->assertStringContainsString('<param name="quality" value="high" />', $html);
-        $this->assertStringContainsString('<param name="FlashVars" value="a=b%20c" />', $html);
-        $this->assertStringContainsString($lang['noflash'], $html);
-        $this->assertStringContainsString(
-            "No Flash\n",
-            html_flashobject('/m.swf', 10, 20, null, null, null, 'No Flash')
-        );
-    }
-
     public function testDebugPageHidesSecrets(): void
     {
         global $conf, $INFO;

@@ -263,7 +263,6 @@ $lang['restored']              = '已恢复为旧版 (%s)';
 $lang['external_edit']         = '外部编辑';
 $lang['summary']               = '编辑摘要';
 $lang['unknowndate']           = '未知日期';
-$lang['noflash']               = '需要 <a href="https://get.adobe.com/flashplayer">Adobe Flash 插件</a> 来播放本内容。 ';
 $lang['download']              = '下载片段';
 $lang['tools']                 = '工具';
 $lang['user_tools']            = '用户工具';
