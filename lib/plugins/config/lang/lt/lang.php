@@ -149,16 +149,6 @@ $lang['logretain']                     = 'Kiek dienų laikyti žurnalą.';
 
 /* Syndication Settings */
 $lang['sitemap']                       = 'Generuoti Google sitemap tiek kartų (dienomis). 0 išjungti';
-$lang['rss_type']                      = 'XML duomenų srauto tipas';
-$lang['rss_linkto']                    = 'Nuorodos į XML duomenų srautą';
-$lang['rss_content']                   = 'Ką rodyti XML duomenų srauto elementuose?';
-$lang['rss_update']                    = 'XML duomenų srauto atnaujinimo intervalas (sek)';
-$lang['rss_show_summary']              = 'XML duomenų srauto rodyti santrauką pavadinime';
-$lang['rss_show_deleted']              = 'XML duomenų srauto rodyti ištrintus įrašus';
-$lang['rss_media']                     = 'Kokios rūšies pakeitimai turėtų būti sąrašuojami XML duomenų sraute?';
-$lang['rss_media_o_both']              = 'abi';
-$lang['rss_media_o_pages']             = 'puslapiai';
-$lang['rss_media_o_media']             = 'media';
 
 /* Advanced Options */
 $lang['updatecheck']                   = 'Tikrinti naujinimus ir saugumo pranešimus? DokuWiki turi susisiekti su update.dokuwiki.org šiai funkcijai.';
@@ -227,25 +217,6 @@ $lang['deaccent_o_2']                  = 'romanizuoti';
 $lang['gdlib_o_0']                     = 'GD Lib nėra prieinamas';
 $lang['gdlib_o_1']                     = 'Versija 1.x';
 $lang['gdlib_o_2']                     = 'Automatinis aptikimas';
-
-/* rss_type options */
-$lang['rss_type_o_rss']                = 'RSS 0.91';
-$lang['rss_type_o_rss1']               = 'RSS 1.0';
-$lang['rss_type_o_rss2']               = 'RSS 2.0';
-$lang['rss_type_o_atom']               = 'Atom 0.3';
-$lang['rss_type_o_atom1']              = 'Atom 1.0';
-
-/* rss_content options */
-$lang['rss_content_o_abstract']        = 'Santrauka';
-$lang['rss_content_o_diff']            = 'Vieningas skirtumas';
-$lang['rss_content_o_htmldiff']        = 'HTML formatuotas skirtumo lentelė';
-$lang['rss_content_o_html']            = 'Visas HTML puslapio turinys';
-
-/* rss_linkto options */
-$lang['rss_linkto_o_diff']             = 'skirtumo rodinys';
-$lang['rss_linkto_o_page']             = 'pakeistas puslapis';
-$lang['rss_linkto_o_rev']              = 'reikalų sąrašas';
-$lang['rss_linkto_o_current']          = 'esamas puslapis';
 
 /* compression options */
 $lang['compression_o_0']               = 'nėra';

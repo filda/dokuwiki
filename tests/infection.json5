@@ -14,8 +14,6 @@
             "Search/LegacyIndexer.php",
             "deprecated.php",
             "/^utf8\\.php$/",
-            "plugins/feedexport/",
-            "plugins/feedreader/",
             "Subscriptions/",
             "Subscribe.php",
             "Mailer.class.php"

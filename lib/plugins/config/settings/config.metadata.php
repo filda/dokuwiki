@@ -223,13 +223,6 @@ $meta['logretain'] = ['numeric', '_min' => 0, '_pattern' => '/^\d+$/'];
 $meta['_syndication'] = ['fieldset'];
 $meta['sitemap'] = ['numeric'];
 $meta['feedplugin'] = ['feedplugin'];
-$meta['rss_type'] = ['multichoice', '_choices' => ['rss', 'rss1', 'rss2', 'atom', 'atom1']];
-$meta['rss_linkto'] = ['multichoice', '_choices' => ['diff', 'page', 'rev', 'current']];
-$meta['rss_content'] = ['multichoice', '_choices' => ['abstract', 'diff', 'htmldiff', 'html']];
-$meta['rss_media'] = ['multichoice', '_choices' => ['both', 'pages', 'media']];
-$meta['rss_update'] = ['numeric'];
-$meta['rss_show_summary'] = ['onoff'];
-$meta['rss_show_deleted'] = ['onoff'];
 
 $meta['_advanced'] = ['fieldset'];
 $meta['updatecheck'] = ['onoff'];

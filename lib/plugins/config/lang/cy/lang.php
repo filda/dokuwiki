@@ -146,12 +146,6 @@ $lang['htmlmail']    = 'Anfonwch ebyst aml-ddarn HTML sydd yn edrych yn well, on
 
 /* Syndication Settings */
 $lang['sitemap']     = 'Generadu map safle Google mor aml â hyn (mewn diwrnodau). 0 i anallogi';
-$lang['rss_type']    = 'Math y ffrwd XML';
-$lang['rss_linkto']  = 'Ffrwd XML yn cysylltu â';
-$lang['rss_content'] = 'Beth i\'w ddangos mewn eitemau\'r ffrwd XML?';
-$lang['rss_update']  = 'Cyfnod diwedaru ffrwd XML (eil)';
-$lang['rss_show_summary'] = 'Dangos crynodeb mewn teitl y ffrwd XML';
-$lang['rss_media']   = 'Pa fath newidiadau a ddylai cael eu rhestru yn y ffrwd XML??';
 
 /* Advanced Options */
 $lang['updatecheck'] = 'Gwirio am ddiweddariadau a rhybuddion diogelwch? Mae\'n rhaid i DokuWiki gysylltu ag update.dokuwiki.org ar gyfer y nodwedd hon.';
@@ -205,25 +199,6 @@ $lang['deaccent_o_2'] = 'rhufeinio';
 $lang['gdlib_o_0'] = 'GD Lib ddim ar gael';
 $lang['gdlib_o_1'] = 'Fersiwn 1.x';
 $lang['gdlib_o_2'] = 'Awtoddatgeliad';
-
-/* rss_type options */
-$lang['rss_type_o_rss']   = 'RSS 0.91';
-$lang['rss_type_o_rss1']  = 'RSS 1.0';
-$lang['rss_type_o_rss2']  = 'RSS 2.0';
-$lang['rss_type_o_atom']  = 'Atom 0.3';
-$lang['rss_type_o_atom1'] = 'Atom 1.0';
-
-/* rss_content options */
-$lang['rss_content_o_abstract'] = 'Crynodeb';
-$lang['rss_content_o_diff']     = 'Gwahan. Unedig';
-$lang['rss_content_o_htmldiff'] = 'Gwahaniaethau ar ffurf tabl HTML';
-$lang['rss_content_o_html']     = 'Cynnwys tudalen HTML llawn';
-
-/* rss_linkto options */
-$lang['rss_linkto_o_diff']    = 'golwg gwahaniaethau';
-$lang['rss_linkto_o_page']    = 'y dudalen a adolygwyd';
-$lang['rss_linkto_o_rev']     = 'rhestr adolygiadau';
-$lang['rss_linkto_o_current'] = 'y dudalen gyfredol';
 
 /* compression options */
 $lang['compression_o_0']   = 'dim';

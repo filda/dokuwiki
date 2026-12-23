@@ -1,3 +1,3 @@
 <?php
 
-$lang['rssfailed'] = 'Nastala chyba při vytváření tohoto RSS: ';
+$lang['missing'] = 'Wiki teď neumí zobrazit RSS, chybí na to plugin. Kontaktujte prosím správce wiki.';

@@ -9,15 +9,18 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('bundled_plugins')]
 class FeedTest extends \DokuWikiTest
 {
-    public function testRecentChanges(): void
+    public function testFeedHasSingleMessage(): void
     {
-        saveWikiText('feedexport', 'Some text', 'test summary');
+        global $conf;
+        $conf['title'] = 'Tom & <Jerry>';
 
-        $response = (new \TestRequest())->get(['type' => 'rss2'], '/feed.php');
+        $response = (new \TestRequest())->get([], '/feed.php');
 
         $feed = simplexml_load_string($response->getContent());
         $this->assertNotFalse($feed);
-        $this->assertSame('feedexport - test summary', (string) $feed->channel->item->title);
+        $this->assertSame($conf['title'], (string) $feed->channel->title);
+        $this->assertCount(1, $feed->channel->item);
+        $this->assertStringContainsString('does not work at the moment', (string) $feed->channel->item->title);
     }
 
     public function testUnknownPluginIsReported(): void
