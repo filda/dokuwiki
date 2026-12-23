@@ -178,7 +178,6 @@ $lang['maxuploadsize']         = 'Yükleme dosya başına en fazla %s';
 $lang['allowedmime']           = 'İzin verilen dosya uzantılarının listesi';
 $lang['lockedby']              = 'Şu an şunun tarafından kilitli:';
 $lang['lockexpire']            = 'Kilitin açılma tarihi:';
-$lang['rssfailed']             = 'Bu beslemeyi çekerken hata oluştu: ';
 $lang['nothingfound']          = 'Hiçbir şey yok.';
 $lang['mediaselect']           = 'Çokluortam dosyası seçimi';
 $lang['uploadsucc']            = 'Yükleme tamam';

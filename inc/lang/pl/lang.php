@@ -194,7 +194,6 @@ $lang['maxuploadsize']         = 'Maksymalny rozmiar wysyłanych danych wynosi %
 $lang['allowedmime']           = 'Lista dozwolonych rozszerzeń plików';
 $lang['lockedby']              = 'Aktualnie zablokowane przez:';
 $lang['lockexpire']            = 'Blokada wygasa:';
-$lang['rssfailed']             = 'Wystąpił błąd przy pobieraniu tych danych: ';
 $lang['nothingfound']          = 'Nic nie znaleziono.';
 $lang['mediaselect']           = 'Wysyłanie pliku';
 $lang['uploadsucc']            = 'Wysyłanie powiodło się!';

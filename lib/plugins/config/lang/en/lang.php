@@ -157,6 +157,7 @@ $lang['logretain'] = 'How many days of logs to keep.';
 
 /* Syndication Settings */
 $lang['sitemap']           = 'Generate Google sitemap this often (in days). 0 to disable';
+$lang['feedplugin']        = 'Plugin that generates the feed of the wiki (feed.php)';
 $lang['rss_type']          = 'XML feed type';
 $lang['rss_linkto']        = 'XML feed links to';
 $lang['rss_content']       = 'What to display in the XML feed items?';

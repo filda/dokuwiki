@@ -35,6 +35,8 @@ $default_plugins = array(
     'authplain',
     'acl',
     'config',
+    'feedexport',
+    'feedreader',
     'info',
     'plugin',
     'revert',

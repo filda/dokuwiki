@@ -148,6 +148,7 @@ $lang['htmlmail']              = 'Posílat e-maily v HTML (hezčí ale větší)
 $lang['dontlog']               = 'Zakázat protokolování pro tyto typy záznamů.';
 $lang['logretain']             = 'Kolik dní uchovávat protokoly.';
 $lang['sitemap']               = 'Generovat Google sitemap (interval ve dnech)';
+$lang['feedplugin']            = 'Plugin, který generuje kanál wiki (feed.php)';
 $lang['rss_type']              = 'Typ XML kanálu';
 $lang['rss_linkto']            = 'XML kanál odkazuje na';
 $lang['rss_content']           = 'Co zobrazovat v položkách XML kanálu?';

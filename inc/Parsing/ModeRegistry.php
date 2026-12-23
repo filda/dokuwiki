@@ -80,7 +80,7 @@ class ModeRegistry
             'acronym', 'smiley', 'wordblock', 'entity',
             'camelcaselink', 'internallink', 'media', 'externallink',
             'linebreak', 'emaillink', 'windowssharelink', 'filelink',
-            'notoc', 'nocache', 'multiplyentity', 'quotes', 'rss',
+            'notoc', 'nocache', 'multiplyentity', 'quotes',
             'gfm_link', 'gfm_media', 'gfm_escape', 'gfm_linebreak',
             'gfm_html_entity',
         ],
@@ -431,7 +431,7 @@ class ModeRegistry
             'footnote', 'eol', 'preformatted',
             'gfm_quote', 'gfm_hr',
             'externallink', 'emaillink', 'windowssharelink',
-            'notoc', 'nocache', 'rss',
+            'notoc', 'nocache',
         ];
 
         if ($conf['typography']) {

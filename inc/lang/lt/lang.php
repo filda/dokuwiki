@@ -184,7 +184,6 @@ $lang['js']['media_cancel']        = 'pašalinti';
 $lang['js']['media_overwrt']       = 'Perrašyti esamus failus';
 $lang['js']['data_insecure']       = 'ĮSPĖJIMAS: Atrodo, kad jūsų duomenų aplankas nėra tinkamai apsaugotas. Prašome perskaityti apie <a href="https://www.dokuwiki.org/security#web_access_security">DokuWiki saugumą</a>.';
 
-$lang['rssfailed']    = 'Siunčiant šį feed\'ą įvyko klaida: ';
 $lang['nothingfound'] = 'Paieškos rezultatų nėra.';
 
 $lang['mediaselect']      = 'Failo parinkimas';

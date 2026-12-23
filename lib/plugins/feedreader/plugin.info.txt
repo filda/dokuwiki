@@ -1,0 +1,7 @@
+base   feedreader
+author Andreas Gohr
+email  andi@splitbrain.org
+date   2026-12-23
+name   Feed Reader Plugin
+desc   Shows the items of RSS and Atom feeds in a page: {{rss>https://example.com/feed}}
+url    https://www.dokuwiki.org/syntax#rss_atom_feed_aggregation

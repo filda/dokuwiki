@@ -174,7 +174,6 @@ $lang['maxuploadsize']         = 'העלה מקסימום. %s לכל קובץ.';
 $lang['allowedmime']           = 'רשימה של סיומות קבצים מותרות';
 $lang['lockedby']              = 'נעול על ידי:';
 $lang['lockexpire']            = 'הנעילה פגה:';
-$lang['rssfailed']             = 'אירע כשל בעת קבלת הזנה זו:';
 $lang['nothingfound']          = 'לא נמצאו תוצאות.';
 $lang['mediaselect']           = 'קובצי מדיה';
 $lang['uploadsucc']            = 'ההעלאה הושלמה בהצלחה';

@@ -168,7 +168,6 @@ $lang['txt_overwrt']           = '既存のファイルを上書き';
 $lang['maxuploadsize']         = 'アップロード上限サイズ：1ファイルにつき%s';
 $lang['lockedby']              = '文書をロックしているユーザー：';
 $lang['lockexpire']            = 'ロック期限：';
-$lang['rssfailed']             = 'フィードの取得中にエラーが発生しました：';
 $lang['nothingfound']          = '該当文書はありませんでした。';
 $lang['mediaselect']           = 'メディアファイル';
 $lang['uploadsucc']            = 'アップロード完了';

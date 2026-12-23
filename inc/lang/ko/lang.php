@@ -179,7 +179,6 @@ $lang['maxuploadsize']         = '최대 올리기 용량. 파일당 %s.';
 $lang['allowedmime']           = '허용된 파일 확장자 리스트';
 $lang['lockedby']              = '현재 잠근 사용자:';
 $lang['lockexpire']            = '잠금 해제 시간:';
-$lang['rssfailed']             = '이 피드를 가져오는 동안 오류가 발생했습니다:';
 $lang['nothingfound']          = '아무 것도 없습니다.';
 $lang['mediaselect']           = '미디어 파일';
 $lang['uploadsucc']            = '올리기 성공';

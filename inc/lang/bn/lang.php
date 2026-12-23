@@ -146,7 +146,6 @@ $lang['txt_overwrt']           = 'বিদ্যমান ফাইল মু�
 $lang['maxuploadsize']         = 'সর্বোচ্চ আপলোড করুন. %s-ফাইলের প্রতি.';
 $lang['lockedby']              = 'বর্তমানে দ্বারা লক:';
 $lang['lockexpire']            = 'তালা এ মেয়াদ শেষ:';
-$lang['rssfailed']             = 'ফিডটি জোগাড় করতে গিয়ে একটি ত্রুটি ঘটেছে:';
 $lang['nothingfound']          = 'কিছু পাওয়া যায়নি।';
 $lang['mediaselect']           = 'মিডিয়া ফাইল';
 $lang['uploadsucc']            = 'আপলোড সফল';

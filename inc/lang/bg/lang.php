@@ -157,7 +157,6 @@ $lang['txt_overwrt']           = 'Презапиши съществуващит�
 $lang['maxuploadsize']         = 'Макс. размер за отделните файлове е %s.';
 $lang['lockedby']              = 'В момента е заключена от:';
 $lang['lockexpire']            = 'Ще бъде отключена на:';
-$lang['rssfailed']             = 'Възникна грешка при получаването на емисията: ';
 $lang['nothingfound']          = 'Нищо не е открито.';
 $lang['mediaselect']           = 'Файлове';
 $lang['uploadsucc']            = 'Качването е успешно';

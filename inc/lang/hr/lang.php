@@ -163,7 +163,6 @@ $lang['txt_overwrt']           = 'Prepiši postojeću datoteku';
 $lang['maxuploadsize']         = 'Moguće je učitati maks. %s po datoteci.';
 $lang['lockedby']              = 'Trenutno zaključao:';
 $lang['lockexpire']            = 'Zaključano do:';
-$lang['rssfailed']             = 'Došlo je do greške prilikom preuzimanja feed-a: ';
 $lang['nothingfound']          = 'Traženi dokumetni nisu pronađeni.';
 $lang['mediaselect']           = 'Datoteke';
 $lang['uploadsucc']            = 'Učitavanje uspješno';

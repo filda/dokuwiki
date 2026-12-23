@@ -173,7 +173,6 @@ $lang['maxuploadsize']         = 'Palvelimelle siirto max. %s / tiedosto.';
 $lang['allowedmime']           = 'Sallittujen päätteiden luettelo';
 $lang['lockedby']              = 'Tällä hetkellä tiedoston on lukinnut:';
 $lang['lockexpire']            = 'Lukitus päättyy:';
-$lang['rssfailed']             = 'Virhe tapahtui noudettaessa tätä syötettä: ';
 $lang['nothingfound']          = 'Mitään ei löytynyt.';
 $lang['mediaselect']           = 'Mediatiedoston valinta';
 $lang['uploadsucc']            = 'Tiedoston lähetys onnistui';

@@ -24,6 +24,7 @@ docker compose down
 
 ```sh
 docker compose exec php composer install  # after composer.lock changes; the container runs it when vendor/ is missing
+docker compose exec --workdir /var/www/dokuwiki/lib/plugins/feedreader php composer update --no-dev  # libraries of a plugin (also feedexport), committed in its vendor/
 docker compose exec php composer test     # everything (~2.5 min)
 docker compose exec php composer test -- --filter media_upload_test
 docker compose exec php composer test -- tests/tests/Remote/ApiCoreTest.php

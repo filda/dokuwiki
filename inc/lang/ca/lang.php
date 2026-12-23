@@ -176,7 +176,6 @@ $lang['maxuploadsize']         = 'Puja com a màxim %s per arxiu.';
 $lang['allowedmime']           = 'Llista d\'extensions permeses';
 $lang['lockedby']              = 'Actualment blocat per:';
 $lang['lockexpire']            = 'Venciment del blocatge:';
-$lang['rssfailed']             = 'S\'ha produït un error en recollir aquesta alimentació: ';
 $lang['nothingfound']          = 'No s\'ha trobat res.';
 $lang['mediaselect']           = 'Selecció de fitxers';
 $lang['uploadsucc']            = 'S\'ha penjat el fitxer';

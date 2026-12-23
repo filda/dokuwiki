@@ -158,7 +158,6 @@ $lang['txt_overwrt']           = 'გადაწერა ზემოდან
 $lang['maxuploadsize']         = 'მაქსიმალური ზომა %s';
 $lang['lockedby']              = 'დაბლოკილია:';
 $lang['lockexpire']            = 'განიბლოკება:';
-$lang['rssfailed']             = 'დაფიქსირდა შეცდომა:';
 $lang['nothingfound']          = 'ნაპოვნი არ არის';
 $lang['mediaselect']           = 'მედია ფაილები';
 $lang['uploadsucc']            = 'ატვირთვა დასრულებულია';

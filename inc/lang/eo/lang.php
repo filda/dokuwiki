@@ -167,7 +167,6 @@ $lang['maxuploadsize']         = 'Alŝuto maks. %s po dosiero.';
 $lang['allowedmime']           = 'Listo de permesitaj dosiersufiksoj';
 $lang['lockedby']              = 'Nune ŝlosita de:';
 $lang['lockexpire']            = 'Ŝlosado ĉesos je:';
-$lang['rssfailed']             = 'Okazis eraro dum ricevado de la novaĵ-fluo: ';
 $lang['nothingfound']          = 'Ankoraŭ nenio troviĝas tie ĉi.';
 $lang['mediaselect']           = 'Elekto de aŭdvidaĵa dosiero';
 $lang['uploadsucc']            = 'Alŝuto sukcesis';

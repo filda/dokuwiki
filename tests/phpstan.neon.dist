@@ -29,5 +29,6 @@ parameters:
             - ../lib/plugins/*/_test/testdata/*
         analyse:
             - core/phpQuery-onefile.php        # bundled third-party library, scanned only
+            - ../lib/plugins/*/vendor/*
     bootstrapFiles:
         - phpstan-bootstrap.php

@@ -180,7 +180,6 @@ $lang['maxuploadsize']         = 'Відвантаження максимум %s
 $lang['allowedmime']           = 'Список дозволених розширень файлів';
 $lang['lockedby']              = 'Заблоковано:';
 $lang['lockexpire']            = 'Блокування завершується в:';
-$lang['rssfailed']             = 'Виникла помилка під час отримання RSS-стрічки: ';
 $lang['nothingfound']          = 'Нічого не знайдено.';
 $lang['mediaselect']           = 'Вибір медіа-файлу';
 $lang['uploadsucc']            = 'Завантаження пройшло успішно';

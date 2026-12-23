@@ -147,7 +147,6 @@ $lang['txt_filename']          = 'Pošlji z imenom (izborno):';
 $lang['txt_overwrt']           = 'Prepiši obstoječo datoteko';
 $lang['lockedby']              = 'Trenutno je zaklenjeno s strani:';
 $lang['lockexpire']            = 'Zaklep preteče ob:';
-$lang['rssfailed']             = 'Prišlo je do napake med pridobivanjem vira: ';
 $lang['nothingfound']          = 'Ni najdenih predmetov.';
 $lang['mediaselect']           = 'Predstavne datoteke';
 $lang['uploadsucc']            = 'Pošiljanje je bilo uspešno končano.';

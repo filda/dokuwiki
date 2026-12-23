@@ -177,7 +177,6 @@ $lang['maxuploadsize']         = 'حداکثر %s برای هر فایل مجا�
 $lang['allowedmime']           = 'لیست پسوندهای مجاز فایل';
 $lang['lockedby']              = 'در حال حاضر قفل شده است:';
 $lang['lockexpire']            = 'قفل منقضی می‌شود در:';
-$lang['rssfailed']             = 'بروز خطا در هنگام واکشی این فید:';
 $lang['nothingfound']          = 'چیزی پیدا نشد.';
 $lang['mediaselect']           = 'فایل‌ها';
 $lang['uploadsucc']            = 'ارسال با موفقیت انجام شد';

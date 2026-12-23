@@ -12,3 +12,6 @@ require_once DOKU_INC . 'inc/load.php';
 foreach (['DokuWikiTest', 'TestRequest', 'TestResponse', 'TestUtils'] as $class) {
     require_once DOKU_UNITTEST . "core/$class.php";
 }
+foreach (['feedexport', 'feedreader'] as $plugin) {
+    require_once DOKU_INC . "lib/plugins/$plugin/vendor/autoload.php";
+}

@@ -166,7 +166,6 @@ $lang['maxuploadsize']         = 'Tải lên tối đa. %s mỗi tập tin.';
 $lang['allowedmime']           = 'Danh sách các phần mở rộng tập tin được phép';
 $lang['lockedby']              = 'Hiện đang bị khóa bởi:';
 $lang['lockexpire']            = 'Khóa hết hạn vào lúc:';
-$lang['rssfailed']             = 'Đã xảy ra lỗi khi tìm nạp nguồn cấp dữ liệu này:';
 $lang['nothingfound']          = 'Không có gì được tìm thấy.';
 $lang['mediaselect']           = 'Tập tin phương tiện';
 $lang['uploadsucc']            = 'Tải lên thành công';

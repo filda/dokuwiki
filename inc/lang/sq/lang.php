@@ -124,7 +124,6 @@ $lang['txt_filename']          = 'Ngarko si (alternative):';
 $lang['txt_overwrt']           = 'Zëvendëso skedarin ekzistues';
 $lang['lockedby']              = 'Kyçur momentalisht nga:';
 $lang['lockexpire']            = 'Kyçi skadon në:';
-$lang['rssfailed']             = 'Ndoshi një gabim gjatë kapjes së këtij lajmi:';
 $lang['nothingfound']          = 'Nuk u gjet asgjë.';
 $lang['mediaselect']           = 'Skedarët e Medias';
 $lang['uploadsucc']            = 'Ngarkim i suksesshëm';

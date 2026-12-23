@@ -169,7 +169,6 @@ $lang['maxuploadsize']         = 'Unggah maks. %s per berkas';
 $lang['allowedmime']           = 'Daftar ekstensi berkas yang diizinkan';
 $lang['lockedby']              = 'Sedang dikunci oleh:';
 $lang['lockexpire']            = 'Penguncian artikel sampai dengan:';
-$lang['rssfailed']             = 'Error terjadi saat mengambil feed: ';
 $lang['nothingfound']          = 'Tidak menemukan samasekali.';
 $lang['mediaselect']           = 'Pilihan Mediafile';
 $lang['uploadsucc']            = 'Upload sukses';

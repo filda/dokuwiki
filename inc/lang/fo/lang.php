@@ -100,7 +100,6 @@ $lang['js']['mediadisplaylnk'] = 'Vís bert leinkjuna';
 $lang['js']['nosmblinks']      = 'Ávísingar til Windows shares virka bert í Microsoft Internet Explorer.
 Tú kanst enn avrita og sata inn slóðina.';
 $lang['js']['del_confirm']     = 'Strika post(ar)?';
-$lang['rssfailed']             = 'Eitt brek koma fyri tá roynt var at fáa: ';
 $lang['nothingfound']          = 'Leiting gav onki úrslit.';
 $lang['mediaselect']           = 'Vel miðlafílu';
 $lang['uploadsucc']            = 'Upp legg av fílu var væl eydna';

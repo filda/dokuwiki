@@ -169,7 +169,6 @@ $lang['maxuploadsize']         = 'الحجم الاقصى %s للملف';
 $lang['allowedmime']           = 'قائمة امتدادات الملفات المسموح بها';
 $lang['lockedby']              = 'مقفلة حاليا لـ:';
 $lang['lockexpire']            = 'ينتهي القفل في:';
-$lang['rssfailed']             = 'خطأ ما حدث أثناء جلب ملف التغذية:';
 $lang['nothingfound']          = 'لا يوجد شيء';
 $lang['mediaselect']           = 'ملفات الوسائط';
 $lang['uploadsucc']            = 'تم الرفع بنجاح';

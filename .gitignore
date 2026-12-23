@@ -48,6 +48,8 @@
 !/lib/plugins/authplain
 !/lib/plugins/config
 !/lib/plugins/extension
+!/lib/plugins/feedexport
+!/lib/plugins/feedreader
 !/lib/plugins/info
 !/lib/plugins/revert
 !/lib/plugins/styling

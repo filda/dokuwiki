@@ -175,7 +175,6 @@ $lang['maxuploadsize']         = 'A megengedett legnagyobb fájlméret %s.';
 $lang['allowedmime']           = 'Megengedett fájlkiterjesztések';
 $lang['lockedby']              = 'Jelenleg zárolta:';
 $lang['lockexpire']            = 'A zárolás lejárati ideje:';
-$lang['rssfailed']             = 'Hiba történt a hírfolyam betöltésekor: ';
 $lang['nothingfound']          = 'Üres mappa.';
 $lang['mediaselect']           = 'Médiafájl kiválasztása';
 $lang['uploadsucc']            = 'Sikeres feltöltés';

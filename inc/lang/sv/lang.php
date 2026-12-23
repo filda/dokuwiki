@@ -178,7 +178,6 @@ $lang['maxuploadsize']         = 'Max %s per uppladdad fil.';
 $lang['allowedmime']           = 'Lista av alla tillåtna extensions';
 $lang['lockedby']              = 'Låst av:';
 $lang['lockexpire']            = 'Lås upphör att gälla:';
-$lang['rssfailed']             = 'Ett fel uppstod när detta RSS-flöde skulle hämtas: ';
 $lang['nothingfound']          = 'Inga filer hittades.';
 $lang['mediaselect']           = 'Mediafiler';
 $lang['uploadsucc']            = 'Uppladdningen lyckades';

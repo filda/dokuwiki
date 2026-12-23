@@ -196,7 +196,7 @@ class ModeRegistryTest extends \DokuWikiTest
             'listblock', 'preformatted', 'notoc', 'nocache',
             'header', 'table', 'linebreak', 'footnote',
             'gfm_hr', 'unformatted', 'code', 'file', 'gfm_quote',
-            'internallink', 'rss', 'media', 'externallink',
+            'internallink', 'media', 'externallink',
             'emaillink', 'windowssharelink', 'eol',
             'strong', 'emphasis', 'underline', 'monospace',
             'subscript', 'superscript', 'deleted',
@@ -233,7 +233,7 @@ class ModeRegistryTest extends \DokuWikiTest
             'strong', 'subscript', 'superscript',
             'footnote', 'eol', 'preformatted',
             'gfm_quote', 'gfm_hr', 'externallink', 'emaillink', 'windowssharelink',
-            'notoc', 'nocache', 'rss',
+            'notoc', 'nocache',
             'smiley', 'acronym', 'entity',
         ];
         foreach ($always as $mode) {
@@ -477,7 +477,6 @@ class ModeRegistryTest extends \DokuWikiTest
             'windowssharelink'               => ['dw' => true,  'md' => true,  'dw+md' => true,  'md+dw' => true ],
             'notoc'                          => ['dw' => true,  'md' => true,  'dw+md' => true,  'md+dw' => true ],
             'nocache'                        => ['dw' => true,  'md' => true,  'dw+md' => true,  'md+dw' => true ],
-            'rss'                            => ['dw' => true,  'md' => true,  'dw+md' => true,  'md+dw' => true ],
             'smiley'                         => ['dw' => true,  'md' => true,  'dw+md' => true,  'md+dw' => true ],
             'acronym'                        => ['dw' => true,  'md' => true,  'dw+md' => true,  'md+dw' => true ],
             'entity'                         => ['dw' => true,  'md' => true,  'dw+md' => true,  'md+dw' => true ],
