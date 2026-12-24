@@ -14,7 +14,6 @@ class PluginUtilsTest extends DokuWikiTest
             'feedexport',
             'feedreader',
             'info',
-            'revert',
             'usermanager',
         ];
 

@@ -66,12 +66,24 @@ RSS
     from DokuWiki need their own copy.
   Another plugin can take over feed.php, see the setting feedplugin.
 
+Revert Manager
+  The plugin revert, which found spam in recent changes and reverted
+  many pages at once, is gone. Single pages can be reverted as before.
+  Instead: install a plugin made from the DokuWiki code; it is not
+  tested with DWA.
+
+jQuery from a CDN
+  The setting jquerycdn is gone, jQuery always comes from the wiki
+  itself. Nothing else changes, not even its version.
+
 Deprecated functions
   73 old PHP functions and classes are gone, those that neither DWA nor
   the plugins and templates it is tested with call: most html_* and
   utf8_* functions, the IXR_* classes and a few more. Another plugin or
   template that still calls one stops with an error. Instead: update
   it; they are marked as deprecated in DokuWiki, too.
+  The parser modes Filelink and Wordblock are gone as well, DokuWiki
+  has not used them since 2005.
 
 After switching back to DokuWiki, all of this works again with the
 settings it had before.

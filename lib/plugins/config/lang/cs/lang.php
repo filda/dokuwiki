@@ -176,13 +176,8 @@ $lang['_feature_flags']        = 'Feature flags';
 $lang['defer_js']              = 'Odložit spuštění javascriptu až po zpracování HTML kódu stránky. Zlepšuje vnímanou rychlost načtení stránky, ale může narušit funkci některých zásuvných modulů.';
 $lang['hidewarnings']          = 'Nezobrazovat žádná varování PHP. To může usnadnit přechod na PHP8+. Varování budou stále zaznamenána v protokolu chyb a měla by být hlášena.';
 $lang['dnslookups']            = 'DokuWiki zjišťuje DNS jména pro vzdálené IP adresy uživatelů, kteří editují stránky. Pokud máte pomalý, nebo nefunkční DNS server, nebo nepotřebujete tuto funkci, tak tuto volbu zrušte.';
-$lang['jquerycdn']             = 'Mají být skripty jQuery a jQuery UI načítány z CDN?
-Vzniknou tím další HTTP dotazy, ale soubory se mohou načíst rychleji a uživatelé je už mohou mít ve vyrovnávací paměti.';
 $lang['trustedproxies']        = 'Čárkou oddělený seznam důvěryhodných proxy serverů, ze kterých se načítá hlavička X-Forwarded-For. Každá položka v poli může být buď adresa IPv4 nebo IPv6, nebo rozsah IPv4 nebo IPv6 CIDR (např. 10.0.0.0/8). Pokud nechcete důvěřovat žádnému proxy serveru, ponechte prázdné pole.';
 $lang['client_ip_header']      = 'Použít vlastní hlavičku místo remote-ip (např. X_REAL_IP). Povolte pouze tehdy, pokud tuto hlavičku zapisuje váš server, jinak může být zfalšována.';
-$lang['jquerycdn_o_0']         = 'Bez CDN, pouze lokální doručení';
-$lang['jquerycdn_o_jquery']    = 'CDN na code.jquery.com';
-$lang['jquerycdn_o_cdnjs']     = 'CDN na cdnjs.com';
 $lang['proxy____host']         = 'Název proxy serveru';
 $lang['proxy____port']         = 'Proxy port';
 $lang['proxy____user']         = 'Proxy uživatelské jméno';

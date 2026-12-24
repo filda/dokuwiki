@@ -181,12 +181,6 @@ $lang['hidewarnings']                  = 'Nerodyti jokių PHP išvestuose įspė
 /* Network Options */
 $lang['dnslookups']                    = 'DokuWiki ieškos vartotojų, redaguojančių puslapius, nuotolinių IP adresų vardų. Jei turite lėtą arba neveikiantį DNS serverį arba nenorite šios funkcijos, išjunkite šią parinktį.';
 
-/* jQuery CDN options */
-$lang['jquerycdn']                     = 'Ar jQuery ir jQuery UI skriptų failai turi būti įkelti iš CDN? Tai prideda papildomų HTTP užklausų, bet failai gali įsikelti greičiau, ir naudotojai gali juos jau turėti pakeistus.';
-$lang['jquerycdn_o_0']                 = 'Nėra CDN, tik vietinis pristatymas';
-$lang['jquerycdn_o_jquery']            = 'CDN code.jquery.com';
-$lang['jquerycdn_o_cdnjs']             = 'CDN cdnjs.com';
-
 /* Proxy Options */
 $lang['proxy____host']                 = 'Įgaliotojo serverio pavadinimas';
 $lang['proxy____port']                 = 'Įgaliotojo serverio prievadas';

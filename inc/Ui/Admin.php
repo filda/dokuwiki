@@ -18,7 +18,6 @@ use dokuwiki\Utf8\Sort;
 class Admin extends Ui
 {
     protected $forAdmins = ['usermanager', 'acl', 'extension', 'config', 'logviewer', 'styling'];
-    protected $forManagers = ['revert'];
     /** @var array[] */
     protected $menu;
 
@@ -34,7 +33,6 @@ class Admin extends Ui
         echo p_locale_xhtml('admin');
 
         $this->showMenu('admin');
-        $this->showMenu('manager');
         $this->showSecurityCheck();
         $this->showVersion();
         $this->showMenu('other');
@@ -44,7 +42,7 @@ class Admin extends Ui
     /**
      * Show the given menu of available plugins
      *
-     * @param string $type admin|manager|other
+     * @param string $type admin|other
      */
     protected function showMenu($type)
     {
@@ -137,7 +135,7 @@ class Admin extends Ui
         global $conf;
 
         $pluginlist = plugin_list('admin');
-        $menu = ['admin' => [], 'manager' => [], 'other' => []];
+        $menu = ['admin' => [], 'other' => []];
 
         foreach ($pluginlist as $p) {
             /** @var AdminPlugin $obj */
@@ -149,8 +147,6 @@ class Admin extends Ui
 
             if (in_array($p, $this->forAdmins, true)) {
                 $type = 'admin';
-            } elseif (in_array($p, $this->forManagers, true)) {
-                $type = 'manager';
             } else {
                 $type = 'other';
             }
@@ -165,7 +161,6 @@ class Admin extends Ui
 
         // sort by name, then sort
         uasort($menu['admin'], $this->menuSort(...));
-        uasort($menu['manager'], $this->menuSort(...));
         uasort($menu['other'], $this->menuSort(...));
 
         return $menu;

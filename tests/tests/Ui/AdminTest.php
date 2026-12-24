@@ -52,7 +52,7 @@ class AdminTest extends \DokuWikiTest
         return $plugin;
     }
 
-    public function testSuperuserSeesAdminAndManagerTasks(): void
+    public function testSuperuserSeesAdminTasks(): void
     {
         global $conf;
         $html = $this->render(new Admin());
@@ -69,22 +69,20 @@ class AdminTest extends \DokuWikiTest
         $this->assertStringStartsWith(
             '<div class="ui-admin">' . p_locale_xhtml('admin')
             . '<ul class="admin_tasks">' . implode('', array_map($this->item(...), $admin)) . '</ul>'
-            . '<ul class="admin_tasks">' . $this->item('revert') . '</ul>',
+            . '<div id="admin__version">',
             $html
         );
         $this->assertStringNotContainsString('admin_plugins', $html);
     }
 
-    public function testManagerSeesOnlyManagerTasks(): void
+    public function testManagerSeesNoAdminTasks(): void
     {
         global $USERINFO;
         $USERINFO = ['grps' => ['manager']];
         $html = $this->render(new Admin());
 
         $this->assertStringContainsString(
-            p_locale_xhtml('admin') . '<ul class="admin_tasks">' . $this->item('revert')
-                . '</ul>'
-            . '<div id="admin__version">',
+            p_locale_xhtml('admin') . '<div id="admin__version">',
             $html
         );
     }
@@ -127,7 +125,7 @@ class AdminTest extends \DokuWikiTest
             /** @return array<string, array<int|string, array<string, mixed>>> */
             protected function getPluginList()
             {
-                return ['admin' => [], 'manager' => [], 'other' => [
+                return ['admin' => [], 'other' => [
                     [
                         'plugin' => 'mine',
                         'prompt' => 'My Plugin',

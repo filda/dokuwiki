@@ -449,7 +449,6 @@ class Extension implements \Stringable
                 'feedexport',
                 'feedreader',
                 'info',
-                'revert',
                 'styling',
                 'testing',
                 'usermanager',
