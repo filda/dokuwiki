@@ -100,7 +100,6 @@ $lang['search_fragment_o_exact'] = 'aynı';
 $lang['search_fragment_o_starts_with'] = 'ile başlar';
 $lang['search_fragment_o_ends_with'] = 'ile biter';
 $lang['search_fragment_o_contains'] = 'içerir';
-$lang['jquerycdn_o_0']         = 'CDN kullanma, yerel olarak teslim et';
 $lang['proxy____host']         = 'Proxy sunucu adı';
 $lang['proxy____user']         = 'Proxy kullanıcı adı';
 $lang['proxy____pass']         = 'Proxy şifresi';

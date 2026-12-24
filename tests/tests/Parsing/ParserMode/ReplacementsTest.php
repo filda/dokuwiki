@@ -6,7 +6,6 @@ use dokuwiki\Parsing\ParserMode\Acronym;
 use dokuwiki\Parsing\ParserMode\Entity;
 use dokuwiki\Parsing\ParserMode\Multiplyentity;
 use dokuwiki\Parsing\ParserMode\Smiley;
-use dokuwiki\Parsing\ParserMode\Wordblock;
 
 class ReplacementsTest extends ParserTestBase
 {
@@ -193,53 +192,6 @@ class ReplacementsTest extends ParserTestBase
             ['cdata',["\n".'abc ']],
             ['smiley',[':-\\\\']],
             ['cdata',[' xyz']],
-            ['p_close',[]],
-            ['document_end',[]],
-        ];
-        $this->assertCalls($calls, $this->H->calls);
-    }
-
-    function testSingleWordblock() {
-        $this->P->addMode('wordblock',new Wordblock(['CAT']));
-        $this->P->parse('abc CAT xyz');
-        $calls = [
-            ['document_start',[]],
-            ['p_open',[]],
-            ['cdata',["\n".'abc ']],
-            ['wordblock',['CAT']],
-            ['cdata',[' xyz']],
-            ['p_close',[]],
-            ['document_end',[]],
-        ];
-        $this->assertCalls($calls, $this->H->calls);
-    }
-
-    function testWordblockCase() {
-        $this->P->addMode('wordblock',new Wordblock(['CAT']));
-        $this->P->parse('abc cat xyz');
-        $calls = [
-            ['document_start',[]],
-            ['p_open',[]],
-            ['cdata',["\n".'abc ']],
-            ['wordblock',['cat']],
-            ['cdata',[' xyz']],
-            ['p_close',[]],
-            ['document_end',[]],
-        ];
-        $this->assertCalls($calls, $this->H->calls);
-    }
-
-    function testMultipleWordblock() {
-        $this->P->addMode('wordblock',new Wordblock(['CAT','dog']));
-        $this->P->parse('abc cat x DOG yz');
-        $calls = [
-            ['document_start',[]],
-            ['p_open',[]],
-            ['cdata',["\n".'abc ']],
-            ['wordblock',['cat']],
-            ['cdata',[' x ']],
-            ['wordblock',['DOG']],
-            ['cdata',[' yz']],
             ['p_close',[]],
             ['document_end',[]],
         ];

@@ -39,7 +39,6 @@ $default_plugins = array(
     'feedreader',
     'info',
     'plugin',
-    'revert',
     'usermanager'
 );
 

@@ -7432,12 +7432,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Externallink.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\Filelink\\:\\:\\$pattern has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Filelink.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\GfmCode\\:\\:\\$infoClass has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
@@ -7598,24 +7592,6 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Windowssharelink.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Parsing\\\\ParserMode\\\\Wordblock\\:\\:__construct\\(\\) has parameter \\$badwords with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Wordblock.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\Wordblock\\:\\:\\$badwords has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Wordblock.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Parsing\\\\ParserMode\\\\Wordblock\\:\\:\\$pattern has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Parsing/ParserMode/Wordblock.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
@@ -10408,12 +10384,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/Admin.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Ui\\\\Admin\\:\\:\\$forManagers has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Ui/Admin.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Property dokuwiki\\\\Ui\\\\Admin\\:\\:\\$menu type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -12889,7 +12859,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access an offset on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 5,
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/confutils.php',
 ];
 $ignoreErrors[] = [
@@ -21559,72 +21529,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../lib/plugins/logviewer/admin.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:handle\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:html\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:listEdits\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:listEdits\\(\\) has parameter \\$filter with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:printSearchForm\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:revertEdits\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:revertEdits\\(\\) has parameter \\$filter with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method admin_plugin_revert\\:\\:revertEdits\\(\\) has parameter \\$revert with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property admin_plugin_revert\\:\\:\\$cmd has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property admin_plugin_revert\\:\\:\\$max_lines has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property admin_plugin_revert\\:\\:\\$max_revs has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/revert/admin.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method colors_plugin_styling_test\\:\\:provideColorType\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -25624,12 +25528,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/Parsing/ParserMode/FileTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\FilelinkTest\\:\\:testFileLink\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/FilelinkTest.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\FootnoteTest\\:\\:testFootnote\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -28618,12 +28516,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/Parsing/ParserMode/ReplacementsTest.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\ReplacementsTest\\:\\:testMultipleWordblock\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/ReplacementsTest.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\ReplacementsTest\\:\\:testMultiplyEntity\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -28661,18 +28553,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\ReplacementsTest\\:\\:testSingleSmileyFail\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/ReplacementsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\ReplacementsTest\\:\\:testSingleWordblock\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/Parsing/ParserMode/ReplacementsTest.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\test\\\\Parsing\\\\ParserMode\\\\ReplacementsTest\\:\\:testWordblockCase\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Parsing/ParserMode/ReplacementsTest.php',

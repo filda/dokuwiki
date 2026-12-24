@@ -147,7 +147,6 @@ $conf['hidewarnings'] = 0;               // Hide warnings
 
 /* Network Settings */
 $conf['dnslookups'] = 1;                 //disable to disallow IP to hostname lookups
-$conf['jquerycdn']  = 0;                 //use a CDN for delivering jQuery?
 $conf['trustedproxies'] = array('::1', 'fe80::/10', '127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16');
                                          // Trusted proxy servers from which to read the X-Forwarded-For header.
                                          // Each item in the array may be either an IPv4 or IPv6 address, or

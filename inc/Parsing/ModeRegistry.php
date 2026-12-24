@@ -77,9 +77,9 @@ class ModeRegistry
             'gfm_deleted', 'gfm_backtick_single', 'gfm_backtick_double',
         ],
         self::CATEGORY_SUBSTITUTION => [
-            'acronym', 'smiley', 'wordblock', 'entity',
+            'acronym', 'smiley', 'entity',
             'camelcaselink', 'internallink', 'media', 'externallink',
-            'linebreak', 'emaillink', 'windowssharelink', 'filelink',
+            'linebreak', 'emaillink', 'windowssharelink',
             'notoc', 'nocache', 'multiplyentity', 'quotes',
             'gfm_link', 'gfm_media', 'gfm_escape', 'gfm_linebreak',
             'gfm_html_entity',

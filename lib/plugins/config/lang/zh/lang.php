@@ -182,13 +182,8 @@ $lang['_feature_flags']        = '功能标志';
 $lang['defer_js']              = '推迟在页面HTML解析后执行的JavaScript。提高了页面的感知速度，但可能会破坏少量插件。';
 $lang['hidewarnings']          = '不显示 PHP 发出的任何警告。这可以简化到 PHP8+ 的转换。警告仍将记录在错误日志中，并应报告。';
 $lang['dnslookups']            = 'DokuWiki 将会查询用户编辑页面的远程 IP 地址的主机名。如果您的 DNS 服务器比较缓慢或者不工作，或者您不想要这个功能，请禁用此选项。';
-$lang['jquerycdn']             = 'jQuery和jQuery UI脚本文件应该从CDN加载吗?
-这会增加额外的HTTP请求，但文件加载可能会更快，且用户可能已经缓存过。';
 $lang['trustedproxies']        = '受信任代理服务器列表（用,分隔），用于从中读取 X-Forwarded-For 请求头。列表项可以是具体的 IPv4 或 IPv6 地址，也可以是一个 IPv4 或 IPv6 CIDR 网段（例如 10.0.0.0/8）。留空则不信任任何代理。';
 $lang['client_ip_header']      = '使用自定义请求头（如 X_REAL_IP）来替代远程 IP 获取客户端真实地址。只有在您的服务器确实会写入这个请求头时才启用，否则可能被伪造。';
-$lang['jquerycdn_o_0']         = '不使用CDN，只使用本地库';
-$lang['jquerycdn_o_jquery']    = 'code.jquery.com 的 CDN';
-$lang['jquerycdn_o_cdnjs']     = 'cdnjs.com 的 CDN';
 $lang['proxy____host']         = '代理服务器的名称';
 $lang['proxy____port']         = '代理服务器的端口';
 $lang['proxy____user']         = '代理服务器的用户名';
