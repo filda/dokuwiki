@@ -36,7 +36,6 @@ use Rector\Php81\Rector\FuncCall\NullToStrictStringFuncCallArgRector;
 use Rector\Php82\Rector\FuncCall\Utf8DecodeEncodeToMbConvertEncodingRector;
 use Rector\Renaming\Rector\FuncCall\RenameFunctionRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
-use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Rector\DeadCode\Rector\If_\ReduceAlwaysFalseIfOrRector;
@@ -68,13 +67,13 @@ return static function (RectorConfig $rectorConfig): void {
 
     // supported minimum PHP version can be overridden by environment variable
     [$major, $minor] = explode('.', $_SERVER['RECTOR_MIN_PHP'] ?? '' ?: '8.3');
-    $phpset = LevelSetList::class . '::UP_TO_PHP_' . $major . $minor;
+    $phpset = 'php' . $major . $minor;
     // only in the main process, rector treats output of its parallel workers as errors
     if (!in_array('worker', (array)($_SERVER['argv'] ?? []), true)) fwrite(STDERR, "Using PHP set $phpset\n");
 
     // define sets of rules
+    RectorConfig::configure()->withPhpSets(...[$phpset => true])($rectorConfig);
     $rectorConfig->sets([
-        constant($phpset),
         SetList::CODE_QUALITY,
         SetList::DEAD_CODE,
         SetList::CODING_STYLE,
