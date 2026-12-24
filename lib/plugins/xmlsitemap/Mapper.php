@@ -7,7 +7,7 @@
  * @author     Michael Hamann <michael@content-space.de>
  */
 
-namespace dokuwiki\Sitemap;
+namespace dokuwiki\plugin\xmlsitemap;
 
 use dokuwiki\Extension\Event;
 use dokuwiki\Logger;
@@ -41,16 +41,14 @@ class Mapper
         $sitemap = Mapper::getFilePath();
 
         if (file_exists($sitemap)) {
-            if (!is_writable($sitemap)) return false;
+            if (!is_writable($sitemap)) {
+                return false;
+            }
+            if (filesize($sitemap) && filemtime($sitemap) > time() - $conf['sitemap'] * 86400) {
+                Logger::debug('Sitemapper::generate(): Sitemap up to date');
+                return false;
+            }
         } elseif (!is_writable(dirname($sitemap))) {
-            return false;
-        }
-
-        if (
-            @filesize($sitemap) &&
-            @filemtime($sitemap) > (time() - ($conf['sitemap'] * 86400)) // 60*60*24=86400
-        ) {
-            Logger::debug('Sitemapper::generate(): Sitemap up to date');
             return false;
         }
 
@@ -70,21 +68,27 @@ class Mapper
                 $items[] = $item;
         }
 
+        // event handlers may create items under the name used by DokuWiki
+        if (!class_exists('dokuwiki\\Sitemap\\Item', false)) {
+            class_alias(Item::class, 'dokuwiki\\Sitemap\\Item');
+        }
+
         $eventData = ['items' => &$items, 'sitemap' => &$sitemap];
         $event = new Event('SITEMAP_GENERATE', $eventData);
         if ($event->advise_before(true)) {
-            //save the new sitemap
+            /** @var Item[] $items */
+            /** @var string $sitemap */
             $event->result = io_saveFile($sitemap, (new Mapper())->getXML($items));
         }
         $event->advise_after();
 
-        return $event->result;
+        return (bool)$event->result;
     }
 
     /**
      * Builds the sitemap XML string from the given array auf SitemapItems.
      *
-     * @param $items array The SitemapItems that shall be included in the sitemap.
+     * @param Item[] $items The SitemapItems that shall be included in the sitemap.
      * @return string The sitemap XML.
      *
      * @author Michael Hamann
@@ -95,13 +99,10 @@ class Mapper
         echo '<?xml version="1.0" encoding="UTF-8"?>' . NL;
         echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . NL;
         foreach ($items as $item) {
-            /** @var Item $item */
             echo $item->toXML();
         }
         echo '</urlset>' . NL;
-        $result = ob_get_contents();
-        ob_end_clean();
-        return $result;
+        return (string)ob_get_clean();
     }
 
     /**

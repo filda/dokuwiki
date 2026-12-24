@@ -782,12 +782,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Action/Show.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$timestamp of function http_conditionalRequest expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Action/Sitemap.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Action\\\\Source\\:\\:tplContent\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -9916,60 +9910,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Search/Tokenizer.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Sitemap\\\\Item\\:\\:__construct\\(\\) has parameter \\$priority with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Sitemap\\\\Item\\:\\:\\$changefreq has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Sitemap\\\\Item\\:\\:\\$lastmod has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Sitemap\\\\Item\\:\\:\\$priority has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property dokuwiki\\\\Sitemap\\\\Item\\:\\:\\$url has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Item.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Sitemap\\\\Mapper\\:\\:generate\\(\\) should return bool but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Sitemap\\\\Mapper\\:\\:getXML\\(\\) has parameter \\$items with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Sitemap\\\\Mapper\\:\\:getXML\\(\\) should return string but returns string\\|false\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function io_saveFile expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Sitemap/Mapper.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\StyleUtils\\:\\:cssFixreplacementurls\\(\\) has parameter \\$replacements with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -10223,12 +10163,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\TaskRunner\\:\\:runIndexer\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/TaskRunner.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\TaskRunner\\:\\:runSitemapper\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/TaskRunner.php',

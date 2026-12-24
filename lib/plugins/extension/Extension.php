@@ -453,6 +453,7 @@ class Extension implements \Stringable
                 'testing',
                 'usermanager',
                 'logviewer',
+                'xmlsitemap',
                 'template:dokuwiki'
             ]
         );

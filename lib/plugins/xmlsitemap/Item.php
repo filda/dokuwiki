@@ -1,6 +1,6 @@
 <?php
 
-namespace dokuwiki\Sitemap;
+namespace dokuwiki\plugin\xmlsitemap;
 
 /**
  * An item of a sitemap.
@@ -9,9 +9,13 @@ namespace dokuwiki\Sitemap;
  */
 class Item
 {
+    /** @var string */
     public $url;
+    /** @var int */
     public $lastmod;
+    /** @var string|null */
     public $changefreq;
+    /** @var float|string|null */
     public $priority;
 
     /**
@@ -19,9 +23,9 @@ class Item
      *
      * @param string $url        The url of the item
      * @param int    $lastmod    Timestamp of the last modification
-     * @param string $changefreq How frequently the item is likely to change.
+     * @param string|null $changefreq How frequently the item is likely to change.
      *                           Valid values: always, hourly, daily, weekly, monthly, yearly, never.
-     * @param $priority float|string The priority of the item relative to other URLs on your site.
+     * @param float|string|null $priority The priority of the item relative to other URLs on your site.
      *                           Valid values range from 0.0 to 1.0.
      */
     public function __construct($url, $lastmod, $changefreq = null, $priority = null)
@@ -45,9 +49,11 @@ class Item
     public static function createFromID($id, $changefreq = null, $priority = null)
     {
         $id = trim($id);
-        $date = @filemtime(wikiFN($id));
-        if (!$date) return null;
-        return new Item(wl($id, '', true), $date, $changefreq, $priority);
+        $file = wikiFN($id);
+        if (!file_exists($file)) {
+            return null;
+        }
+        return new Item(wl($id, '', true), (int)filemtime($file), $changefreq, $priority);
     }
 
     /**
@@ -63,7 +69,7 @@ class Item
         if ($this->changefreq !== null)
             $result .= '    <changefreq>' . hsc($this->changefreq) . '</changefreq>' . NL;
         if ($this->priority !== null)
-            $result .= '    <priority>' . hsc($this->priority) . '</priority>' . NL;
+            $result .= '    <priority>' . hsc((string)$this->priority) . '</priority>' . NL;
         $result .= '  </url>' . NL;
         return $result;
     }

@@ -15,6 +15,7 @@ class PluginUtilsTest extends DokuWikiTest
             'feedreader',
             'info',
             'usermanager',
+            'xmlsitemap',
         ];
 
         $this->assertEquals($expectedListOfPlugins, plugin_list());

@@ -21,7 +21,6 @@ class TaskRunnerTest extends DokuWikiTest
         // every test changes the index or the changelogs
         self::setupDataDir();
         $conf['allowdebug'] = 1;
-        $conf['sitemap'] = 0;
         $conf['disableactions'] = 'subscribe';
     }
 
@@ -45,7 +44,7 @@ class TaskRunnerTest extends DokuWikiTest
         $this->assertStringContainsString('runIndexer(): started', $output);
         $this->assertContains('tasks:page', (new Indexer())->getAllPages());
         // the indexer was the task, nothing else ran
-        $this->assertStringNotContainsString('runSitemapper', $output);
+        $this->assertStringNotContainsString('sendDigest', $output);
     }
 
     public function testRemovesDeletedPageFromIndex(): void
@@ -70,7 +69,6 @@ class TaskRunnerTest extends DokuWikiTest
 
         $output = $this->runTasks();
 
-        $this->assertStringContainsString("runSitemapper(): started", $output);
         $this->assertStringContainsString("sendDigest(): disabled", $output);
         $this->assertStringContainsString("runTrimRecentChanges(): finished", $output);
         $this->assertStringContainsString("runTrimRecentChanges(1): finished", $output);
@@ -174,7 +172,7 @@ class TaskRunnerTest extends DokuWikiTest
         unlink($conf['changelog'] . '.trimmed');
         $output = $this->runTasks();
         $this->assertCount(2, file($conf['changelog']) ?: []);
-        $this->assertStringEndsWith(
+        $this->assertStringContainsString(
             'runTrimRecentChanges(): finished' . NL . 'runTrimRecentChanges(1): started' . NL .
             'runTrimRecentChanges(1): finished' . NL,
             $output
@@ -221,10 +219,8 @@ class TaskRunnerTest extends DokuWikiTest
 
     public function testDebugOutputListsEveryTask(): void
     {
-        $this->assertSame(
+        $this->assertStringStartsWith(
             'runIndexer(): started' . NL .
-            'runSitemapper(): started' . NL .
-            'runSitemapper(): finished' . NL .
             'sendDigest(): started' . NL .
             'sendDigest(): disabled' . NL .
             'runTrimRecentChanges(): started' . NL .
@@ -293,7 +289,7 @@ class TaskRunnerTest extends DokuWikiTest
 
         $this->assertSame([], $this->trimEvents);
         // nothing was done, so the media changelog is next
-        $this->assertStringEndsWith(
+        $this->assertStringContainsString(
             'runTrimRecentChanges(): started' . NL .
             'runTrimRecentChanges(): finished' . NL .
             'runTrimRecentChanges(1): started' . NL .

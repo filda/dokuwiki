@@ -1,13 +1,17 @@
 <?php
 
-namespace dokuwiki\test\Sitemap;
+namespace dokuwiki\plugin\xmlsitemap\test;
 
-use dokuwiki\Sitemap\Item;
+use dokuwiki\plugin\xmlsitemap\Item;
 use DokuWikiTest;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * A single URL entry of the sitemap
  */
+#[Group('plugin_xmlsitemap')]
+#[Group('plugins')]
+#[Group('bundled_plugins')]
 class ItemTest extends DokuWikiTest
 {
     public function testXmlWithRequiredFieldsOnly(): void
