@@ -1,16 +1,20 @@
 <?php
 
-namespace dokuwiki\test\Sitemap;
+namespace dokuwiki\plugin\xmlsitemap\test;
 
 use dokuwiki\Extension\Event;
 use dokuwiki\Logger;
 use dokuwiki\Search\Indexer;
-use dokuwiki\Sitemap\Mapper;
+use dokuwiki\plugin\xmlsitemap\Mapper;
 use DokuWikiTest;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Generating the sitemap from the page index
  */
+#[Group('plugin_xmlsitemap')]
+#[Group('plugins')]
+#[Group('bundled_plugins')]
 class MapperTest extends DokuWikiTest
 {
     public function setUp(): void
@@ -163,6 +167,24 @@ class MapperTest extends DokuWikiTest
 
         $this->assertTrue(Mapper::generate());
         $this->assertStringNotContainsString('<url>', (string)file_get_contents(Mapper::getFilePath()));
+    }
+
+    public function testPluginsCanAddItemsUnderTheDokuWikiName(): void
+    {
+        global $EVENT_HANDLER;
+        $EVENT_HANDLER->register_hook('SITEMAP_GENERATE', 'BEFORE', null, static function (Event $event) {
+            /** @var class-string $class */
+            $class = 'dokuwiki\\Sitemap\\Item';
+            /** @var array{items: array<mixed>} $data */
+            $data = &$event->data;
+            $data['items'][] = new $class('https://example.com/added', 1700000000);
+        });
+
+        $this->assertTrue(Mapper::generate());
+        $this->assertStringContainsString(
+            '<loc>https://example.com/added</loc>',
+            (string)file_get_contents(Mapper::getFilePath())
+        );
     }
 
     public function testPluginsCanPreventSaving(): void

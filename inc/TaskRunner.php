@@ -6,7 +6,6 @@ use dokuwiki\Search\Exception\SearchException;
 use dokuwiki\Extension\Event;
 use dokuwiki\Logger;
 use dokuwiki\Search\Indexer;
-use dokuwiki\Sitemap\Mapper;
 use dokuwiki\Subscriptions\BulkSubscriptionSender;
 use dokuwiki\ChangeLog\ChangeLog;
 
@@ -53,7 +52,6 @@ class TaskRunner
             if (
                 !(
                 $this->runIndexer() ||
-                $this->runSitemapper() ||
                 $this->sendDigest() ||
                 $this->runTrimRecentChanges() ||
                 $this->runTrimRecentChanges(true))
@@ -220,23 +218,6 @@ class TaskRunner
             Logger::debug($msg);
             return false;
         }
-    }
-
-    /**
-     * Builds a Google Sitemap of all public pages known to the indexer
-     *
-     * The map is placed in the root directory named sitemap.xml.gz - This
-     * file needs to be writable!
-     *
-     * @author Andreas Gohr
-     * @link   https://www.google.com/webmasters/sitemaps/docs/en/about.html
-     */
-    protected function runSitemapper()
-    {
-        echo 'runSitemapper(): started' . NL;
-        $result = Mapper::generate();
-        echo 'runSitemapper(): finished' . NL;
-        return $result;
     }
 
     /**

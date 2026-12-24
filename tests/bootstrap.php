@@ -39,7 +39,8 @@ $default_plugins = array(
     'feedreader',
     'info',
     'plugin',
-    'usermanager'
+    'usermanager',
+    'xmlsitemap'
 );
 
 // default server variables

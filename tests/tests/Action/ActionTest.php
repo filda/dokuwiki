@@ -28,7 +28,6 @@ class ActionTest extends \DokuWikiTest
             array('Profile', AUTH_NONE, array('exists' => true, 'ismanager' => false)),
             array('ProfileDelete', AUTH_NONE, array('exists' => true, 'ismanager' => false)),
             array('Index', AUTH_NONE, array('exists' => true, 'ismanager' => false)),
-            array('Sitemap', AUTH_NONE, array('exists' => true, 'ismanager' => false)),
             array('Denied', AUTH_NONE, array('exists' => true, 'ismanager' => false)),
             array('Register', AUTH_NONE, array('exists' => true, 'ismanager' => false)),
             array('Resendpwd', AUTH_NONE, array('exists' => true, 'ismanager' => false)),

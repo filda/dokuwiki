@@ -7,7 +7,7 @@ use dokuwiki\Ui;
 /**
  * Class Index
  *
- * Show the human readable sitemap. Do not confuse with Sitemap
+ * Show the human readable sitemap. Do not confuse with the XML sitemap of the plugin xmlsitemap
  *
  * @package dokuwiki\Action
  */

@@ -46,7 +46,9 @@ OpenSearch
 
 Notifying search engines about a new sitemap
   DWA does not send the address of the sitemap to Google and Yandex.
-  Google stopped accepting it in 2023. The sitemap itself stays.
+  Google stopped accepting it in 2023. The sitemap itself stays, the
+  bundled plugin xmlsitemap generates it; only PHP code that calls the
+  class dokuwiki\Sitemap\Mapper needs a change.
   Instead: enter its address in robots.txt.
 
 Flash

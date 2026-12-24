@@ -2,7 +2,6 @@
 
 namespace dokuwiki\test\Action;
 
-use dokuwiki\Action\Exception\FatalException;
 use dokuwiki\Extension\Event;
 use dokuwiki\Search\Indexer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -80,14 +79,6 @@ class ViewActionsTest extends ActionTestCase
         $this->assertSame('show', $this->dispatch('check'));
         $this->assertNotContains('PHP version ' . phpversion(), $this->messages);
         $this->assertNotSame([], $this->messages);
-    }
-
-    public function testSitemapDisabled(): void
-    {
-        $this->expectException(FatalException::class);
-        $this->expectExceptionMessage('Sitemap generation is disabled');
-        $this->expectExceptionCode(404);
-        $this->dispatch('sitemap');
     }
 
     /**
@@ -261,21 +252,6 @@ class ViewActionsTest extends ActionTestCase
         $this->dispatch('revisions', ['id' => 'wiki:syntax']);
 
         $this->assertStringContainsString('(current)', $this->content());
-    }
-
-    public function testSitemapNeedsNumericSetting(): void
-    {
-        global $conf;
-        $conf['sitemap'] = 'daily';
-        http_response_code(200);
-
-        try {
-            $this->dispatch('sitemap');
-            $this->fail('No FatalException thrown');
-        } catch (FatalException $e) {
-            $this->assertSame(404, $e->getCode());
-            $this->assertSame(404, http_response_code());
-        }
     }
 
     public function testSearchWithQueryIsNotRedirected(): void

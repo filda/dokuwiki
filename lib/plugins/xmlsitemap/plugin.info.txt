@@ -1,0 +1,7 @@
+base   xmlsitemap
+author Michael Hamann, Andreas Gohr
+email  michael@content-space.de
+date   2026-12-24
+name   XML Sitemap Plugin
+desc   Creates a sitemap of all public pages for search engines
+url    https://www.dokuwiki.org/config:sitemap

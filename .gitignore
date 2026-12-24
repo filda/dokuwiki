@@ -51,10 +51,10 @@
 !/lib/plugins/feedexport
 !/lib/plugins/feedreader
 !/lib/plugins/info
-!/lib/plugins/revert
 !/lib/plugins/styling
 !/lib/plugins/testing
 !/lib/plugins/usermanager
+!/lib/plugins/xmlsitemap
 !/lib/plugins/logviewer
 !/lib/plugins/action.php
 !/lib/plugins/admin.php
