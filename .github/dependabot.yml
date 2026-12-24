@@ -1,0 +1,39 @@
+version: 2
+
+multi-ecosystem-groups:
+  # the Playwright image must have the same version as the npm package
+  e2e:
+    schedule:
+      interval: monthly
+
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: monthly
+    versioning-strategy: lockfile-only
+    groups:
+      libraries:
+        dependency-type: production
+      php-tools:
+        dependency-type: development
+
+  - package-ecosystem: npm
+    directory: /tests/e2e
+    patterns: ['*']
+    multi-ecosystem-group: e2e
+
+  - package-ecosystem: docker-compose
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: e2e
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup-php
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
