@@ -5584,12 +5584,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/JpegMeta.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Offset \'val\' on \\*NEVER\\* in isset\\(\\) always exists and is not nullable\\.$#',
-	'identifier' => 'isset.offset',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/JpegMeta.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$character of function ord expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 8,
@@ -21409,12 +21403,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../lib/plugins/feedexport/helper/feed.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function class_exists\\(\\) with \'dokuwiki\\\\\\\\Feed…\'\\|\'FeedParser\' and false will always evaluate to false\\.$#',
-	'identifier' => 'function.impossibleType',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/feedreader/action.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method syntax_plugin_feedreader\\:\\:handle\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -23058,19 +23046,6 @@ $ignoreErrors[] = [
 	'message' => '#^Access to constant on deprecated class Rector\\\\CodingStyle\\\\Rector\\\\Stmt\\\\NewlineAfterStatementRector\\:
 This rule is deprecated, as newlines between statements are coding standard concern and its definition is too vague\\. Use coding standard tool like ECS or PHP CS Fixer instead\\.$#',
 	'identifier' => 'classConstant.deprecatedClass',
-	'count' => 1,
-	'path' => __DIR__ . '/rector.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Access to constant on deprecated class Rector\\\\Set\\\\ValueObject\\\\LevelSetList\\:
-Use withPhpSets\\(\\) or withPhpLevel\\(\\) instead$#',
-	'identifier' => 'classConstant.deprecatedClass',
-	'count' => 1,
-	'path' => __DIR__ . '/rector.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$sets of method Rector\\\\Config\\\\RectorConfig\\:\\:sets\\(\\) expects array\\<string\\>, array\\<int, mixed\\> given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/rector.php',
 ];
