@@ -24,3 +24,4 @@ part or a problem worth remembering gets a new one.
 9. [Channel Upgrade](09-channel-upgrade.md): switching a wiki to DWA and back (20–22 December)
 10. [The first removals](10-first-removals.md): five plugins, and a warning before them (22–23 December)
 11. [RSS leaves through a plugin](11-rss.md): moved first, replaced by placeholders second (23 December)
+12. [Updating the libraries](12-dependencies.md), and Dependabot to watch them (24 December)
