@@ -1,0 +1,48 @@
+# Keeps one open issue with the commits in upstream's master that we have not processed yet.
+# A comment, and so a notification, is added only when the list changes.
+name: Upstream commits
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency: upstream-commits
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: New commits in upstream
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: List the new commits
+        # not in a pipe, so that a failure stops the job instead of closing the issue
+        run: |
+          .github/upstream-commits.sh > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the issue
+        run: |
+          body=$RUNNER_TEMP/body.md
+          issue=$(gh issue list --state open --limit 100 --json number,title \
+              --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          if [ ! -s "$body" ]; then
+              [ -z "$issue" ] || gh issue close "$issue" --comment 'Everything is processed.'
+          elif [ -z "$issue" ]; then
+              gh issue create --title "$TITLE" --body-file "$body"
+          else
+              # the link to all changes contains both ends of the list
+              link=$(grep --only-matching 'compare/[0-9a-f.]*' "$body")
+              gh issue view "$issue" --json body --jq .body | grep --quiet --fixed-strings "$link" && exit 0
+              gh issue edit "$issue" --body-file "$body"
+              gh issue comment "$issue" --body 'The list has changed.'
+          fi
