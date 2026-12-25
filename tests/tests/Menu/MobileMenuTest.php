@@ -14,7 +14,7 @@ class MobileMenuTest extends \DokuWikiTest
     /**
      * A menu item added by a plugin does not need to have a "do" parameter
      */
-    public function testDropdownWithItemWithoutDoParam()
+    public function testDropdownWithItemWithoutDoParam(): void
     {
         global $ID, $INFO, $ACT, $EVENT_HANDLER;
         $ID = 'wiki:syntax';
@@ -22,8 +22,10 @@ class MobileMenuTest extends \DokuWikiTest
         $ACT = 'show';
 
         $EVENT_HANDLER->register_hook('MENU_ITEMS_ASSEMBLY', 'AFTER', null, static function (Event $event) {
-            if ($event->data['view'] !== 'page') return;
-            $event->data['items'][] = new class extends AbstractItem {
+            /** @var array{view: string, items: AbstractItem[]} $data */
+            $data = $event->data;
+            if ($data['view'] !== 'page') return;
+            $data['items'][] = new class extends AbstractItem {
                 public function __construct()
                 {
                     parent::__construct();
@@ -32,6 +34,7 @@ class MobileMenuTest extends \DokuWikiTest
                     $this->label = 'Item without do';
                 }
             };
+            $event->data = $data;
         });
 
         $html = (new MobileMenu())->getDropdown('Tools');
