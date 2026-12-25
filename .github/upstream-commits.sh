@@ -12,8 +12,12 @@ else
     new=$(git rev-parse FETCH_HEAD)
 fi
 
-# only a hint, so rather too much: upstream has no fixed prefix, not even a fixed spelling ("seurity")
+# Only a hint, so rather too much: upstream has no fixed prefix, not even a fixed spelling ("seurity").
+# The second line finds fixes that do not say they are about security; the words were chosen on upstream's
+# history. Left out as too common: permission, token, login, password, cookie, clean.
 security='sec?urity|vulnerab|CVE-|GHSA-|XSS|CSRF|injection'
+security+='|attack|exploit|malicious|disclos|credential|secret|\btrust(ed|ing|s)?\b'
+security+='|\bACL (check|rule)s?\b|arbitrary (html|code|file)|\bescape\b.*\b(user|data)'
 
 security_commits='' other_commits='' translations=0
 for commit in $(git rev-list --reverse --no-merges "$base..$new"); do
