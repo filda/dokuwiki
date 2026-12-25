@@ -26,3 +26,4 @@ part or a problem worth remembering gets a new one.
 11. [RSS leaves through a plugin](11-rss.md): moved first, replaced by placeholders second (23 December)
 12. [Updating the libraries](12-dependencies.md), and Dependabot to watch them (24 December)
 13. [A smaller core](13-small-core.md): what else can go, and the sitemap as a plugin (24 December)
+14. [News from upstream](14-upstream.md): pick, don't merge (25 December)
