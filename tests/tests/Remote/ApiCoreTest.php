@@ -748,7 +748,7 @@ You can use up to five different levels of',
     }
 
     // core.savePage, core.appendPage, core.lockPages
-    public function testWritePagesNeedCreatePermission()
+    public function testWritePagesNeedCreatePermission(): void
     {
         global $conf;
         global $AUTH_ACL;

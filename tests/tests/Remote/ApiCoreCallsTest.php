@@ -168,6 +168,8 @@ class ApiCoreCallsTest extends DokuWikiTest
     #[DataProvider('provideErrors')]
     public function testErrors(string $method, array $args, string $class, int $code, string $message): void
     {
+        saveWikiText('readonly:page', 'text', 'created');
+
         $error = $this->callError($method, $args);
 
         $this->assertInstanceOf($class, $error);
@@ -481,7 +483,8 @@ class ApiCoreCallsTest extends DokuWikiTest
     {
         global $AUTH_ACL;
         $AUTH_ACL[] = "editonly:*\t@user\t2";
-        $pages = ['', 'readonly:page', 'editonly:page', 'apilock'];
+        saveWikiText('editonly:page', 'text', 'created');
+        $pages = ['', 'readonly:page', 'editonly:page', 'editonly:missing', 'apilock'];
 
         $this->assertSame(['editonly:page', 'apilock'], $this->api->call('core.lockPages', ['pages' => $pages]));
         $this->assertSame(['editonly:page', 'apilock'], $this->api->call('core.unlockPages', ['pages' => $pages]));
