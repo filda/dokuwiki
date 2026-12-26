@@ -23,18 +23,19 @@ Only the list, the scripts and example pages are in the repo. The external exten
 - Plugins the production wiki does not use (marked `unused in production` in the `note` of `extensions.json`, found by `usage.php`) get only a minimal test: the page renders and the log stays clean.
 - Plugins with only an admin page (advanced, loadskin, move, searchindex, searchstats, upgrade) are checked for what they put on it; nothing is submitted. One more test opens every admin page, including those of the bundled plugins, and checks the error log.
 - A plugin without any check fails, so a new one can't be added without it.
-- Plugins without syntax (copy2clipboard, shortcutkey, dropfiles, mcp) are checked for their JS loading without console errors; `mcp` with one API call.
+- Plugins without syntax (copy2clipboard, shortcutkey, dropfiles, mcp) are checked for their JS loading without console errors; `mcp` with one API call, the rest is in its deeper test.
 - After every test, `data/log/error` is checked. An entry caused by `lib/plugins/<name>/` or `lib/tpl/<name>/` fails the test, unless it is a known error. `data/log/deprecated` does not fail tests but goes into the report as a map of what the legacy adapter has to cover.
 
 **Real usage as the source of the examples:** a local script reads the production wiki data once and counts which plugins, parameters and combinations are used, for example `{{nspages}}` 40 times, 12 of them with `-exclude`. Only these counts leave the machine; no page content is copied, and the production data is not used by the tests themselves.
 
-**Deeper E2E** for the three plugins that reach deepest into the core (metadata, indexer, locks, events):
+**Deeper E2E** for the plugins that reach deepest into the core (metadata, indexer, locks, events, remote API):
 
 | Plugin | Scenario |
 | --- | --- |
 | move | rename a page and a namespace, links in other pages get rewritten, history is kept |
 | tag + pagelist | tag a page, it appears in `{{topic>}}` and in the tag cloud |
 | discussion | a logged-in user adds a comment, it shows up and stays after a reload |
+| mcp | an AI client with a token lists the tools, saves, reads and finds a page; without a token, private pages stay closed |
 
 External plugins are tested only by E2E, not by PHPUnit.
 
