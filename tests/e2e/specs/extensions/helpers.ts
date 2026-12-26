@@ -28,11 +28,13 @@ export const logSize = (dir: string) => readLog(dir).length;
  * Log entries that point into path, as "message in file(line)": the place of the error, or with
  * inStack also any frame of its stack trace (templates are in every stack, plugins are not).
  * Known errors of other plugins are left out, because tag or pagelist render the pages of those.
+ * So are requests refused by the remote API, which the mcp plugin logs as errors.
  */
 export function logEntries(dir: string, path: string, inStack = true, since = 0): string[] {
     return readLog(dir)
         .slice(since)
         .filter((entry) => (inStack ? entry : entry.split('\n')[0]).includes(path))
+        .filter((entry) => !entry.includes('dokuwiki\\Remote\\AccessDeniedException: '))
         .flatMap((entry) => {
             const [, place, message] = entry.split('\n')[0].split('\t');
             const text = `${message} in ${place.replace('/var/www/dokuwiki/', '')}`;
