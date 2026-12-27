@@ -21,7 +21,7 @@ class GitToolTest extends DokuWikiTest
         $this->binDir = self::getTmpDir() . '/gittool';
         mkdir($this->binDir);
         file_put_contents($this->binDir . '/git', "#!/bin/sh\nprintf '%s\\n' \"\$@\" >> \"\$GIT_LOG\"\nexit 1\n");
-        chmod($this->binDir . '/git', 0755);
+        chmod($this->binDir . '/git', 0700);
         // the script runs in its own process and reads the plugin configuration of the test wiki
         file_put_contents($this->protectedConfig(), "<?php\n\$plugins['extension'] = 1;\n");
     }
