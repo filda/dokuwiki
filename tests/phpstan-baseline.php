@@ -314,18 +314,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../bin/plugin.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Instantiated class DokuCLI_Exception not found\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../bin/render.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @throws with type DokuCLI_Exception is not subtype of Throwable$#',
-	'identifier' => 'throws.notThrowable',
-	'count' => 1,
-	'path' => __DIR__ . '/../bin/render.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$mode of function p_render expects string, array\\<string\\>\\|bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -334,12 +322,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Part \\$renderer \\(array\\<string\\>\\|bool\\|string\\) of encapsed string cannot be cast to string\\.$#',
 	'identifier' => 'encapsedStringPart.nonString',
-	'count' => 1,
-	'path' => __DIR__ . '/../bin/render.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Throwing object of an unknown class DokuCLI_Exception\\.$#',
-	'identifier' => 'class.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../bin/render.php',
 ];
@@ -398,12 +380,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../bin/striplangs.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Instantiated class DokuCLI_Exception not found\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method WantedPagesCLI\\:\\:getPages\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -418,12 +394,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Method WantedPagesCLI\\:\\:internalLinks\\(\\) has parameter \\$page with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @throws with type DokuCLI_Exception is not subtype of Throwable$#',
-	'identifier' => 'throws.notThrowable',
 	'count' => 1,
 	'path' => __DIR__ . '/../bin/wantedpages.php',
 ];
@@ -460,12 +430,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Property WantedPagesCLI\\:\\:\\$sort has no type specified\\.$#',
 	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Throwing object of an unknown class DokuCLI_Exception\\.$#',
-	'identifier' => 'class.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../bin/wantedpages.php',
 ];

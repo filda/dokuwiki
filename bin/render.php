@@ -2,6 +2,7 @@
 <?php
 
 use splitbrain\phpcli\CLI;
+use splitbrain\phpcli\Exception;
 use splitbrain\phpcli\Options;
 
 if (!defined('DOKU_INC')) define('DOKU_INC', realpath(__DIR__ . '/../') . '/');
@@ -45,7 +46,7 @@ class RenderCLI extends CLI
      * Arguments and options have been parsed when this is run
      *
      * @param Options $options
-     * @throws DokuCLI_Exception
+     * @throws Exception
      * @return void
      */
     protected function main(Options $options)
@@ -56,7 +57,7 @@ class RenderCLI extends CLI
         $source = stream_get_contents(STDIN);
         $info = [];
         $result = p_render($renderer, p_get_instructions($source), $info);
-        if (is_null($result)) throw new DokuCLI_Exception("No such renderer $renderer");
+        if (is_null($result)) throw new Exception("No such renderer $renderer");
         echo $result;
     }
 }
