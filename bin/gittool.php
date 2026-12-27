@@ -254,14 +254,14 @@ class GitToolCLI extends CLI
         if (!$preferHttps) {
             $sshUrl = $this->httpsToSshUrl($repo);
             $this->info("cloning $ext from $sshUrl");
-            system("git clone $sshUrl $target", $ret);
+            system('git clone ' . escapeshellarg($sshUrl) . ' ' . escapeshellarg((string)$target), $ret);
             if ($ret !== 0) $this->info("SSH clone failed, trying HTTPS: $repo");
         }
 
         // try HTTPS clone
         if ($ret !== 0) {
             $this->info("cloning $ext from $repo");
-            system("git clone $repo $target", $ret);
+            system('git clone ' . escapeshellarg($repo) . ' ' . escapeshellarg((string)$target), $ret);
         }
 
         if ($ret === 0) {
