@@ -4,6 +4,7 @@
 use dokuwiki\Utf8\Sort;
 use dokuwiki\File\PageResolver;
 use splitbrain\phpcli\CLI;
+use splitbrain\phpcli\Exception;
 use splitbrain\phpcli\Options;
 
 if (!defined('DOKU_INC')) define('DOKU_INC', realpath(__DIR__ . '/../') . '/');
@@ -124,7 +125,7 @@ class WantedPagesCLI extends CLI
      *
      * @param string $dir
      * @return array
-     * @throws DokuCLI_Exception
+     * @throws Exception
      */
     protected function getPages($dir)
     {
@@ -135,7 +136,7 @@ class WantedPagesCLI extends CLI
         }
 
         if (!is_dir($dir)) {
-            throw new DokuCLI_Exception("Unable to read directory $dir");
+            throw new Exception("Unable to read directory $dir");
         }
 
         $pages = [];
