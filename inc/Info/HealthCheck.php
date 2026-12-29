@@ -3,193 +3,355 @@
 namespace dokuwiki\Info;
 
 use dokuwiki\HTTP\DokuHTTPClient;
-use dokuwiki\Input\Input;
 use dokuwiki\Search\Exception\IndexIntegrityException;
 use dokuwiki\Search\Indexer;
 
 /**
  * Sanity checks of the wiki for do=check
+ *
+ * Each check yields messages with their level, see msg()
+ *
+ * @phpstan-type Messages iterable<array{string, int}>
+ * @phpstan-type Config array{changelog: string, changelog_old?: string, authtype: string, allowdebug: int|bool}
+ * @phpstan-type Info array{
+ *     isadmin: bool,
+ *     ismanager: bool,
+ *     userinfo?: array{name: string, grps: string[]}|null,
+ *     perm: int,
+ *     filepath: string,
+ *     writable: bool
+ * }
  */
 class HealthCheck
 {
+    protected const ERROR = -1;
+    protected const INFO = 0;
+    protected const SUCCESS = 1;
+
+    protected const MIN_PHP = '8.3.0';
+
+    /**
+     * @param Config $conf
+     * @param Info $info the global $INFO of the current page
+     * @param string $user the current user
+     * @param string $configDirectory
+     * @param string $usersFile the users of the plain authentication
+     */
+    public function __construct(
+        protected readonly array $conf,
+        protected readonly array $info,
+        protected readonly string $user,
+        protected readonly Version $version,
+        protected readonly string $configDirectory,
+        protected readonly string $usersFile
+    ) {
+    }
+
     /**
      * Run a few sanity checks
      *
+     * @return Messages
+     *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function run()
+    public function run(): iterable
     {
-        global $conf;
-        global $INFO;
-        /* @var Input $INPUT */
-        global $INPUT;
+        yield from $this->checkVersions();
+        yield from $this->checkMemory();
+        yield from $this->checkChangelog();
+        yield from $this->checkConfig();
+        yield from $this->checkUtf8();
+        yield from $this->checkLocale();
+        yield from $this->checkDebug();
+        yield from $this->checkUser();
+        yield from $this->checkPage();
+        yield from $this->checkIndex();
+        yield from $this->checkTime();
+    }
 
-        if ($INFO['isadmin'] || $INFO['ismanager']) {
-            msg('DokuWiki version: ' . getVersion(), 1);
-            if (version_compare(phpversion(), '8.3.0', '<')) {
-                msg('Your PHP version is too old (' . phpversion() . ' vs. 8.3+ needed)', -1);
+    /**
+     * @return Messages
+     */
+    protected function checkVersions(): iterable
+    {
+        $php = $this->phpVersion();
+        $isOld = version_compare($php, self::MIN_PHP, '<');
+
+        if ($this->info['isadmin'] || $this->info['ismanager']) {
+            yield ['DokuWiki version: ' . $this->version->getString(), self::SUCCESS];
+            if ($isOld) {
+                yield ["Your PHP version is too old ($php vs. 8.3+ needed)", self::ERROR];
             } else {
-                msg('PHP version ' . phpversion(), 1);
+                yield ["PHP version $php", self::SUCCESS];
             }
-        } elseif (version_compare(phpversion(), '8.3.0', '<')) {
-            msg('Your PHP version is too old', -1);
+        } elseif ($isOld) {
+            yield ['Your PHP version is too old', self::ERROR];
+        }
+    }
+
+    /**
+     * @return Messages
+     */
+    protected function checkMemory(): iterable
+    {
+        $limit = $this->memoryLimit();
+        $size = filesize_h($limit);
+
+        if ($limit === 0) {
+            return;
+        }
+        if ($limit === -1) {
+            yield ['PHP memory is unlimited', self::SUCCESS];
+        } elseif ($limit < 16_777_216) {
+            yield [
+                "PHP is limited to less than 16MB RAM ($size). Increase memory_limit in php.ini",
+                self::ERROR,
+            ];
+        } elseif ($limit < 20_971_520) {
+            yield [
+                "PHP is limited to less than 20MB RAM ($size), you might encounter problems with bigger pages. " .
+                'Increase memory_limit in php.ini',
+                self::ERROR,
+            ];
+        } elseif ($limit < 33_554_432) {
+            yield [
+                "PHP is limited to less than 32MB RAM ($size), but that should be enough in most cases. " .
+                'If not, increase memory_limit in php.ini',
+                self::INFO,
+            ];
+        } else {
+            yield ["More than 32MB RAM ($size) available.", self::SUCCESS];
+        }
+    }
+
+    /**
+     * @return Messages
+     */
+    protected function checkChangelog(): iterable
+    {
+        $changelog = $this->conf['changelog'];
+        if (is_writable($changelog)) {
+            yield ['Changelog is writable', self::SUCCESS];
+        } elseif (file_exists($changelog)) {
+            yield ['Changelog is not writable', self::ERROR];
         }
 
-        $mem = php_to_byte(ini_get('memory_limit'));
-        if ($mem) {
-            if ($mem === -1) {
-                msg('PHP memory is unlimited', 1);
-            } elseif ($mem < 16_777_216) {
-                msg('PHP is limited to less than 16MB RAM (' . filesize_h($mem) . ').
-                Increase memory_limit in php.ini', -1);
-            } elseif ($mem < 20_971_520) {
-                msg('PHP is limited to less than 20MB RAM (' . filesize_h($mem) . '),
-                    you might encounter problems with bigger pages. Increase memory_limit in php.ini', -1);
-            } elseif ($mem < 33_554_432) {
-                msg('PHP is limited to less than 32MB RAM (' . filesize_h($mem) . '),
-                    but that should be enough in most cases. If not, increase memory_limit in php.ini', 0);
-            } else {
-                msg('More than 32MB RAM (' . filesize_h($mem) . ') available.', 1);
-            }
+        if (isset($this->conf['changelog_old']) && file_exists($this->conf['changelog_old'])) {
+            yield ['Old changelog exists', self::INFO];
         }
 
-        if (is_writable($conf['changelog'])) {
-            msg('Changelog is writable', 1);
-        } elseif (file_exists($conf['changelog'])) {
-            msg('Changelog is not writable', -1);
-        }
-
-        if (isset($conf['changelog_old']) && file_exists($conf['changelog_old'])) {
-            msg('Old changelog exists', 0);
-        }
-
-        if (file_exists($conf['changelog'] . '_failed')) {
-            msg('Importing old changelog failed', -1);
-        } elseif (file_exists($conf['changelog'] . '_importing')) {
-            msg('Importing old changelog now.', 0);
-        } elseif (file_exists($conf['changelog'] . '_import_ok')) {
-            msg('Old changelog imported', 1);
+        if (file_exists($changelog . '_failed')) {
+            yield ['Importing old changelog failed', self::ERROR];
+        } elseif (file_exists($changelog . '_importing')) {
+            yield ['Importing old changelog now.', self::INFO];
+        } elseif (file_exists($changelog . '_import_ok')) {
+            yield ['Old changelog imported', self::SUCCESS];
             if (!plugin_isdisabled('importoldchangelog')) {
-                msg('Importoldchangelog plugin not disabled after import', -1);
+                yield ['Importoldchangelog plugin not disabled after import', self::ERROR];
             }
         }
+    }
 
-        if (is_writable(DOKU_CONF)) {
-            msg('conf directory is writable', 1);
+    /**
+     * @return Messages
+     */
+    protected function checkConfig(): iterable
+    {
+        if (is_writable($this->configDirectory)) {
+            yield ['conf directory is writable', self::SUCCESS];
         } else {
-            msg('conf directory is not writable', -1);
+            yield ['conf directory is not writable', self::ERROR];
         }
 
-        if ($conf['authtype'] == 'plain') {
-            global $config_cascade;
-            if (is_writable($config_cascade['plainauth.users']['default'])) {
-                msg('conf/users.auth.php is writable', 1);
+        if ($this->conf['authtype'] === 'plain') {
+            if (is_writable($this->usersFile)) {
+                yield ['conf/users.auth.php is writable', self::SUCCESS];
             } else {
-                msg('conf/users.auth.php is not writable', 0);
+                yield ['conf/users.auth.php is not writable', self::INFO];
             }
         }
+    }
 
-        if (function_exists('mb_strpos')) {
-            if (defined('UTF8_NOMBSTRING')) {
-                msg('mb_string extension is available but will not be used', 0);
-            } else {
-                msg('mb_string extension is available and will be used', 1);
-            }
+    /**
+     * @return Messages
+     */
+    protected function checkUtf8(): iterable
+    {
+        if (!function_exists('mb_strpos')) {
+            yield ['mb_string extension not available - PHP only replacements will be used', self::INFO];
+        } elseif (defined('UTF8_NOMBSTRING')) {
+            yield ['mb_string extension is available but will not be used', self::INFO];
         } else {
-            msg('mb_string extension not available - PHP only replacements will be used', 0);
+            yield ['mb_string extension is available and will be used', self::SUCCESS];
         }
 
         if (!UTF8_PREGSUPPORT) {
-            msg('PHP is missing UTF-8 support in Perl-Compatible Regular Expressions (PCRE)', -1);
+            yield ['PHP is missing UTF-8 support in Perl-Compatible Regular Expressions (PCRE)', self::ERROR];
         }
         if (!UTF8_PROPERTYSUPPORT) {
-            msg('PHP is missing Unicode properties support in Perl-Compatible Regular Expressions (PCRE)', -1);
+            yield [
+                'PHP is missing Unicode properties support in Perl-Compatible Regular Expressions (PCRE)',
+                self::ERROR,
+            ];
         }
+    }
 
-        $loc = setlocale(LC_ALL, 0);
-        if (!$loc) {
-            msg('No valid locale is set for your PHP setup. You should fix this', -1);
-        } elseif (stripos($loc, 'utf') === false) {
-            msg('Your locale <code>' . hsc($loc) . '</code> seems not to be a UTF-8 locale,
-                 you should fix this if you encounter problems.', 0);
+    /**
+     * @return Messages
+     */
+    protected function checkLocale(): iterable
+    {
+        $locale = $this->locale();
+        if ($locale === '') {
+            yield ['No valid locale is set for your PHP setup. You should fix this', self::ERROR];
+        } elseif (stripos($locale, 'utf') === false) {
+            yield [
+                'Your locale <code>' . hsc($locale) . '</code> seems not to be a UTF-8 locale, ' .
+                'you should fix this if you encounter problems.',
+                self::INFO,
+            ];
         } else {
-            msg('Valid locale ' . hsc($loc) . ' found.', 1);
+            yield ['Valid locale ' . hsc($locale) . ' found.', self::SUCCESS];
         }
+    }
 
-        if ($conf['allowdebug']) {
-            msg('Debugging support is enabled. If you don\'t need it you should set $conf[\'allowdebug\'] = 0', -1);
+    /**
+     * @return Messages
+     */
+    protected function checkDebug(): iterable
+    {
+        if ($this->conf['allowdebug']) {
+            yield [
+                'Debugging support is enabled. If you don\'t need it you should set $conf[\'allowdebug\'] = 0',
+                self::ERROR,
+            ];
         } else {
-            msg('Debugging support is disabled', 1);
+            yield ['Debugging support is disabled', self::SUCCESS];
         }
+    }
 
-        if (!empty($INFO['userinfo']['name'])) {
-            msg(sprintf(
-                "You are currently logged in as %s (%s)",
-                $INPUT->server->str('REMOTE_USER'),
-                $INFO['userinfo']['name']
-            ), 0);
-            msg('You are part of the groups ' . implode(', ', $INFO['userinfo']['grps']), 0);
+    /**
+     * @return Messages
+     */
+    protected function checkUser(): iterable
+    {
+        if (empty($this->info['userinfo']['name'])) {
+            yield ['You are currently not logged in', self::INFO];
+            return;
+        }
+        $name = $this->info['userinfo']['name'];
+        yield ["You are currently logged in as {$this->user} ($name)", self::INFO];
+        yield ['You are part of the groups ' . implode(', ', $this->info['userinfo']['grps']), self::INFO];
+    }
+
+    /**
+     * @return Messages
+     */
+    protected function checkPage(): iterable
+    {
+        yield ['Your current permission for this page is ' . $this->info['perm'], self::INFO];
+
+        $file = $this->info['filepath'];
+        if (file_exists($file) && is_writable($file)) {
+            yield ['The current page is writable by the webserver', self::SUCCESS];
+        } elseif (!file_exists($file) && is_writable(dirname($file))) {
+            yield ['The current page can be created by the webserver', self::SUCCESS];
         } else {
-            msg('You are currently not logged in', 0);
+            yield ['The current page is not writable by the webserver', self::ERROR];
         }
 
-        msg('Your current permission for this page is ' . $INFO['perm'], 0);
-
-        if (file_exists($INFO['filepath']) && is_writable($INFO['filepath'])) {
-            msg('The current page is writable by the webserver', 1);
-        } elseif (!file_exists($INFO['filepath']) && is_writable(dirname($INFO['filepath']))) {
-            msg('The current page can be created by the webserver', 1);
+        if ($this->info['writable']) {
+            yield ['The current page is writable by you', self::SUCCESS];
         } else {
-            msg('The current page is not writable by the webserver', -1);
+            yield ['The current page is not writable by you', self::ERROR];
         }
+    }
 
-        if ($INFO['writable']) {
-            msg('The current page is writable by you', 1);
-        } else {
-            msg('The current page is not writable by you', -1);
-        }
-
-        // Check for corrupted search index
-        $indexer = new Indexer();
+    /**
+     * Check for corrupted search index
+     *
+     * @return Messages
+     */
+    protected function checkIndex(): iterable
+    {
+        $faq = '<a href="https://www.dokuwiki.org/faq:searchindex">faq:searchindex</a>';
+        $indexer = $this->indexer();
         try {
             $indexer->checkIntegrity();
             if (!$indexer->isIndexEmpty()) {
-                msg('The search index seems to be working', 1);
+                yield ['The search index seems to be working', self::SUCCESS];
             } else {
-                msg(
-                    'The search index is empty. See
-                    <a href="https://www.dokuwiki.org/faq:searchindex">faq:searchindex</a>
-                    for help on how to fix the search index. If the default indexer
-                    isn\'t used or the wiki is actually empty this is normal.'
-                );
+                yield [
+                    "The search index is empty. See $faq for help on how to fix the search index. If the default " .
+                    'indexer isn\'t used or the wiki is actually empty this is normal.',
+                    self::INFO,
+                ];
             }
         } catch (IndexIntegrityException) {
-            msg(
-                'The search index is corrupted. It might produce wrong results and most
-                    probably needs to be rebuilt. See
-                    <a href="https://www.dokuwiki.org/faq:searchindex">faq:searchindex</a>
-                    for ways to rebuild the search index.',
-                -1
-            );
+            yield [
+                'The search index is corrupted. It might produce wrong results and most probably needs to be ' .
+                "rebuilt. See $faq for ways to rebuild the search index.",
+                self::ERROR,
+            ];
         }
+    }
 
-        // rough time check
+    /**
+     * Rough time check
+     *
+     * @return Messages
+     */
+    protected function checkTime(): iterable
+    {
+        $time = $this->internetTime();
+        if ($time === null) {
+            return;
+        }
+        $diff = $time - time();
+        if (abs($diff) < 4) {
+            yield ["Server time seems to be okay. Diff: {$diff}s", self::SUCCESS];
+        } else {
+            yield [
+                "Your server's clock seems to be out of sync! " .
+                "Consider configuring a sync with a NTP server. Diff: {$diff}s",
+                self::INFO,
+            ];
+        }
+    }
+
+    protected function phpVersion(): string
+    {
+        return PHP_VERSION;
+    }
+
+    /**
+     * @return int in bytes, 0 when unknown, -1 for no limit
+     */
+    protected function memoryLimit(): int
+    {
+        return (int)php_to_byte((string)ini_get('memory_limit'));
+    }
+
+    protected function locale(): string
+    {
+        return (string)setlocale(LC_ALL, '0');
+    }
+
+    protected function indexer(): Indexer
+    {
+        return new Indexer();
+    }
+
+    /**
+     * @return int|null the timestamp from the answer of a server, null when there was none
+     */
+    protected function internetTime(): ?int
+    {
         $http = new DokuHTTPClient();
         $http->max_redirect = 0;
         $http->timeout = 3;
         $http->sendRequest('https://www.dokuwiki.org', '', 'HEAD');
 
-        $now = time();
-        if (isset($http->resp_headers['date'])) {
-            $time = strtotime($http->resp_headers['date']);
-            $diff = $time - $now;
-
-            if (abs($diff) < 4) {
-                msg("Server time seems to be okay. Diff: {$diff}s", 1);
-            } else {
-                msg("Your server's clock seems to be out of sync!
-                     Consider configuring a sync with a NTP server.  Diff: {$diff}s");
-            }
-        }
+        return isset($http->resp_headers['date']) ? (int)strtotime($http->resp_headers['date']) : null;
     }
 }
