@@ -11,97 +11,259 @@ use Exception;
  */
 class Installer
 {
+    protected const MINIMUM_PHP = '8.3.0';
+
+    /** @var string[] values of the form that are not submitted */
+    protected const DEFAULTS = [
+        'title' => '',
+        'acl' => '1',
+        'superuser' => '',
+        'fullname' => '',
+        'email' => '',
+        'password' => '',
+        'confirm' => '',
+        'policy' => '0',
+        'allowreg' => '0',
+        'license' => 'cc-by-sa'
+    ];
+
+    /** @var string[] messages of the failed checks as HTML */
+    protected array $errors = [];
+
+    /**
+     * @param string $directory the installation with a trailing slash
+     * @param string $configDirectory where to write the configuration, with a trailing slash
+     * @param array<string, string> $lang
+     * @param string $documentRoot not shown in the messages
+     */
+    public function __construct(
+        protected readonly string $directory,
+        protected readonly string $configDirectory,
+        protected readonly array $lang,
+        protected readonly string $documentRoot = ''
+    ) {
+    }
+
+    /**
+     * @return string[] messages of the failed checks as HTML
+     */
+    public function getErrors(): array
+    {
+        return $this->errors;
+    }
+
+    /**
+     * Add the message for a value that is not valid
+     */
+    protected function invalid(string $label): void
+    {
+        $this->errors[] = sprintf($this->lang['i_badval'], $this->lang[$label]);
+    }
+
+    /**
+     * Add a message about a file or directory
+     */
+    protected function pathError(string $message, string $path): void
+    {
+        $root = rtrim($this->documentRoot, '/');
+        $this->errors[] = sprintf($this->lang[$message], str_replace($root, '{DOCUMENT_ROOT}', $path));
+    }
+
+    /**
+     * Check the availability of functions used in DokuWiki and the PHP version
+     *
+     * @author Andreas Gohr <andi@splitbrain.org>
+     */
+    public function checkFunctions(): bool
+    {
+        $ok = true;
+
+        $version = $this->phpVersion();
+        if (version_compare($version, self::MINIMUM_PHP, '<')) {
+            $this->errors[] = sprintf($this->lang['i_phpver'], $version, self::MINIMUM_PHP);
+            $ok = false;
+        }
+
+        try {
+            random_bytes(1);
+        } catch (Exception) {
+            // If an appropriate source of randomness cannot be found, an Exception will be thrown by PHP 7+
+            $this->errors[] = $this->lang['i_urandom'];
+            $ok = false;
+        }
+
+        // DokuWiki works without mail
+        if (!$this->functionExists('mail')) {
+            $disabled = str_contains((string)ini_get('disable_functions'), 'mail') ? $this->lang['i_disabled'] : '';
+            $this->errors[] = sprintf($this->lang['i_funcnmail'], $disabled);
+        }
+
+        $funcs = explode(' ', 'addslashes call_user_func chmod copy fgets ' .
+            'file file_exists fseek flush filesize ftell fopen ' .
+            'glob header ignore_user_abort ini_get mkdir ' .
+            'ob_start opendir parse_ini_file readfile realpath ' .
+            'rename rmdir serialize session_start unlink usleep ' .
+            'preg_replace file_get_contents htmlspecialchars_decode ' .
+            'spl_autoload_register stream_select fsockopen pack xml_parser_create');
+
+        foreach ($funcs as $func) {
+            if (!$this->functionExists($func)) {
+                $this->errors[] = sprintf($this->lang['i_funcna'], $func);
+                $ok = false;
+            }
+        }
+        return $ok;
+    }
+
+    protected function phpVersion(): string
+    {
+        return PHP_VERSION;
+    }
+
+    protected function functionExists(string $name): bool
+    {
+        return function_exists($name);
+    }
+
+    /**
+     * Check other installation dir/file permission requirements
+     *
+     * @author      Chris Smith <chris@jalakai.co.uk>
+     */
+    public function checkPermissions(): bool
+    {
+        $dirs = [
+            $this->configDirectory,
+            $this->directory . 'data',
+            $this->directory . 'data/pages',
+            $this->directory . 'data/attic',
+            $this->directory . 'data/media',
+            $this->directory . 'data/media_attic',
+            $this->directory . 'data/media_meta',
+            $this->directory . 'data/meta',
+            $this->directory . 'data/cache',
+            $this->directory . 'data/locks',
+            $this->directory . 'data/index',
+            $this->directory . 'data/tmp',
+        ];
+
+        $ok = true;
+        foreach ($dirs as $dir) {
+            if (!file_exists("$dir/.") || !is_writable($dir)) {
+                $this->pathError('i_permfail', $dir);
+                $ok = false;
+            }
+        }
+        return $ok;
+    }
+
+    /**
+     * Check that there is no configuration yet
+     *
+     * @author      Chris Smith <chris@jalakai.co.uk>
+     */
+    public function checkConfigs(): bool
+    {
+        $ok = true;
+        foreach (['local.php', 'users.auth.php', 'acl.auth.php'] as $name) {
+            $file = $this->configDirectory . $name;
+            if (file_exists($file) && filesize($file)) {
+                $this->pathError('i_confexists', $file);
+                $ok = false;
+            }
+        }
+        return $ok;
+    }
+
+    /**
+     * Bring the data of the form into the expected shape
+     *
+     * @param array<mixed> $data
+     * @param bool $submitted false when the form was not sent yet
+     * @return array<string, string>
+     */
+    public function normalizeData(array $data, bool $submitted): array
+    {
+        $data = array_map(strval(...), array_filter($data, is_scalar(...)));
+        if ($submitted) {
+            // Since default = 1, browser won't send acl=0 when user untick acl
+            $data += ['acl' => '0'];
+        }
+        $data = array_merge(self::DEFAULTS, $data);
+
+        //autolowercase the username
+        $data['superuser'] = strtolower($data['superuser']);
+        return $data;
+    }
+
     /**
      * Check validity of data
      *
-     * @param array $d
-     * @return bool ok?
-     * @author Andreas Gohr
+     * @param array<string, string> $data from normalizeData()
      *
+     * @author Andreas Gohr
      */
-    public function checkData(&$d)
+    public function checkData(array $data): bool
     {
-        static $form_default = [
-            'title' => '',
-            'acl' => '1',
-            'superuser' => '',
-            'fullname' => '',
-            'email' => '',
-            'password' => '',
-            'confirm' => '',
-            'policy' => '0',
-            'allowreg' => '0',
-            'license' => 'cc-by-sa'
-        ];
-        global $lang;
-        global $error;
+        $before = count($this->errors);
 
-        if (!is_array($d)) $d = [];
-        foreach ($d as $k => $v) {
-            if (is_array($v))
-                unset($d[$k]);
-            else $d[$k] = (string)$v;
+        if (empty($data['title'])) {
+            $this->invalid('i_wikiname');
         }
-
-        //autolowercase the username
-        $d['superuser'] = isset($d['superuser']) ? strtolower($d['superuser']) : "";
-
-        $ok = false;
-
-        if (isset($_REQUEST['submit'])) {
-            $ok = true;
-
-            // check input
-            if (empty($d['title'])) {
-                $error[] = sprintf($lang['i_badval'], $lang['i_wikiname']);
-                $ok = false;
+        if ($data['acl']) {
+            if (empty($data['superuser']) || $data['superuser'] !== cleanID($data['superuser'])) {
+                $this->invalid('i_superuser');
             }
-            if (isset($d['acl'])) {
-                if (empty($d['superuser']) || ($d['superuser'] !== cleanID($d['superuser']))) {
-                    $error[] = sprintf($lang['i_badval'], $lang['i_superuser']);
-                    $ok = false;
-                }
-                if (empty($d['password'])) {
-                    $error[] = sprintf($lang['i_badval'], $lang['pass']);
-                    $ok = false;
-                } elseif (!isset($d['confirm']) || $d['confirm'] != $d['password']) {
-                    $error[] = sprintf($lang['i_badval'], $lang['passchk']);
-                    $ok = false;
-                }
-                if (empty($d['fullname']) || strstr($d['fullname'], ':')) {
-                    $error[] = sprintf($lang['i_badval'], $lang['fullname']);
-                    $ok = false;
-                }
-                if (empty($d['email']) || strstr($d['email'], ':') || !strstr($d['email'], '@')) {
-                    $error[] = sprintf($lang['i_badval'], $lang['email']);
-                    $ok = false;
-                }
-            } else {
-                // Since default = 1, browser won't send acl=0 when user untick acl
-                $d['acl'] = '0';
+            if (empty($data['password'])) {
+                $this->invalid('pass');
+            } elseif ($data['confirm'] !== $data['password']) {
+                $this->invalid('passchk');
+            }
+            if (empty($data['fullname']) || str_contains($data['fullname'], ':')) {
+                $this->invalid('fullname');
+            }
+            if (empty($data['email']) || str_contains($data['email'], ':') || !str_contains($data['email'], '@')) {
+                $this->invalid('email');
             }
         }
-        $d = array_merge($form_default, $d);
-        return $ok;
+        return count($this->errors) === $before;
     }
 
     /**
      * Writes the data to the config files
      *
-     * @param array $d
-     * @return bool
+     * @param array<string, string> $data from normalizeData()
+     * @param string $language
      * @throws Exception
      *
      * @author  Chris Smith <chris@jalakai.co.uk>
      */
-    public function storeData($d)
+    public function storeData(array $data, string $language): bool
     {
-        global $LC;
-        $ok = true;
-        $d['policy'] = (int)$d['policy'];
-
-        // create local.php
         $now = date('r');
+        $files = ['local.php' => $this->localConfig($data, $language, $now)];
+        if ($data['acl']) {
+            $files['users.auth.php'] = $this->users($data, $now);
+            $files['acl.auth.php'] = $this->acl((int)$data['policy'], $now);
+        }
+        $files['plugins.local.php'] = $this->pluginConfig($now);
+
+        foreach ($files as $name => $content) {
+            if (!$this->fileWrite($this->configDirectory . $name, $content)) {
+                return false;
+            }
+        }
+
+        // the files of the fresh installation, for later upgrades; failing to write it is not fatal
+        DistFiles::write($this->directory);
+        return true;
+    }
+
+    /**
+     * @param array<string, string> $data
+     */
+    protected function localConfig(array $data, string $language, string $now): string
+    {
         $output = <<<EOT
 <?php
 /**
@@ -112,34 +274,37 @@ class Installer
 
 EOT;
         // add any config options set by a previous installer
-        $preset = DOKU_INC . 'install.conf';
+        $preset = $this->directory . 'install.conf';
         if (file_exists($preset)) {
             $output .= "# preset config options\n";
             $output .= file_get_contents($preset);
             $output .= "\n\n";
             $output .= "# options selected in installer\n";
-            @unlink($preset);
+            if (is_writable($this->directory)) {
+                unlink($preset);
+            }
         }
 
-        $output .= '$conf[\'title\'] = \'' . addslashes($d['title']) . "';\n";
-        $output .= '$conf[\'lang\'] = \'' . addslashes($LC) . "';\n";
-        $output .= '$conf[\'license\'] = \'' . addslashes($d['license']) . "';\n";
-        if ($d['acl']) {
+        $output .= '$conf[\'title\'] = \'' . addslashes($data['title']) . "';\n";
+        $output .= '$conf[\'lang\'] = \'' . addslashes($language) . "';\n";
+        $output .= '$conf[\'license\'] = \'' . addslashes($data['license']) . "';\n";
+        if ($data['acl']) {
             $output .= '$conf[\'useacl\'] = 1' . ";\n";
             $output .= "\$conf['superuser'] = '@admin';\n";
         }
-        if (!$d['allowreg']) {
+        if (!$data['allowreg']) {
             $output .= '$conf[\'disableactions\'] = \'register\'' . ";\n";
         }
-        $ok = $ok && $this->fileWrite(DOKU_LOCAL . 'local.php', $output);
+        return $output;
+    }
 
-        if ($d['acl']) {
-            // hash the password
-            $phash = new PassHash();
-            $pass = $phash->hash_bcrypt($d['password']);
-
-            // create users.auth.php
-            $output = <<<EOT
+    /**
+     * @param array<string, string> $data
+     * @throws Exception
+     */
+    protected function users(array $data, string $now): string
+    {
+        $output = <<<EOT
 # users.auth.php
 # <?php exit()?>
 # Don't modify the lines above
@@ -153,18 +318,19 @@ EOT;
 # login:passwordhash:Real Name:email:groups,comma,separated
 
 EOT;
-            // --- user:bcryptpasswordhash:Real Name:email:groups,comma,seperated
-            $output = $output . "\n" . implode(':', [
-                    $d['superuser'],
-                    $pass,
-                    $d['fullname'],
-                    $d['email'],
-                    'admin,user',
-                ]) . "\n";
-            $ok = $ok && $this->fileWrite(DOKU_LOCAL . 'users.auth.php', $output);
+        // --- user:bcryptpasswordhash:Real Name:email:groups,comma,seperated
+        return $output . "\n" . implode(':', [
+            $data['superuser'],
+            (new PassHash())->hash_bcrypt($data['password']),
+            $data['fullname'],
+            $data['email'],
+            'admin,user',
+        ]) . "\n";
+    }
 
-            // create acl.auth.php
-            $output = <<<EOT
+    protected function acl(int $policy, string $now): string
+    {
+        $output = <<<EOT
 # acl.auth.php
 # <?php exit()?>
 # Don't modify the lines above
@@ -175,19 +341,21 @@ EOT;
 # Date: $now
 
 EOT;
-            if ($d['policy'] == 2) {
-                $output .= "*               @ALL          0\n";
-                $output .= "*               @user         8\n";
-            } elseif ($d['policy'] == 1) {
-                $output .= "*               @ALL          1\n";
-                $output .= "*               @user         8\n";
-            } else {
-                $output .= "*               @ALL          8\n";
-            }
-            $ok = $ok && $this->fileWrite(DOKU_LOCAL . 'acl.auth.php', $output);
+        if ($policy === 2) {
+            $output .= "*               @ALL          0\n";
+            $output .= "*               @user         8\n";
+        } elseif ($policy === 1) {
+            $output .= "*               @ALL          1\n";
+            $output .= "*               @user         8\n";
+        } else {
+            $output .= "*               @ALL          8\n";
         }
+        return $output;
+    }
 
-        $output = <<<EOT
+    protected function pluginConfig(string $now): string
+    {
+        return <<<EOT
 <?php
 /*
  * Local plugin enable/disable settings
@@ -197,162 +365,22 @@ EOT;
  */
 
 EOT;
-        $ok = $ok && $this->fileWrite(DOKU_LOCAL . 'plugins.local.php', $output);
-
-        // the files of the fresh installation, for later upgrades; failing to write it is not fatal
-        if ($ok) {
-            DistFiles::write(DOKU_INC);
-        }
-
-        return $ok;
     }
 
     /**
      * Write the given content to a file
      *
-     * @param string $filename
-     * @param string $data
-     * @return bool
-     *
      * @author  Chris Smith <chris@jalakai.co.uk>
      */
-    protected function fileWrite($filename, $data)
+    protected function fileWrite(string $filename, string $data): bool
     {
-        global $error;
-        global $lang;
-
-        if (($fp = @fopen($filename, 'wb')) === false) {
-            $filename = str_replace($_SERVER['DOCUMENT_ROOT'], '{DOCUMENT_ROOT}/', $filename);
-            $error[] = sprintf($lang['i_writeerr'], $filename);
+        $writable = file_exists($filename)
+            ? is_file($filename) && is_writable($filename)
+            : is_writable(dirname($filename));
+        if (!$writable || file_put_contents($filename, $data) === false) {
+            $this->pathError('i_writeerr', $filename);
             return false;
         }
-
-        if (!empty($data)) {
-            fwrite($fp, $data);
-        }
-        fclose($fp);
         return true;
-    }
-
-    /**
-     * check installation dependent local config files and tests for a known
-     * unmodified main config file
-     *
-     * @return bool
-     *
-     * @author      Chris Smith <chris@jalakai.co.uk>
-     */
-    public function checkConfigs()
-    {
-        global $error;
-        global $lang;
-
-        $ok = true;
-
-        $config_files = [
-            'local' => DOKU_LOCAL . 'local.php',
-            'users' => DOKU_LOCAL . 'users.auth.php',
-            'auth' => DOKU_LOCAL . 'acl.auth.php'
-        ];
-
-        // configs shouldn't exist
-        foreach ($config_files as $file) {
-            if (file_exists($file) && filesize($file)) {
-                $file = str_replace($_SERVER['DOCUMENT_ROOT'], '{DOCUMENT_ROOT}/', $file);
-                $error[] = sprintf($lang['i_confexists'], $file);
-                $ok = false;
-            }
-        }
-        return $ok;
-    }
-
-    /**
-     * Check other installation dir/file permission requirements
-     *
-     * @return bool
-     *
-     * @author      Chris Smith <chris@jalakai.co.uk>
-     */
-    public function checkPermissions()
-    {
-        global $error;
-        global $lang;
-
-        $dirs = [
-            'conf' => DOKU_LOCAL,
-            'data' => DOKU_INC . 'data',
-            'pages' => DOKU_INC . 'data/pages',
-            'attic' => DOKU_INC . 'data/attic',
-            'media' => DOKU_INC . 'data/media',
-            'media_attic' => DOKU_INC . 'data/media_attic',
-            'media_meta' => DOKU_INC . 'data/media_meta',
-            'meta' => DOKU_INC . 'data/meta',
-            'cache' => DOKU_INC . 'data/cache',
-            'locks' => DOKU_INC . 'data/locks',
-            'index' => DOKU_INC . 'data/index',
-            'tmp' => DOKU_INC . 'data/tmp'
-        ];
-
-        $ok = true;
-        foreach ($dirs as $dir) {
-            if (!file_exists("$dir/.") || !is_writable($dir)) {
-                $dir = str_replace($_SERVER['DOCUMENT_ROOT'], '{DOCUMENT_ROOT}', $dir);
-                $error[] = sprintf($lang['i_permfail'], $dir);
-                $ok = false;
-            }
-        }
-        return $ok;
-    }
-
-    /**
-     * Check the availability of functions used in DokuWiki and the PHP version
-     *
-     * @return bool
-     *
-     * @author Andreas Gohr <andi@splitbrain.org>
-     */
-    public function checkFunctions()
-    {
-        global $error;
-        global $lang;
-        $ok = true;
-
-        if (version_compare(phpversion(), '8.3.0', '<')) {
-            $error[] = sprintf($lang['i_phpver'], phpversion(), '8.3.0');
-            $ok = false;
-        }
-
-        try {
-            random_bytes(1);
-        } catch (Exception) {
-            // If an appropriate source of randomness cannot be found, an Exception will be thrown by PHP 7+
-            $error[] = $lang['i_urandom'];
-            $ok = false;
-        }
-
-        $funcs = explode(' ', 'addslashes call_user_func chmod copy fgets ' .
-            'file file_exists fseek flush filesize ftell fopen ' .
-            'glob header ignore_user_abort ini_get mkdir ' .
-            'ob_start opendir parse_ini_file readfile realpath ' .
-            'rename rmdir serialize session_start unlink usleep ' .
-            'preg_replace file_get_contents htmlspecialchars_decode ' .
-            'spl_autoload_register stream_select fsockopen pack xml_parser_create');
-
-        if (!function_exists('mail')) {
-            if (str_contains(ini_get('disable_functions'), 'mail')) {
-                $disabled = $lang['i_disabled'];
-            } else {
-                $disabled = "";
-            }
-            $error[] = sprintf($lang['i_funcnmail'], $disabled);
-        }
-
-        foreach ($funcs as $func) {
-            if (!function_exists($func)) {
-                $error[] = sprintf($lang['i_funcna'], $func);
-                $ok = false;
-            }
-        }
-        return $ok;
     }
 }

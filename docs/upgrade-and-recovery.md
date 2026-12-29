@@ -36,3 +36,8 @@ touch conf/local.php
 - `tar` does not delete files that the archive lacks, so files only DokuWiki NG has remain after going
   back to upstream. Upstream does not load them. While the wiki works, switch with Channel Upgrade
   instead: it deletes them by `data/dist-files.sha256`.
+
+## Removing the installer
+
+`install.php` and `inc/Install/` are only needed to install a new wiki, both can be deleted afterwards. An upgrade
+puts `inc/Install/` back. Channel Upgrade and the commands above delete `install.php` again.
