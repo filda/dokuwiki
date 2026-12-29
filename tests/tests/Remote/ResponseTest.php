@@ -77,6 +77,16 @@ class ResponseTest extends DokuWikiTest
         );
     }
 
+    public function testUnknownUserHasEmptyData(): void
+    {
+        $user = new User('nobody');
+
+        $this->assertSame(
+            ['login' => 'nobody', 'name' => '', 'mail' => '', 'groups' => [], 'isadmin' => false, 'ismanager' => false],
+            get_object_vars($user)
+        );
+    }
+
     public function testGivenDataWins(): void
     {
         $user = new User('admin', 'Boss', 'boss@example.com', ['remoteguests']);

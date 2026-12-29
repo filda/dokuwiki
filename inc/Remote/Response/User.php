@@ -56,9 +56,9 @@ class User extends ApiResponse
         } else {
             // for other users, use auth_getUserData to fill up
             $userData = $auth->getUserData($this->login);
-            $this->name = $this->name ?: $userData['name'];
-            $this->mail = $this->mail ?: $userData['mail'];
-            $this->groups = $this->groups ?: $userData['grps'];
+            $this->name = $this->name ?: $userData['name'] ?? '';
+            $this->mail = $this->mail ?: $userData['mail'] ?? '';
+            $this->groups = $this->groups ?: $userData['grps'] ?? [];
         }
 
         // check for admin and manager
