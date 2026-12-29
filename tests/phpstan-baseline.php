@@ -3189,6 +3189,24 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Extension/SyntaxPlugin.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Function checkFileStatus\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/fetch.functions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function sendFile\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/fetch.functions.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function sendFile\\(\\) has parameter \\$csp with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/fetch.functions.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\File\\\\MediaFile\\:\\:getDisplayDimensions\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -5788,6 +5806,222 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Manifest.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'cache\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'csp\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'download\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'file\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 5,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'ispublic\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'mime\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'orig\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'status\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'statusmessage\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\Fetch\\:\\:checkFileStatus\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\Fetch\\:\\:out\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) has parameter \\$csp with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$code of function http_status expects int, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$file of function media_crop_image expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$file of function media_resize_image expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$file of method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$timestamp of function http_conditionalRequest expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$url of function send_redirect expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\(mixed\\) of echo cannot be converted to string\\.$#',
+	'identifier' => 'echo.nonString',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$mime of method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$size of function http_rangeRequest expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$text of function http_status expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$dl of method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) expects bool, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$mime of function http_rangeRequest expects int, string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#4 \\$cache of method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) expects int, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#5 \\$public of method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) expects bool, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#6 \\$orig of method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) expects string\\|null, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#7 \\$csp of method dokuwiki\\\\Media\\\\Fetch\\:\\:sendFile\\(\\) expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter &\\$file by\\-ref type of method dokuwiki\\\\Media\\\\Fetch\\:\\:checkFileStatus\\(\\) expects string, string\\|false given\\.$#',
+	'identifier' => 'parameterByRef.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/Fetch.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaManager.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'error\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaManager.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'tmp_name\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaManager.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaManager.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$ns of function media_upload expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaManager.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$value of function php_to_byte expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaManager.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'items\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
@@ -8294,6 +8528,18 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Remote/LegacyApiCore.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Remote/OpenApiDoc/ApiExplorer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Remote\\\\OpenApiDoc\\\\ApiExplorer\\:\\:out\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Remote/OpenApiDoc/ApiExplorer.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Remote\\\\OpenApiDoc\\\\ClassResolver\\:\\:getClassUses\\(\\) return type has no value type specified in iterable type array\\.$#',
@@ -12759,48 +13005,6 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/farm.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function checkFileStatus\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/fetch.functions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function sendFile\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/fetch.functions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function sendFile\\(\\) has parameter \\$csp with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/fetch.functions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$timestamp of function http_conditionalRequest expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/fetch.functions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$size of function http_rangeRequest expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/fetch.functions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$mime of function http_rangeRequest expects int, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/fetch.functions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter &\\$file by\\-ref type of function checkFileStatus\\(\\) expects string, string\\|false given\\.$#',
-	'identifier' => 'parameterByRef.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/fetch.functions.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \'form_\' and mixed results in an error\\.$#',
@@ -17717,192 +17921,6 @@ $ignoreErrors[] = [
 	'identifier' => 'variable.undefined',
 	'count' => 7,
 	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'cache\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'csp\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'download\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'file\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 5,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'ispublic\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'mime\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'orig\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'status\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'statusmessage\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$code of function http_status expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function media_crop_image expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function media_resize_image expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function sendFile expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$url of function send_redirect expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\(mixed\\) of echo cannot be converted to string\\.$#',
-	'identifier' => 'echo.nonString',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$mime of function sendFile expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$text of function http_status expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$dl of function sendFile expects bool, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#4 \\$cache of function sendFile expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#5 \\$public of function sendFile expects bool, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#6 \\$orig of function sendFile expects string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#7 \\$csp of function sendFile expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$INPUT might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 5,
-	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'error\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'tmp_name\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$ns of function media_upload expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$value of function php_to_byte expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$REV might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/mediamanager.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/openapi.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
