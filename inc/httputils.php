@@ -28,7 +28,9 @@ define('HTTP_CHUNK_SIZE', 16 * 1024);
  */
 function http_conditionalRequest($timestamp)
 {
-    ConditionalRequest::send($timestamp);
+    if (ConditionalRequest::fromRequest()->answer((int)$timestamp)) {
+        exit;
+    }
 }
 
 /**
@@ -41,7 +43,9 @@ function http_conditionalRequest($timestamp)
  */
 function http_sendfile($file)
 {
-    FileServer::send($file);
+    if (FileServer::fromConfig()->send((string)$file)) {
+        exit;
+    }
 }
 
 /**
@@ -60,7 +64,7 @@ function http_sendfile($file)
  */
 function http_xaccel_url($file)
 {
-    return FileServer::accelUrl($file);
+    return FileServer::fromConfig()->accelUrl((string)$file);
 }
 
 /**
@@ -76,7 +80,13 @@ function http_xaccel_url($file)
  */
 function http_rangeRequest($fh, $size, $mime)
 {
-    RangeRequest::send($fh, $size, $mime);
+    RangeRequest::fromRequest()->send($fh, (int)$size, (string)$mime);
+
+    // everything should be done here, exit (or return if testing)
+    if (defined('SIMPLE_TEST')) {
+        return;
+    }
+    exit;
 }
 
 /**
@@ -92,7 +102,7 @@ function http_rangeRequest($fh, $size, $mime)
  */
 function http_gzip_valid($uncompressed_file)
 {
-    return CachedFile::updateGzip($uncompressed_file);
+    return CachedFile::updateGzip((string)$uncompressed_file);
 }
 
 /**
@@ -107,7 +117,9 @@ function http_gzip_valid($uncompressed_file)
  */
 function http_cached($cache, $cache_ok)
 {
-    CachedFile::send($cache, $cache_ok);
+    if (CachedFile::fromConfig()->send((string)$cache, (bool)$cache_ok)) {
+        exit;
+    }
 }
 
 /**
@@ -118,7 +130,7 @@ function http_cached($cache, $cache_ok)
  */
 function http_cached_finish($file, $content)
 {
-    CachedFile::store($file, $content);
+    CachedFile::fromConfig()->store((string)$file, (string)$content);
 }
 
 /**
@@ -145,5 +157,5 @@ function http_get_raw_post_data()
  */
 function http_status($code = 200, $text = '')
 {
-    Response::status($code, $text);
+    Response::fromRequest()->status((int)$code, (string)$text);
 }

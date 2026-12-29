@@ -4,51 +4,61 @@ namespace dokuwiki\HTTP;
 
 /**
  * Answers conditional requests, the browser asks if its copy is still current
+ *
+ * @link     http://simonwillison.net/2003/Apr/23/conditionalGet/
+ * @author   Simon Willison <swillison@gmail.com>
  */
 class ConditionalRequest
 {
     /**
-     * Checks and sets HTTP headers for conditional HTTP requests
-     *
-     * @param int $timestamp lastmodified time of the cache file
-     * @returns  void or exits with previously header() commands executed
-     * @link     http://simonwillison.net/2003/Apr/23/conditionalGet/
-     *
-     * @author   Simon Willison <swillison@gmail.com>
+     * @param string $modifiedSince the header If-Modified-Since, empty when it was not sent
+     * @param string $noneMatch the header If-None-Match, empty when it was not sent
      */
-    public static function send($timestamp)
+    public function __construct(
+        protected readonly Response $response,
+        protected readonly string $modifiedSince = '',
+        protected readonly string $noneMatch = ''
+    ) {
+    }
+
+    public static function fromRequest(): self
     {
         global $INPUT;
+        return new self(
+            Response::fromRequest(),
+            $INPUT->server->filter('stripslashes')->str('HTTP_IF_MODIFIED_SINCE'),
+            $INPUT->server->filter('stripslashes')->str('HTTP_IF_NONE_MATCH')
+        );
+    }
 
-        // A PHP implementation of conditional get, see
-        //   http://fishbowl.pastiche.org/2002/10/21/http_conditional_get_for_rss_hackers/
-        $last_modified = substr(gmdate('r', $timestamp), 0, -5) . 'GMT';
-        $etag = '"' . md5($last_modified) . '"';
-        // Send the headers
-        header("Last-Modified: $last_modified");
-        header("ETag: $etag");
-        // See if the client has provided the required headers
-        $if_modified_since = $INPUT->server->filter('stripslashes')->str('HTTP_IF_MODIFIED_SINCE', false);
-        $if_none_match = $INPUT->server->filter('stripslashes')->str('HTTP_IF_NONE_MATCH', false);
+    /**
+     * Sets the headers for conditional requests and the status 304 when the copy of the browser is current
+     *
+     * @param int $timestamp lastmodified time of the content
+     * @return bool true when the response is complete, no content must follow
+     */
+    public function answer(int $timestamp): bool
+    {
+        $lastModified = gmdate('D, d M Y H:i:s', $timestamp) . ' GMT';
+        $etag = '"' . hash('sha256', $lastModified) . '"';
+        $this->response->header("Last-Modified: $lastModified");
+        $this->response->header("ETag: $etag");
 
-        if (!$if_modified_since && !$if_none_match) {
-            return;
+        if (!$this->isCurrent($lastModified, $etag)) {
+            return false;
         }
+        $this->response->status(304);
+        $this->response->discardOutput();
+        return true;
+    }
 
-        // At least one of the headers is there - check them
-        if ($if_none_match && $if_none_match != $etag) {
-            return; // etag is there but doesn't match
-        }
-
-        if ($if_modified_since && $if_modified_since != $last_modified) {
-            return; // if-modified-since is there but doesn't match
-        }
-
-        // Nothing has changed since their last request - serve a 304 and exit
-        Response::status(304);
-
-        // don't produce output, even if compression is on
-        @ob_end_clean();
-        exit;
+    /**
+     * At least one of the headers is needed and each one that was sent has to match
+     */
+    protected function isCurrent(string $lastModified, string $etag): bool
+    {
+        return ($this->noneMatch || $this->modifiedSince)
+            && (!$this->noneMatch || $this->noneMatch === $etag)
+            && (!$this->modifiedSince || $this->modifiedSince === $lastModified);
     }
 }
