@@ -4642,6 +4642,132 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ip32.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function unset\\(\\) contains undefined variable \\$lang\\.$#',
+	'identifier' => 'unset.variable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JavaScript\\:\\:load\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JavaScript\\:\\:out\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JavaScript\\:\\:pluginScripts\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JavaScript\\:\\:pluginStrings\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JavaScript\\:\\:runOnStart\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JavaScript\\:\\:templateStrings\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$file of method dokuwiki\\\\Js\\\\JavaScript\\:\\:load\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$filename of function file_exists expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$haystack of function str_ends_with expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$haystack of function str_starts_with expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$text of function stripsourcemaps expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Undefined variable\\: \\$lang$#',
+	'identifier' => 'variable.undefined',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$lang in isset\\(\\) is never defined\\.$#',
+	'identifier' => 'isset.variable',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JQuery\\:\\:out\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JQuery.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'alg\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -17849,132 +17975,6 @@ $ignoreErrors[] = [
 	'identifier' => 'variable.undefined',
 	'count' => 5,
 	'path' => __DIR__ . '/../lib/exe/fetch.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function jquery_out\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/jquery.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function unset\\(\\) contains undefined variable \\$lang\\.$#',
-	'identifier' => 'unset.variable',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_REL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function js_load\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function js_out\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function js_pluginscripts\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function js_pluginstrings\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function js_runonstart\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function js_templatestrings\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function js_load expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$filename of function file_exists expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$haystack of function str_ends_with expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$haystack of function str_starts_with expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$text of function stripsourcemaps expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Undefined variable\\: \\$lang$#',
-	'identifier' => 'variable.undefined',
-	'count' => 2,
-	'path' => __DIR__ . '/../lib/exe/js.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$lang in isset\\(\\) is never defined\\.$#',
-	'identifier' => 'isset.variable',
-	'count' => 3,
-	'path' => __DIR__ . '/../lib/exe/js.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
