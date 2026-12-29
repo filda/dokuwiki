@@ -17,7 +17,7 @@ class JQuery
      *
      * uses cache or fills it
      */
-    public function out()
+    public function out(): void
     {
         $cache = new Cache('jquery', '.js');
         $files = [
