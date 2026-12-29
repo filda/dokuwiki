@@ -752,7 +752,7 @@ function checkwordblock($text = '')
         // build regexp from blocks
         foreach ($blocks as $block) {
             $block = preg_replace('/#.*$/', '', $block);
-            $block = trim($block);
+            $block = trim((string)$block);
             if (empty($block)) continue;
             $re[] = $block;
         }
