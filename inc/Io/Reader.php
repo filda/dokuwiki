@@ -4,44 +4,37 @@ namespace dokuwiki\Io;
 
 /**
  * Reads plain and compressed files
+ *
+ * The extensions .gz and .bz2 decide about the compression.
  */
 class Reader
 {
+    /** 8192 seems to be the maximum buffersize of bzip2 */
+    protected const CHUNK = 8192;
+
     /**
      * Returns content of $file as cleaned string.
-     *
-     * Uses gzip if extension is .gz
      *
      * If you want to use the returned value in unserialize
      * be sure to set $clean to false!
      *
-     *
-     * @param string $file filename
-     * @param bool $clean
-     * @return string|bool the file contents or false on error
+     * @return string|false the file contents, empty for a missing file or false on error
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      */
-    public static function read($file, $clean = true)
+    public static function read(string $file, bool $clean = true): string|false
     {
-        $ret = '';
-        if (file_exists($file)) {
-            if (str_ends_with($file, '.gz')) {
-                if (!DOKU_HAS_GZIP) return false;
-                $ret = self::readGzip($file);
-                if ($ret === false) return false;
-            } elseif (str_ends_with($file, '.bz2')) {
-                if (!DOKU_HAS_BZIP) return false;
-                $ret = self::readBzip2($file);
-            } else {
-                $ret = file_get_contents($file);
-            }
+        if (!file_exists($file)) {
+            return '';
         }
-        if ($ret === null) return false;
-        if ($ret !== false && $clean) {
-            return cleanText($ret);
+        if (str_ends_with($file, '.gz')) {
+            $content = DOKU_HAS_GZIP ? self::readGzip($file) : false;
+        } elseif (str_ends_with($file, '.bz2')) {
+            $content = DOKU_HAS_BZIP ? self::readBzip2($file) : false;
+        } else {
+            $content = file_get_contents($file);
         }
-        return $ret;
+        return $content !== false && $clean ? cleanText($content) : $content;
     }
 
     /**
@@ -54,91 +47,89 @@ class Reader
      *
      * Handles concatenated gzip streams as created by gzopen() in append mode.
      *
-     * @param string $file filename
      * @return string|false content or false on error
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function readGzip($file)
+    public static function readGzip(string $file): string|false
     {
         $fh = @fopen($file, 'rb');
-        if ($fh === false) return false;
+        if ($fh === false) {
+            return false;
+        }
 
-        $ret = '';
-        $leftover = '';
-        while ($leftover !== '' || !feof($fh)) {
-            $ctx = inflate_init(ZLIB_ENCODING_GZIP);
-
-            // decompress one gzip stream
-            while (true) {
-                if ($leftover !== '') {
-                    $chunk = $leftover;
-                    $leftover = '';
-                } else {
-                    $chunk = fread($fh, 8192);
-                    if ($chunk === '' || $chunk === false) break;
-                }
-                $readBefore = inflate_get_read_len($ctx);
-                $decoded = @inflate_add($ctx, $chunk);
-                if ($decoded === false) {
-                    fclose($fh);
-                    return false;
-                }
-                $ret .= $decoded;
-                if (inflate_get_status($ctx) === ZLIB_STREAM_END) {
-                    $consumed = inflate_get_read_len($ctx) - $readBefore;
-                    $leftover = substr($chunk, $consumed);
+        $content = '';
+        $chunk = '';
+        $context = null;
+        while ($chunk !== '' || !feof($fh)) {
+            if ($chunk === '') {
+                $chunk = (string)fread($fh, self::CHUNK);
+                if ($chunk === '') {
                     break;
                 }
             }
+            $context ??= inflate_init(ZLIB_ENCODING_GZIP);
+            $before = $context ? inflate_get_read_len($context) : 0;
+            $decoded = $context ? @inflate_add($context, $chunk) : false;
+            if (!$context || $decoded === false) {
+                fclose($fh);
+                return false;
+            }
+            $content .= $decoded;
+            if (inflate_get_status($context) === ZLIB_STREAM_END) {
+                // the rest of the chunk belongs to the next stream
+                $chunk = substr($chunk, inflate_get_read_len($context) - $before);
+                $context = null;
+            } else {
+                $chunk = '';
+            }
         }
         fclose($fh);
-        return $ret;
+        return $content;
     }
 
     /**
      * Returns the content of a .bz2 compressed file as string
      *
-     * @param string $file filename
-     * @param bool $array return array of lines
-     * @return string|array|bool content or false on error
+     * @return string|false content or false on error
      *
      * @author marcel senf <marcel@rucksackreinigung.de>
      * @author  Andreas Gohr <andi@splitbrain.org>
      */
-    public static function readBzip2($file, $array = false)
+    public static function readBzip2(string $file): string|false
     {
-        $bz = bzopen($file, "r");
-        if ($bz === false) return false;
+        $content = '';
+        $ok = self::eachBzip2Chunk($file, static function (string $chunk) use (&$content): void {
+            $content .= $chunk;
+        });
+        return $ok ? $content : false;
+    }
 
-        if ($array) {
-            $lines = [];
+    /**
+     * Returns the lines of a file, with their line breaks
+     *
+     * @return string[]|false false on error
+     */
+    public static function readLines(string $file): array|false
+    {
+        if (str_ends_with($file, '.gz')) {
+            return DOKU_HAS_GZIP ? gzfile($file) : false;
         }
-        $str = '';
-        while (!feof($bz)) {
-            //8192 seems to be the maximum buffersize?
-            $buffer = bzread($bz, 8192);
-            if (($buffer === false) || (bzerrno($bz) !== 0)) {
-                return false;
-            }
-            $str .= $buffer;
-            if ($array) {
-                $pos = strpos($str, "\n");
-                while ($pos !== false) {
-                    $lines[] = substr($str, 0, $pos + 1);
-                    $str = substr($str, $pos + 1);
-                    $pos = strpos($str, "\n");
-                }
-            }
+        if (str_ends_with($file, '.bz2')) {
+            return DOKU_HAS_BZIP ? self::readBzip2Lines($file) : false;
         }
-        bzclose($bz);
-        if ($array) {
-            if ($str !== '') {
-                $lines[] = $str;
-            }
-            return $lines;
-        }
-        return $str;
+        return file($file);
+    }
+
+    /**
+     * Returns the lines of a .bz2 compressed file, with their line breaks
+     *
+     * @return string[]|false false on error
+     */
+    public static function readBzip2Lines(string $file): array|false
+    {
+        $content = self::readBzip2($file);
+        return $content === false ? false : preg_split('/(?<=\n)/', $content, -1, PREG_SPLIT_NO_EMPTY);
     }
 
     /**
@@ -152,33 +143,25 @@ class Reader
      * @param string $pattern PCRE pattern
      * @param int $max How many lines to return (0 for all)
      * @param bool $backref When true returns array with backreferences instead of lines
-     * @return array matching lines or backref, false on error
+     * @return ($backref is true ? list<string[]>|false : list<string>|false) matching lines or backref, false on error
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function grep($file, $pattern, $max = 0, $backref = false)
+    public static function grep(string $file, string $pattern, int $max = 0, bool $backref = false): array|false
     {
         $fh = @fopen($file, 'r');
-        if (!$fh) return false;
+        if (!$fh) {
+            return false;
+        }
+
         $matches = [];
-
-        $cnt = 0;
-        $line = '';
-        while (!feof($fh)) {
-            $line .= fgets($fh, 4096);  // read full line
-            if (!str_ends_with($line, "\n")) continue;
-
-            // check if line matches
-            if (preg_match($pattern, $line, $match)) {
-                if ($backref) {
-                    $matches[] = $match;
-                } else {
-                    $matches[] = $line;
+        while (($line = fgets($fh)) !== false) {
+            if (str_ends_with($line, "\n") && preg_match($pattern, $line, $match)) {
+                $matches[] = $backref ? $match : $line;
+                if (count($matches) === $max) {
+                    break;
                 }
-                $cnt++;
             }
-            if ($max && $max == $cnt) break;
-            $line = '';
         }
         fclose($fh);
         return $matches;
@@ -188,40 +171,65 @@ class Reader
      * Get size of contents of a file, for a compressed file the uncompressed size
      * Warning: reading uncompressed size of content of bz-files requires uncompressing
      *
-     * @param string $file filename path to file
-     * @return int size of file
-     *
      * @author  Gerrit Uitslag <klapinklapin@gmail.com>
      */
-    public static function getSize($file)
+    public static function getSize(string $file): int
     {
-        if (!file_exists($file)) return 0;
-
-        if (str_ends_with($file, '.gz')) {
-            $fp = @fopen($file, "rb");
-            if ($fp === false) return 0;
-            fseek($fp, -4, SEEK_END);
-            $buffer = fread($fp, 4);
-            fclose($fp);
-            $array = unpack("V", $buffer);
-            $uncompressedsize = end($array);
-        } elseif (str_ends_with($file, '.bz2')) {
-            if (!DOKU_HAS_BZIP) return 0;
-            $bz = bzopen($file, "r");
-            if ($bz === false) return 0;
-            $uncompressedsize = 0;
-            while (!feof($bz)) {
-                //8192 seems to be the maximum buffersize?
-                $buffer = bzread($bz, 8192);
-                if (($buffer === false) || (bzerrno($bz) !== 0)) {
-                    return 0;
-                }
-                $uncompressedsize += strlen($buffer);
-            }
-        } else {
-            $uncompressedsize = filesize($file);
+        if (!file_exists($file)) {
+            return 0;
         }
+        if (str_ends_with($file, '.gz')) {
+            return self::getGzipSize($file);
+        }
+        if (str_ends_with($file, '.bz2')) {
+            return DOKU_HAS_BZIP ? self::getBzip2Size($file) : 0;
+        }
+        return (int)filesize($file);
+    }
 
-        return $uncompressedsize;
+    /**
+     * The size is in the last four bytes
+     */
+    protected static function getGzipSize(string $file): int
+    {
+        $fh = @fopen($file, 'rb');
+        if ($fh === false) {
+            return 0;
+        }
+        fseek($fh, -4, SEEK_END);
+        $bytes = (string)fread($fh, 4);
+        fclose($fh);
+        return strlen($bytes) === 4 ? (int)(unpack('Vsize', $bytes)['size'] ?? 0) : 0;
+    }
+
+    protected static function getBzip2Size(string $file): int
+    {
+        $size = 0;
+        $ok = self::eachBzip2Chunk($file, static function (string $chunk) use (&$size): void {
+            $size += strlen($chunk);
+        });
+        return $ok ? $size : 0;
+    }
+
+    /**
+     * @param callable(string): void $callback gets the uncompressed content in parts
+     * @return bool false on error
+     */
+    protected static function eachBzip2Chunk(string $file, callable $callback): bool
+    {
+        $bz = bzopen($file, 'r');
+        if ($bz === false) {
+            return false;
+        }
+        while (!feof($bz)) {
+            $chunk = bzread($bz, self::CHUNK);
+            if ($chunk === false || bzerrno($bz) !== 0) {
+                bzclose($bz);
+                return false;
+            }
+            $callback($chunk);
+        }
+        bzclose($bz);
+        return true;
     }
 }

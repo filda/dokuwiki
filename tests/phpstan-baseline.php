@@ -4798,8 +4798,20 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Input/Post.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Call to function is_string\\(\\) with string will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/io.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Function _io_readWikiPage_action\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/io.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function _io_readWikiPage_action\\(\\) should return string but returns string\\|false\\.$#',
+	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/io.php',
 ];
@@ -4828,6 +4840,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/io.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Function io_grep\\(\\) should return array but returns list\\<array\\<string\\>\\|string\\>\\|false\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/io.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Function io_lock\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -4840,237 +4858,51 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/io.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Function io_readWikiPage\\(\\) should return string but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/io.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Function io_unlock\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/io.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_string\\(\\) with string will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Directories.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Directories\\:\\:createFor\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Directories.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$prefix of function uniqid expects string, int\\<0, max\\> given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Directories.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Directories.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Lock\\:\\:acquire\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Lock.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Lock\\:\\:release\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Lock.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$enable of function ignore_user_abort expects bool\\|null, int given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/Io/Lock.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\=\\=\\= between false and false will always evaluate to true\\.$#',
-	'identifier' => 'identical.alwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Lock.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Namespaces\\:\\:create\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Namespaces.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Pages\\:\\:read\\(\\) should return string but returns mixed\\.$#',
+	'message' => '#^Function io_writeWikiPage\\(\\) should return bool but returns mixed\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
+	'path' => __DIR__ . '/../inc/io.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Pages\\:\\:readAction\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Pages\\:\\:readAction\\(\\) should return string but returns bool\\|string\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Pages\\:\\:write\\(\\) should return bool but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Pages\\:\\:writeAction\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of static method dokuwiki\\\\Io\\\\Reader\\:\\:read\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of static method dokuwiki\\\\Io\\\\Writer\\:\\:save\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$filename of function touch expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Pages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter &\\$output by\\-ref type of method dokuwiki\\\\Io\\\\Process\\:\\:run\\(\\) expects string, \\(string\\|false\\) given\\.$#',
+	'message' => '#^Parameter &\\$output by\\-ref type of function io_exec\\(\\) expects string, string\\|false\\|null given\\.$#',
 	'identifier' => 'parameterByRef.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Process.php',
+	'path' => __DIR__ . '/../inc/io.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Constant DOKU_HAS_BZIP not found\\.$#',
 	'identifier' => 'constant.notFound',
-	'count' => 2,
+	'count' => 3,
 	'path' => __DIR__ . '/../inc/Io/Reader.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
 	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Reader\\:\\:grep\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Reader\\:\\:grep\\(\\) should return array but returns false\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Reader\\:\\:read\\(\\) should return bool\\|string but returns array\\|bool\\|string\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Io\\\\Reader\\:\\:readBzip2\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$array of function end expects array\\|object, array\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$context of function inflate_add expects InflateContext, InflateContext\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$context of function inflate_get_read_len expects InflateContext, InflateContext\\|false given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 2,
 	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$context of function inflate_get_status expects InflateContext, InflateContext\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$text of function cleanText expects string, array\\|string\\|true given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function unpack expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\=\\=\\= between array\\|bool\\|string and null will always evaluate to false\\.$#',
-	'identifier' => 'identical.alwaysFalse',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Reader.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type array\\|bool\\|string supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between array\\|string\\|true and string results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access an offset on array\\|false\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \\(int\\|string\\) on non\\-empty\\-array\\|bool\\|string\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Constant DOKU_HAS_BZIP not found\\.$#',
 	'identifier' => 'constant.notFound',
-	'count' => 2,
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/Io/Writer.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
 	'identifier' => 'constant.notFound',
-	'count' => 2,
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/Io/Writer.php',
 ];
 $ignoreErrors[] = [
@@ -5081,30 +4913,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$stream of function gzwrite expects resource, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\|string\\|false\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$array of function implode expects array, array\\|string\\|false\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$array of function preg_grep expects array, array\\|bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Io/Writer.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, array\\|bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Io/Writer.php',

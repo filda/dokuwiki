@@ -2,14 +2,25 @@
 
 namespace dokuwiki\Io;
 
-use RuntimeException;
 use dokuwiki\Extension\Event;
+use RuntimeException;
 
 /**
  * Directories of the namespaces
  */
 class Namespaces
 {
+    protected const MAX_DEPTH = 128;
+
+    public function __construct(protected readonly Directories $directories)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(Directories::fromConfig());
+    }
+
     /**
      * Removes empty directories
      *
@@ -18,37 +29,28 @@ class Namespaces
      * $data[0]    ns: The colon separated namespace path minus the trailing page name.
      * $data[1]    ns_type: 'pages' or 'media' namespace tree.
      *
-     * @param string $id - a pageid, the namespace of that id will be tried to deleted
-     * @param string $basedir - the config name of the type to delete (datadir or mediadir usally)
-     * @return bool - true if at least one namespace was deleted
+     * @param string $id a pageid, the namespace of that id will be tried to deleted
+     * @param string $directory the directory of the root namespace
+     * @param string|null $type 'pages' or 'media', null for other trees: these send no events and return false
+     * @return bool true if at least one namespace was deleted
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      * @author Ben Coburn <btcoburn@silicodon.net>
      */
-    public static function sweep($id, $basedir = 'datadir')
+    public function sweep(string $id, string $directory, ?string $type): bool
     {
-        global $conf;
-        $types = ['datadir' => 'pages', 'mediadir' => 'media'];
-        $ns_type = ($types[$basedir] ?? false);
-
-        $delone = false;
-
-        //scan all namespaces
+        $deleted = false;
         while (($id = getNS($id)) !== false) {
-            $dir = $conf[$basedir] . '/' . utf8_encodeFN(str_replace(':', '/', $id));
-
-            //try to delete dir else return
-            if (@rmdir($dir)) {
-                if ($ns_type !== false) {
-                    $data = [$id, $ns_type];
-                    $delone = true; // we deleted at least one dir
-                    Event::createAndTrigger('IO_NAMESPACE_DELETED', $data);
-                }
-            } else {
-                return $delone;
+            if (!@rmdir($directory . '/' . utf8_encodeFN(str_replace(':', '/', $id)))) {
+                break;
+            }
+            if ($type !== null) {
+                $deleted = true;
+                $data = [$id, $type];
+                Event::createAndTrigger('IO_NAMESPACE_DELETED', $data);
             }
         }
-        return $delone;
+        return $deleted;
     }
 
     /**
@@ -60,43 +62,51 @@ class Namespaces
      * $data[1]    ns_type: 'pages' or 'media' namespace tree.
      *
      * @param string $id page id
-     * @param string $ns_type 'pages' or 'media'
+     * @param string $type 'pages' or 'media'
      *
      * @author Ben Coburn <btcoburn@silicodon.net>
      */
-    public static function create($id, $ns_type = 'pages')
+    public function create(string $id, string $type = 'pages'): void
     {
-        // verify ns_type
-        $types = ['pages' => 'wikiFN', 'media' => 'mediaFN'];
-        if (!isset($types[$ns_type])) {
-            throw new RuntimeException('Bad $ns_type parameter for io_createNamespace().');
-        }
+        $path = match ($type) {
+            'pages' => wikiFN(...),
+            'media' => mediaFN(...),
+            default => throw new RuntimeException('Bad $ns_type parameter for io_createNamespace().'),
+        };
         // refuse to create excessively deep hierarchies #4613
-        if (substr_count($id, ':') >= 128) {
-            throw new RuntimeException('Refusing to create nested namespace hierarchy deeper than 128 levels');
+        if (substr_count($id, ':') >= self::MAX_DEPTH) {
+            throw new RuntimeException(
+                'Refusing to create nested namespace hierarchy deeper than ' . self::MAX_DEPTH . ' levels'
+            );
         }
 
-        // make event list
-        $missing = [];
-        $ns_stack = explode(':', $id);
-        $ns = $id;
-        $tmp = dirname($file = call_user_func($types[$ns_type], $ns));
-        while (!@is_dir($tmp) && (!file_exists($tmp) || is_dir($tmp))) {
-            array_pop($ns_stack);
-            $ns = implode(':', $ns_stack);
-            if (strlen($ns) == 0) {
-                break;
-            }
-            $missing[] = $ns;
-            $tmp = dirname(call_user_func($types[$ns_type], $ns));
-        }
-        // make directories
-        Directories::createFor($file);
-        // send the events
-        $missing = array_reverse($missing); // inside out
-        foreach ($missing as $ns) {
-            $data = [$ns, $ns_type];
+        $file = $path($id);
+        $missing = $this->findMissing($id, $path);
+        $this->directories->createFor($file);
+        foreach ($missing as $namespace) {
+            $data = [$namespace, $type];
             Event::createAndTrigger('IO_NAMESPACE_CREATED', $data);
         }
+    }
+
+    /**
+     * @param callable(string): string $path gives the file for an ID
+     * @return string[] the namespaces of the ID without a directory, parents first
+     */
+    protected function findMissing(string $id, callable $path): array
+    {
+        $missing = [];
+        $parts = explode(':', $id);
+        $directory = dirname($path($id));
+        while (!file_exists($directory)) {
+            array_pop($parts);
+            $namespace = implode(':', $parts);
+            if ($namespace === '') {
+                break;
+            }
+            array_unshift($missing, $namespace);
+            $directory = dirname($path($namespace));
+        }
+        return $missing;
     }
 }

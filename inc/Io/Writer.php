@@ -6,186 +6,218 @@ use dokuwiki\Logger;
 
 /**
  * Writes plain and compressed files
+ *
+ * The extensions .gz and .bz2 decide about the compression.
  */
 class Writer
 {
     /**
-     * Internal function to save contents to a file.
-     *
-     * @param string $file filename path to file
-     * @param string $content
-     * @param bool $append
-     * @return bool true on success, otherwise false
-     *
-     * @author  Andreas Gohr <andi@splitbrain.org>
+     * @param int $mode permissions of created files, 0 for the default of the system
      */
-    public static function write($file, $content, $append)
+    public function __construct(
+        protected readonly Directories $directories,
+        protected readonly Lock $lock,
+        protected readonly int $mode = 0
+    ) {
+    }
+
+    public static function fromConfig(): self
     {
         global $conf;
-        $mode = ($append) ? 'ab' : 'wb';
-        $fileexists = file_exists($file);
-
-        if (str_ends_with($file, '.gz')) {
-            if (!DOKU_HAS_GZIP) return false;
-            $fh = @gzopen($file, $mode . '9');
-            if (!$fh) return false;
-            gzwrite($fh, $content);
-            gzclose($fh);
-        } elseif (str_ends_with($file, '.bz2')) {
-            if (!DOKU_HAS_BZIP) return false;
-            if ($append) {
-                $bzcontent = Reader::readBzip2($file);
-                if ($bzcontent === false) return false;
-                $content = $bzcontent . $content;
-            }
-            $fh = @bzopen($file, 'w');
-            if (!$fh) return false;
-            bzwrite($fh, $content);
-            bzclose($fh);
-        } else {
-            $fh = @fopen($file, $mode);
-            if (!$fh) return false;
-            fwrite($fh, $content);
-            fclose($fh);
-        }
-
-        if (!$fileexists && $conf['fperm']) {
-            chmod($file, $conf['fperm']);
-        }
-        return true;
+        return new self(Directories::fromConfig(), Lock::fromConfig(), (int)$conf['fperm']);
     }
 
     /**
      * Saves $content to $file.
      *
-     * If the third parameter is set to true the given content
-     * will be appended.
+     * Creates the directory of the file and locks the file while it is written.
      *
-     * Uses gzip if extension is .gz
-     * and bz2 if extension is .bz2
-     *
-     * @param string $file filename path to file
-     * @param string $content
-     * @param bool $append
+     * @param bool $append add the content to the end of the file
      * @return bool true on success, otherwise false
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      */
-    public static function save($file, $content, $append = false)
+    public function save(string $file, string $content, bool $append = false): bool
     {
-        Directories::createFor($file);
-        Lock::acquire($file);
-        if (!self::write($file, $content, $append)) {
+        $this->directories->createFor($file);
+        $this->lock->acquire($file);
+        $ok = $this->write($file, $content, $append);
+        if (!$ok) {
             msg("Writing $file failed", -1);
-            Lock::release($file);
+        }
+        $this->lock->release($file);
+        return $ok;
+    }
+
+    /**
+     * Save contents to a file without a lock
+     *
+     * @return bool true on success, otherwise false
+     *
+     * @author  Andreas Gohr <andi@splitbrain.org>
+     */
+    public function write(string $file, string $content, bool $append = false): bool
+    {
+        $isNew = !file_exists($file);
+
+        if (str_ends_with($file, '.gz')) {
+            $ok = DOKU_HAS_GZIP && $this->writeGzip($file, $content, $append);
+        } elseif (str_ends_with($file, '.bz2')) {
+            $ok = DOKU_HAS_BZIP && $this->writeBzip2($file, $content, $append);
+        } else {
+            $ok = $this->writePlain($file, $content, $append);
+        }
+
+        if ($ok && $isNew && $this->mode) {
+            chmod($file, $this->mode);
+        }
+        return $ok;
+    }
+
+    protected function writePlain(string $file, string $content, bool $append): bool
+    {
+        $fh = @fopen($file, $append ? 'ab' : 'wb');
+        if (!$fh) {
             return false;
         }
-        Lock::release($file);
+        fwrite($fh, $content);
+        fclose($fh);
+        return true;
+    }
+
+    protected function writeGzip(string $file, string $content, bool $append): bool
+    {
+        $fh = @gzopen($file, $append ? 'ab9' : 'wb9');
+        if (!$fh) {
+            return false;
+        }
+        gzwrite($fh, $content);
+        gzclose($fh);
+        return true;
+    }
+
+    protected function writeBzip2(string $file, string $content, bool $append): bool
+    {
+        if ($append) {
+            $old = Reader::readBzip2($file);
+            if ($old === false) {
+                return false;
+            }
+            $content = $old . $content;
+        }
+        $bz = @bzopen($file, 'w');
+        if (!$bz) {
+            return false;
+        }
+        bzwrite($bz, $content);
+        bzclose($bz);
         return true;
     }
 
     /**
      * Replace one or more occurrences of a line in a file.
      *
-     * The default, when $maxlines is 0 is to delete all matching lines then append a single line.
+     * The default, when $maxLines is 0 is to delete all matching lines then append a single line.
      * A regex that matches any part of the line will remove the entire line in this mode.
-     * Captures in $newline are not available.
+     * Captures in $newLine are not available.
      *
-     * Otherwise each line is matched and replaced individually, up to the first $maxlines lines
-     * or all lines if $maxlines is -1. If $regex is true then captures can be used in $newline.
+     * Otherwise each line is matched and replaced individually, up to the first $maxLines lines
+     * or all lines if $maxLines is -1. If $regex is true then captures can be used in $newLine.
      *
-     * Be sure to include the trailing newline in $oldline when replacing entire lines.
-     *
-     * Uses gzip if extension is .gz
-     * and bz2 if extension is .bz2
+     * Be sure to include the trailing newline in $oldLine when replacing entire lines.
      *
      * @param string $file filename
-     * @param string $oldline exact linematch to remove
-     * @param string $newline new line to insert
+     * @param string $oldLine exact linematch to remove
+     * @param string $newLine new line to insert
      * @param bool $regex use regexp?
-     * @param int $maxlines number of occurrences of the line to replace
+     * @param int $maxLines number of occurrences of the line to replace
      * @return bool true on success
      *
      * @author Steven Danz <steven-danz@kc.rr.com>
      * @author Christopher Smith <chris@jalakai.co.uk>
      * @author Patrick Brown <ptbrown@whoopdedo.org>
      */
-    public static function replaceLines($file, $oldline, $newline, $regex = false, $maxlines = 0)
-    {
-        if ((string)$oldline === '') {
+    public function replaceLines(
+        string $file,
+        string $oldLine,
+        string $newLine,
+        bool $regex = false,
+        int $maxLines = 0
+    ): bool {
+        if ($oldLine === '') {
             Logger::error('io_replaceInFile() $oldline parameter cannot be empty');
             return false;
         }
-
-        if (!file_exists($file)) return true;
-
-        Lock::acquire($file);
-
-        // load into array
-        if (str_ends_with($file, '.gz')) {
-            if (!DOKU_HAS_GZIP) return false;
-            $lines = gzfile($file);
-        } elseif (str_ends_with($file, '.bz2')) {
-            if (!DOKU_HAS_BZIP) return false;
-            $lines = Reader::readBzip2($file, true);
-        } else {
-            $lines = file($file);
+        if (!file_exists($file)) {
+            return true;
         }
 
         // make non-regexes into regexes
-        $pattern = $regex ? $oldline : '/^' . preg_quote($oldline, '/') . '$/';
-        $replace = $regex ? $newline : addcslashes($newline, '\$');
+        $pattern = $regex ? $oldLine : '/^' . preg_quote($oldLine, '/') . '$/';
+        $replacement = $regex ? $newLine : addcslashes($newLine, '\$');
 
-        // remove matching lines
-        if ($maxlines > 0) {
-            $count = 0;
-            $matched = 0;
-            foreach ($lines as $i => $line) {
-                if ($count >= $maxlines) break;
-                // $matched will be set to 0|1 depending on whether pattern is matched and line replaced
-                $lines[$i] = preg_replace($pattern, $replace, $line, -1, $matched);
-                if ($matched) {
-                    $count++;
-                }
-            }
-        } elseif ($maxlines == 0) {
-            $lines = preg_grep($pattern, $lines, PREG_GREP_INVERT);
-            if ((string)$newline !== '') {
-                $lines[] = $newline;
-            }
-        } else {
-            $lines = preg_replace($pattern, $replace, $lines);
+        $this->lock->acquire($file);
+        $lines = Reader::readLines($file);
+        if ($lines !== false) {
+            $lines = $maxLines === 0
+                ? $this->removeMatches($lines, $pattern, $newLine)
+                : $this->replaceMatches($lines, $pattern, $replacement, $maxLines);
         }
-
-        if (count($lines)) {
-            if (!self::write($file, implode('', $lines), false)) {
-                msg("Removing content from $file failed", -1);
-                Lock::release($file);
-                return false;
-            }
-        } else {
-            @unlink($file);
-        }
-
-        Lock::release($file);
-        return true;
+        $ok = $lines !== false && $this->writeLines($file, $lines);
+        $this->lock->release($file);
+        return $ok;
     }
 
     /**
-     * Delete lines that match $badline from $file.
-     *
-     * Be sure to include the trailing newline in $badline
-     *
-     * @param string $file filename
-     * @param string $badline exact linematch to remove
-     * @param bool $regex use regexp?
-     * @return bool true on success
-     *
-     * @author Patrick Brown <ptbrown@whoopdedo.org>
+     * @param string[] $lines
+     * @param string $newLine added to the end
+     * @return string[]|false false for a broken pattern
      */
-    public static function deleteLines($file, $badline, $regex = false)
+    protected function removeMatches(array $lines, string $pattern, string $newLine): array|false
     {
-        return self::replaceLines($file, $badline, '', $regex, 0);
+        $lines = preg_grep($pattern, $lines, PREG_GREP_INVERT);
+        if ($lines !== false && $newLine !== '') {
+            $lines[] = $newLine;
+        }
+        return $lines;
+    }
+
+    /**
+     * @param string[] $lines
+     * @param int $max how many lines to replace, negative for all
+     * @return string[]
+     */
+    protected function replaceMatches(array $lines, string $pattern, string $replacement, int $max): array
+    {
+        $count = 0;
+        foreach ($lines as $i => $line) {
+            if ($count === $max) {
+                break;
+            }
+            $lines[$i] = (string)preg_replace($pattern, $replacement, $line, -1, $matches);
+            if ($matches) {
+                $count++;
+            }
+        }
+        return $lines;
+    }
+
+    /**
+     * Write the remaining lines, a file without lines is deleted
+     *
+     * @param string[] $lines
+     */
+    protected function writeLines(string $file, array $lines): bool
+    {
+        if ($lines === []) {
+            @unlink($file);
+            return true;
+        }
+        if (!$this->write($file, implode('', $lines))) {
+            msg("Removing content from $file failed", -1);
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -194,23 +226,20 @@ class Writer
      * rename() can not overwrite existing files on Windows
      * this function will use copy/unlink instead
      *
-     * @param string $from
-     * @param string $to
      * @return bool succes or fail
      */
-    public static function rename($from, $to)
+    public function rename(string $from, string $to): bool
     {
-        global $conf;
-        if (!@rename($from, $to)) {
-            if (@copy($from, $to)) {
-                if ($conf['fperm']) {
-                    chmod($to, $conf['fperm']);
-                }
-                @unlink($from);
-                return true;
-            }
+        if (@rename($from, $to)) {
+            return true;
+        }
+        if (!@copy($from, $to)) {
             return false;
         }
+        if ($this->mode) {
+            chmod($to, $this->mode);
+        }
+        @unlink($from);
         return true;
     }
 }
