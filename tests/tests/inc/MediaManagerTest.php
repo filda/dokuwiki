@@ -254,6 +254,21 @@ class MediaManagerTest extends DokuWikiTest
         $this->assertSame(['Sorry, you don\'t have enough rights to read files.'], $this->query($denied, '//div'));
     }
 
+    public function testReferencesListOnlyVisiblePages(): void
+    {
+        global $conf;
+        $conf['hidepages'] = '^:hidden:';
+        $this->copyJpeg('mm:used.jpg');
+        foreach (['mm:reader', 'private:reader', 'hidden:reader'] as $id) {
+            saveWikiText($id, '{{mm:used.jpg}}', 'created');
+            (new Indexer())->addPage($id);
+        }
+
+        $html = $this->capture(fn() => media_details('mm:used.jpg', AUTH_READ));
+
+        $this->assertSame(['mm:reader'], $this->query($html, '//dd/a/@title'));
+    }
+
     public function testPreviewButtonsForRevisions(): void
     {
         global $conf;
