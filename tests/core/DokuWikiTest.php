@@ -109,6 +109,11 @@ abstract class DokuWikiTest extends TestCase
         init_paths();
         init_files();
 
+        // user data cached by a previous test may come from another backend or users file
+        foreach (glob($conf['cachedir'] . '/*/*.userdata') ?: [] as $file) {
+            unlink($file);
+        }
+
         // reset loaded plugins
         global $plugin_controller_class, $plugin_controller;
         /** @var PluginController $plugin_controller */

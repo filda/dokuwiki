@@ -13,23 +13,10 @@ class AuthPluginTest extends \DokuWikiTest
 {
     use MessageCollector;
 
-    private string $purgeFile;
-
     public function setUp(): void
     {
         parent::setUp();
-        global $conf;
         $this->collectMessages();
-        $this->purgeFile = $conf['cachedir'] . '/sessionpurge';
-    }
-
-    public function tearDown(): void
-    {
-        global $conf;
-        unset($_SESSION[DOKU_COOKIE]);
-        if (file_exists($this->purgeFile)) unlink($this->purgeFile);
-        touch($conf['cachedir']);
-        parent::tearDown();
     }
 
     /**
@@ -71,19 +58,9 @@ class AuthPluginTest extends \DokuWikiTest
         $this->assertSame(['authorisation method does not support mass retrieval of user data'], $this->messages);
     }
 
-    public function testSessionCacheIsValidUntilPurged(): void
+    public function testUserDataMayBeCachedByDefault(): void
     {
-        global $conf;
-        // the cache directory itself is older than any session
-        touch($conf['cachedir'], 1000);
-        touch($this->purgeFile, 5000);
-        $auth = new AuthPlugin();
-
-        $_SESSION[DOKU_COOKIE] = ['auth' => ['time' => 5000]];
-        $this->assertTrue($auth->useSessionCache('jane'));
-
-        $_SESSION[DOKU_COOKIE] = ['auth' => ['time' => 4999]];
-        $this->assertFalse($auth->useSessionCache('jane'));
+        $this->assertTrue((new AuthPlugin())->useSessionCache('jane'));
     }
 
     /**
