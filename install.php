@@ -27,19 +27,6 @@ if (!defined('DOKU_E_LEVEL')) {
     error_reporting(DOKU_E_LEVEL);
 }
 
-// language strings
-require_once(DOKU_INC . 'inc/lang/en/lang.php');
-if (isset($_REQUEST['l']) && !is_array($_REQUEST['l'])) {
-    $LC = preg_replace('/[^a-z\-]+/', '', $_REQUEST['l']);
-}
-if (empty($LC)) $LC = 'en';
-if ($LC && $LC != 'en') {
-    require_once(DOKU_INC . 'inc/lang/' . $LC . '/lang.php');
-}
-
-// initialise variables ...
-$error = [];
-
 // begin output
 header('Content-Type: text/html; charset=utf-8');
-(new InstallPage())->out();
+InstallPage::fromRequest(DOKU_LOCAL)->out();
