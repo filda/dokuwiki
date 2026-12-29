@@ -11,14 +11,17 @@ use splitbrain\phpcli\Options;
 class StripLangsCommand extends CLI
 {
     /**
-     * Register options and arguments on the given $options object
-     *
-     * @param Options $options
-     * @return void
+     * @param string $rootDir directory of the DokuWiki install
+     * @param bool $autocatch
      */
-    protected function setup(Options $options)
+    public function __construct(protected readonly string $rootDir, bool $autocatch = true)
     {
+        parent::__construct($autocatch);
+    }
 
+    /** @inheritdoc */
+    protected function setup(Options $options): void
+    {
         $options->setHelp(
             'Remove all languages from the installation, besides the ones specified. English language ' .
             'is never removed!'
@@ -37,54 +40,34 @@ class StripLangsCommand extends CLI
         );
     }
 
-    /**
-     * Your main program
-     *
-     * Arguments and options have been parsed when this is run
-     *
-     * @param Options $options
-     * @return void
-     */
-    protected function main(Options $options)
+    /** @inheritdoc */
+    protected function main(Options $options): void
     {
-        if ($options->getOpt('keep')) {
-            $keep = explode(',', $options->getOpt('keep'));
-            if (!in_array('en', $keep)) $keep[] = 'en';
+        $keep = $options->getOpt('keep');
+        if (is_string($keep) && $keep) {
+            $keep = [...explode(',', $keep), 'en'];
         } elseif ($options->getOpt('english-only')) {
             $keep = ['en'];
         } else {
             echo $options->help();
-            exit(0);
+            return;
         }
 
-        // Kill all language directories in /inc/lang and /lib/plugins besides those in $langs array
-        $this->stripDirLangs(realpath(__DIR__ . '/../../inc/lang'), $keep);
-        $this->processExtensions(realpath(__DIR__ . '/../../lib/plugins'), $keep);
-        $this->processExtensions(realpath(__DIR__ . '/../../lib/tpl'), $keep);
+        $this->stripDirLangs($this->rootDir . '/inc/lang', $keep);
+        $this->processExtensions($this->rootDir . '/lib/plugins', $keep);
+        $this->processExtensions($this->rootDir . '/lib/tpl', $keep);
     }
 
     /**
      * Strip languages from extensions
      *
      * @param string $path path to plugin or template dir
-     * @param array $keep_langs languages to keep
+     * @param string[] $keep languages to keep
      */
-    protected function processExtensions($path, $keep_langs)
+    protected function processExtensions(string $path, array $keep): void
     {
-        if (is_dir($path)) {
-            $entries = scandir($path);
-
-            foreach ($entries as $entry) {
-                if ($entry != "." && $entry != "..") {
-                    if (is_dir($path . '/' . $entry)) {
-                        $plugin_langs = $path . '/' . $entry . '/lang';
-
-                        if (is_dir($plugin_langs)) {
-                            $this->stripDirLangs($plugin_langs, $keep_langs);
-                        }
-                    }
-                }
-            }
+        foreach ($this->subDirectories($path) as $extension) {
+            $this->stripDirLangs("$path/$extension/lang", $keep);
         }
     }
 
@@ -92,19 +75,26 @@ class StripLangsCommand extends CLI
      * Strip languages from path
      *
      * @param string $path path to lang dir
-     * @param array $keep_langs languages to keep
+     * @param string[] $keep languages to keep
      */
-    protected function stripDirLangs($path, $keep_langs)
+    protected function stripDirLangs(string $path, array $keep): void
     {
-        $dir = dir($path);
-
-        while (($cur_dir = $dir->read()) !== false) {
-            if ($cur_dir != '.' && $cur_dir != '..' && is_dir($path . '/' . $cur_dir)) {
-                if (!in_array($cur_dir, $keep_langs, true)) {
-                    io_rmdir($path . '/' . $cur_dir, true);
-                }
-            }
+        foreach (array_diff($this->subDirectories($path), $keep) as $lang) {
+            io_rmdir("$path/$lang", true);
         }
-        $dir->close();
+    }
+
+    /**
+     * @return string[] names of the directories in the given path, none if it does not exist
+     */
+    protected function subDirectories(string $path): array
+    {
+        if (!is_dir($path)) {
+            return [];
+        }
+        return array_filter(
+            array_diff(scandir($path) ?: [], ['.', '..']),
+            static fn(string $entry): bool => is_dir("$path/$entry")
+        );
     }
 }

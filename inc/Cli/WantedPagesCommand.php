@@ -2,8 +2,8 @@
 
 namespace dokuwiki\Cli;
 
-use dokuwiki\Utf8\Sort;
 use dokuwiki\File\PageResolver;
+use dokuwiki\Utf8\Sort;
 use splitbrain\phpcli\CLI;
 use splitbrain\phpcli\Exception;
 use splitbrain\phpcli\Options;
@@ -13,22 +13,21 @@ use splitbrain\phpcli\Options;
  */
 class WantedPagesCommand extends CLI
 {
-    protected const DIR_CONTINUE = 1;
-    protected const DIR_NS = 2;
-    protected const DIR_PAGE = 3;
-
-    private $skip = false;
-    private $sort = 'wanted';
-
-    private $result = [];
-
     /**
-     * Register options and arguments on the given $options object
-     *
-     * @param Options $options
-     * @return void
+     * @param string $pageDir directory with the pages of the wiki
+     * @param bool $camelCase are CamelCase words links?
+     * @param bool $autocatch
      */
-    protected function setup(Options $options)
+    public function __construct(
+        protected readonly string $pageDir,
+        protected readonly bool $camelCase,
+        bool $autocatch = true
+    ) {
+        parent::__construct($autocatch);
+    }
+
+    /** @inheritdoc */
+    protected function setup(Options $options): void
     {
         $options->setHelp(
             'Outputs a list of wanted pages (pages that do not exist yet) and their origin pages ' .
@@ -54,130 +53,87 @@ class WantedPagesCommand extends CLI
         );
     }
 
-    /**
-     * Your main program
-     *
-     * Arguments and options have been parsed when this is run
-     *
-     * @param Options $options
-     * @return void
-     */
-    protected function main(Options $options)
+    /** @inheritdoc */
+    protected function main(Options $options): void
     {
         $args = $options->getArgs();
-        if ($args) {
-            $startdir = dirname(wikiFN($args[0] . ':xxx'));
-        } else {
-            $startdir = dirname(wikiFN('xxx'));
-        }
+        $startDir = dirname(wikiFN($args ? $args[0] . ':xxx' : 'xxx'));
+        $this->info("searching $startDir");
 
-        $this->skip = $options->getOpt('skip');
-        $this->sort = $options->getOpt('sort');
-
-        $this->info("searching $startdir");
-
-        foreach ($this->getPages($startdir) as $page) {
-            $this->internalLinks($page);
-        }
-        Sort::ksort($this->result);
-        foreach ($this->result as $main => $subs) {
-            if ($this->skip) {
-                echo "$main\n";
-            } else {
-                $subs = array_unique($subs);
-                Sort::sort($subs);
-                foreach ($subs as $sub) {
-                    printf("%-40s %s\n", $main, $sub);
+        $byOrigin = $options->getOpt('sort') === 'origin';
+        $result = [];
+        foreach ($this->getPageFiles($startDir) as $file) {
+            $id = pathID(substr($file, strlen($this->pageDir) + 1));
+            foreach ($this->getWantedPages($id, $file) as $wanted) {
+                if ($byOrigin) {
+                    $result[$id][] = $wanted;
+                } else {
+                    $result[$wanted][] = $id;
                 }
             }
         }
-    }
 
-    /**
-     * Determine directions of the search loop
-     *
-     * @param string $entry
-     * @param string $basepath
-     * @return int
-     */
-    protected function dirFilter($entry, $basepath)
-    {
-        if ($entry == '.' || $entry == '..') {
-            return WantedPagesCommand::DIR_CONTINUE;
-        }
-        if (is_dir($basepath . '/' . $entry)) {
-            if (str_starts_with($entry, '_')) {
-                return WantedPagesCommand::DIR_CONTINUE;
+        Sort::ksort($result);
+        foreach ($result as $main => $subs) {
+            if ($options->getOpt('skip')) {
+                echo "$main\n";
+                continue;
             }
-            return WantedPagesCommand::DIR_NS;
+            $subs = array_unique($subs);
+            Sort::sort($subs);
+            foreach ($subs as $sub) {
+                printf("%-40s %s\n", $main, $sub);
+            }
         }
-        if (preg_match('/\.txt$/', $entry)) {
-            return WantedPagesCommand::DIR_PAGE;
-        }
-        return WantedPagesCommand::DIR_CONTINUE;
     }
 
     /**
      * Collects recursively the pages in a namespace
      *
-     * @param string $dir
-     * @return array
+     * @return string[] paths of the pages
      * @throws Exception
      */
-    protected function getPages($dir)
+    protected function getPageFiles(string $dir): array
     {
-        static $trunclen = null;
-        if (!$trunclen) {
-            global $conf;
-            $trunclen = strlen($conf['datadir'] . ':');
-        }
-
         if (!is_dir($dir)) {
             throw new Exception("Unable to read directory $dir");
         }
 
-        $pages = [];
-        $dh = opendir($dir);
-        while (false !== ($entry = readdir($dh))) {
-            $status = $this->dirFilter($entry, $dir);
-            if ($status == WantedPagesCommand::DIR_CONTINUE) {
-                continue;
-            }
-            if ($status == WantedPagesCommand::DIR_NS) {
-                $pages = array_merge($pages, $this->getPages($dir . '/' . $entry));
-            } else {
-                $page = ['id' => pathID(substr($dir . '/' . $entry, $trunclen)), 'file' => $dir . '/' . $entry];
-                $pages[] = $page;
+        $files = [];
+        foreach (array_diff(scandir($dir) ?: [], ['.', '..']) as $entry) {
+            $path = "$dir/$entry";
+            if (is_dir($path)) {
+                if (!str_starts_with($entry, '_')) {
+                    array_push($files, ...$this->getPageFiles($path));
+                }
+            } elseif (str_ends_with($entry, '.txt')) {
+                $files[] = $path;
             }
         }
-        closedir($dh);
-        return $pages;
+        return $files;
     }
 
     /**
-     * Parse instructions and add the non-existing links to the result array
+     * Get the missing pages the given page links to
      *
-     * @param array $page array with page id and file path
+     * @param string $id page id
+     * @param string $file path of the page
+     * @return string[] page ids
      */
-    protected function internalLinks($page)
+    protected function getWantedPages(string $id, string $file): array
     {
-        global $conf;
-        $instructions = p_get_instructions(file_get_contents($page['file']));
-        $resolver = new PageResolver($page['id']);
-        $pid = $page['id'];
-        foreach ($instructions as $ins) {
-            if ($ins[0] == 'internallink' || ($conf['camelcase'] && $ins[0] == 'camelcaselink')) {
-                $mid = $resolver->resolveId($ins[1][0]);
-                if (!page_exists($mid)) {
-                    [$mid] = explode('#', $mid); //record pages without hashes
-
-                    if ($this->sort == 'origin') {
-                        $this->result[$pid][] = $mid;
-                    } else {
-                        $this->result[$mid][] = $pid;
-                    }
-                }
+        $linkTypes = $this->camelCase ? ['internallink', 'camelcaselink'] : ['internallink'];
+        $resolver = new PageResolver($id);
+        $wanted = [];
+        foreach (p_get_instructions((string)file_get_contents($file)) as $instruction) {
+            if (!in_array($instruction[0], $linkTypes, true)) {
+                continue;
+            }
+            $link = $resolver->resolveId($instruction[1][0]);
+            if (!page_exists($link)) {
+                [$wanted[]] = explode('#', $link); // record pages without hashes
             }
         }
+        return $wanted;
     }
 }

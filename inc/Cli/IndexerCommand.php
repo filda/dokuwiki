@@ -3,25 +3,25 @@
 namespace dokuwiki\Cli;
 
 use dokuwiki\Logger;
+use dokuwiki\Search\Indexer;
 use splitbrain\phpcli\CLI;
 use splitbrain\phpcli\Options;
-use dokuwiki\Search\Indexer;
 
 /**
  * Update the Search Index from command line
  */
 class IndexerCommand extends CLI
 {
-    private $quiet = false;
-    private $clear = false;
+    public function __construct(
+        protected readonly Indexer $indexer,
+        protected readonly string $pageDir,
+        bool $autocatch = true
+    ) {
+        parent::__construct($autocatch);
+    }
 
-    /**
-     * Register options and arguments on the given $options object
-     *
-     * @param Options $options
-     * @return void
-     */
-    protected function setup(Options $options)
+    /** @inheritdoc */
+    protected function setup(Options $options): void
     {
         $options->setHelp(
             'Updates the searchindex by indexing all new or changed pages. When the -c option is ' .
@@ -40,70 +40,60 @@ class IndexerCommand extends CLI
         );
     }
 
-    /**
-     * Your main program
-     *
-     * Arguments and options have been parsed when this is run
-     *
-     * @param Options $options
-     * @return void
-     */
-    protected function main(Options $options)
+    /** @inheritdoc */
+    protected function main(Options $options): void
     {
-        $this->clear = $options->getOpt('clear');
-        $this->quiet = $options->getOpt('quiet');
-
-        if ($this->quiet) {
+        if ($options->getOpt('quiet')) {
             Logger::deprecated('Calling bin/indexer.php with -q/--quiet is deprecated. Use --loglevel instead.');
             $this->setLogLevel('emergency');
         }
 
-        if ($this->clear) $this->clearindex();
-
-        $this->update();
+        $clear = (bool)$options->getOpt('clear');
+        if ($clear) {
+            $this->clearIndex();
+        }
+        $this->update($clear);
     }
 
     /**
      * Update the index
+     *
+     * @param bool $force index pages that are up to date, too
      */
-    protected function update()
+    protected function update(bool $force): void
     {
-        global $conf;
         $data = [];
         $this->notice('Searching pages...');
-        search($data, $conf['datadir'], 'search_allpages', ['skipacl' => true]);
+        search($data, $this->pageDir, 'search_allpages', ['skipacl' => true]);
         $this->info(count($data) . ' pages found.');
 
-        foreach ($data as $val) {
-            $this->index($val['id']);
+        foreach (array_column($data, 'id') as $id) {
+            $this->index($id, $force);
         }
     }
 
     /**
      * Index the given page
-     *
-     * @param string $id
      */
-    protected function index($id)
+    protected function index(string $id, bool $force): void
     {
         $this->notice("$id indexing...");
         try {
-            (new Indexer())->addPage($id, $this->clear);
+            $this->indexer->addPage($id, $force);
             $this->success("$id indexed.");
         } catch (\Throwable $e) {
             $this->error("$id indexing error: " . $e->getMessage());
             $this->debug($e->getTraceAsString());
-            return;
         }
     }
 
     /**
      * Clear all index files
      */
-    protected function clearindex()
+    protected function clearIndex(): void
     {
         $this->notice('Clearing index...');
-        (new Indexer())->clear();
+        $this->indexer->clear();
         $this->success('Index cleared.');
     }
 }

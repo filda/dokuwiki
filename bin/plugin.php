@@ -7,6 +7,5 @@ if (!defined('DOKU_INC')) define('DOKU_INC', realpath(__DIR__ . '/../') . '/');
 define('NOSESSION', 1);
 require_once(DOKU_INC . 'inc/init.php');
 
-// Main
-$cli = new PluginCommand();
-$cli->run();
+global $plugin_controller;
+(new PluginCommand($plugin_controller))->run();

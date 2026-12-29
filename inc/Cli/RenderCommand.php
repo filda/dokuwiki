@@ -20,12 +20,16 @@ use splitbrain\phpcli\Options;
 class RenderCommand extends CLI
 {
     /**
-     * Register options and arguments on the given $options object
-     *
-     * @param Options $options
-     * @return void
+     * @param resource $input stream with the DokuWiki syntax
+     * @param bool $autocatch
      */
-    protected function setup(Options $options)
+    public function __construct(protected $input, bool $autocatch = true)
+    {
+        parent::__construct($autocatch);
+    }
+
+    /** @inheritdoc */
+    protected function setup(Options $options): void
     {
         $options->setHelp(
             'A simple commandline tool to render some DokuWiki syntax with a given renderer.' .
@@ -37,24 +41,20 @@ class RenderCommand extends CLI
         $options->registerOption('renderer', 'The renderer mode to use. Defaults to xhtml', 'r', 'mode');
     }
 
-    /**
-     * Your main program
-     *
-     * Arguments and options have been parsed when this is run
-     *
-     * @param Options $options
-     * @throws Exception
-     * @return void
-     */
-    protected function main(Options $options)
+    /** @inheritdoc */
+    protected function main(Options $options): void
     {
-        $renderer = $options->getOpt('renderer', 'xhtml');
+        $renderer = $options->getOpt('renderer');
+        if (!is_string($renderer)) {
+            $renderer = 'xhtml';
+        }
 
-        // do the action
-        $source = stream_get_contents(STDIN);
+        $source = (string)stream_get_contents($this->input);
         $info = [];
         $result = p_render($renderer, p_get_instructions($source), $info);
-        if (is_null($result)) throw new Exception("No such renderer $renderer");
+        if ($result === null) {
+            throw new Exception("No such renderer $renderer");
+        }
         echo $result;
     }
 }
