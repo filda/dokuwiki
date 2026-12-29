@@ -108,7 +108,7 @@ class ActionTest extends \DokuWikiTest
     /**
      * Saving a deleted page needs create permission, even when an old revision is requested
      */
-    public function testSaveDeletedPagePermission()
+    public function testSaveDeletedPagePermission(): void
     {
         global $INFO;
         global $ID;
