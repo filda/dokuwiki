@@ -8,40 +8,35 @@ namespace dokuwiki\Config;
 class HeadingLinks
 {
     /**
+     * @param mixed $setting the option useheading: 'content', 'navigation', 1 for both or 0 for none
+     */
+    public function __construct(protected readonly mixed $setting)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self($conf['useheading'] ?? 0);
+    }
+
+    /**
      * check if headings should be used as link text for the specified link type
      *
      * @author Chris Smith <chris@jalakai.co.uk>
      *
-     * @param   string  $linktype   'content'|'navigation', content applies to links in wiki text
-     *                                                      navigation applies to all other links
-     * @return  boolean             true if headings should be used for $linktype, false otherwise
+     * @param string $linkType 'content' applies to links in wiki text, 'navigation' applies to all other links
      */
-    public static function isEnabled($linktype)
+    public function isEnabled(string $linkType): bool
     {
-        static $useHeading = null;
-        if (defined('DOKU_UNITTEST')) $useHeading = null; // don't cache during unit tests
-
-        if (is_null($useHeading)) {
-            global $conf;
-
-            if (!empty($conf['useheading'])) {
-                switch ($conf['useheading']) {
-                    case 'content':
-                        $useHeading['content'] = true;
-                        break;
-
-                    case 'navigation':
-                        $useHeading['navigation'] = true;
-                        break;
-                    default:
-                        $useHeading['content'] = true;
-                        $useHeading['navigation'] = true;
-                }
-            } else {
-                $useHeading = [];
-            }
+        if (empty($this->setting)) {
+            return false;
         }
-
-        return (!empty($useHeading[$linktype]));
+        if ($this->setting == 'content' || $this->setting == 'navigation') {
+            // true is equal to both strings and has always meant content only
+            return $linkType === ($this->setting == 'content' ? 'content' : 'navigation');
+        }
+        return $linkType === 'content' || $linkType === 'navigation';
     }
 }

@@ -8,49 +8,52 @@ namespace dokuwiki\Config;
 class MimeTypes
 {
     /**
-     * Returns the (known) extension and mimetype of a given filename
-     *
-     * If $knownonly is true (the default), then only known extensions
-     * are returned.
-     *
-     * @author Andreas Gohr <andi@splitbrain.org>
-     *
-     * @param string $file file name
-     * @param bool   $knownonly
-     * @return array with extension, mimetype and if it should be downloaded
+     * @param string[] $types the MIME types by extension, a leading ! means that the file is downloaded
      */
-    public static function detect($file, $knownonly = true)
+    public function __construct(protected readonly array $types)
     {
-        $mtypes = self::getAll();     // known mimetypes
-        $ext    = strrpos($file, '.');
-        if ($ext === false) {
-            return [false, false, false];
-        }
-        $ext = strtolower(substr($file, $ext + 1));
-        if (!isset($mtypes[$ext])) {
-            if ($knownonly) {
-                return [false, false, false];
-            }
-            return [$ext, 'application/octet-stream', true];
-        }
-        if ($mtypes[$ext][0] == '!') {
-            return [$ext, substr($mtypes[$ext], 1), true];
-        }
-        return [$ext, $mtypes[$ext], false];
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(array_filter(ConfigCascade::fromConfig()->retrieve('mime', ConfigReader::readHash(...))));
     }
 
     /**
      * returns a hash of mimetypes
      *
      * @author Andreas Gohr <andi@splitbrain.org>
+     *
+     * @return string[]
      */
-    public static function getAll()
+    public function getAll(): array
     {
-        static $mime = null;
-        if (!$mime) {
-            $mime = ConfigCascade::retrieve('mime', 'confToHash');
-            $mime = array_filter($mime);
+        return $this->types;
+    }
+
+    /**
+     * Returns the (known) extension and mimetype of a given filename
+     *
+     * If $knownOnly is true (the default), then only known extensions
+     * are returned.
+     *
+     * @author Andreas Gohr <andi@splitbrain.org>
+     *
+     * @return array{string|false, string|false, bool} extension, mimetype and if it should be downloaded
+     */
+    public function detect(string $file, bool $knownOnly = true): array
+    {
+        $dot = strrpos($file, '.');
+        if ($dot === false) {
+            return [false, false, false];
         }
-        return $mime;
+        $ext = strtolower(substr($file, $dot + 1));
+        if (!isset($this->types[$ext])) {
+            return $knownOnly ? [false, false, false] : [$ext, 'application/octet-stream', true];
+        }
+        if (str_starts_with($this->types[$ext], '!')) {
+            return [$ext, substr($this->types[$ext], 1), true];
+        }
+        return [$ext, $this->types[$ext], false];
     }
 }

@@ -8,67 +8,76 @@ namespace dokuwiki\Config;
 class ConfigCascade
 {
     /**
+     * @param array<string, array<string, string[]>> $cascade the files by type and group, see inc/config_cascade.php
+     */
+    public function __construct(protected readonly array $cascade)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $config_cascade;
+
+        return new self($config_cascade);
+    }
+
+    /**
      * Retrieve the requested configuration information
      *
      * @author Chris Smith <chris@jalakai.co.uk>
      *
-     * @param  string   $type     the configuration settings to be read, must correspond to a key/array in
-     *                            $config_cascade
-     * @param  callback $fn       the function used to process the configuration file into an array
-     * @param  array    $params   optional additional params to pass to the callback
-     * @param  callback $combine  the function used to combine arrays of values read from different configuration files;
-     *                            the function takes two parameters,
-     *                               $combined - the already read & merged configuration values
-     *                               $new - array of config values from the config cascade file being currently
-     *                                      processed
-     *                            and returns an array of the merged configuration values.
-     * @return array    configuration values
+     * @template T
+     * @param string $type the configuration settings to be read, must be a key of the cascade
+     * @param callable(string): array<T> $read processes a configuration file into an array
+     * @param mixed[] $params additional params to pass to $read
+     * @param (callable(array<T>, array<T>): array<T>)|null $combine combines the already merged values
+     *        with the values of the current file, array_merge() by default
+     * @return array<T> configuration values
      */
-    public static function retrieve($type, $fn, $params = null, $combine = 'array_merge')
+    public function retrieve(string $type, callable $read, array $params = [], ?callable $combine = null): array
     {
-        global $config_cascade;
-
-        if (!is_array($params)) $params = [];
+        $combine ??= array_merge(...);
 
         $combined = [];
-        if (!is_array($config_cascade[$type])) {
-            trigger_error('Missing config cascade for "' . $type . '"', E_USER_WARNING);
-        }
-        foreach (['default', 'local', 'protected'] as $config_group) {
-            if (empty($config_cascade[$type][$config_group])) continue;
-            foreach ($config_cascade[$type][$config_group] as $file) {
+        foreach ($this->getGroups($type) as $files) {
+            foreach ($files as $file) {
                 if (file_exists($file)) {
-                    $config = call_user_func_array($fn, array_merge([$file], $params));
-                    $combined = $combine($combined, $config);
+                    $combined = $combine($combined, $read($file, ...$params));
                 }
             }
         }
-
         return $combined;
     }
 
     /**
-     * Include the requested configuration information
+     * Return the config files of the given type, they need not exist
      *
      * @author Chris Smith <chris@jalakai.co.uk>
      *
-     * @param  string   $type     the configuration settings to be read, must correspond to a key/array in
-     *                            $config_cascade
-     * @return array              list of files, default before local before protected
+     * @param string $type the configuration settings to be read, must be a key of the cascade
+     * @return string[] list of files, default before local before protected
      */
-    public static function getFiles($type)
+    public function getFiles(string $type): array
     {
-        global $config_cascade;
-        $files = [];
+        return array_merge(...$this->getGroups($type));
+    }
 
-        if (!is_array($config_cascade[$type])) {
+    /**
+     * @return list<string[]>
+     */
+    protected function getGroups(string $type): array
+    {
+        if (!isset($this->cascade[$type])) {
             trigger_error('Missing config cascade for "' . $type . '"', E_USER_WARNING);
-        }
-        foreach (['default', 'local', 'protected'] as $config_group) {
-            if (empty($config_cascade[$type][$config_group])) continue;
-            $files = array_merge($files, $config_cascade[$type][$config_group]);
+            return [];
         }
 
-        return $files;
+        $groups = [];
+        foreach (['default', 'local', 'protected'] as $group) {
+            if (!empty($this->cascade[$type][$group])) {
+                $groups[] = $this->cascade[$type][$group];
+            }
+        }
+        return $groups;
     }
 }

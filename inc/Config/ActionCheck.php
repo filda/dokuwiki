@@ -9,54 +9,72 @@ use dokuwiki\Extension\AuthPlugin;
  */
 class ActionCheck
 {
+    /** @var string[]|null */
+    protected ?array $disabled = null;
+
+    /**
+     * @param string $disableActions the disabled actions, separated by commas
+     * @param bool $openRegister legacy option, false disables the action register
+     * @param bool $resendPassword legacy option, false disables the action resendpwd
+     * @param bool $subscribers legacy option, false disables the action subscribe
+     */
+    public function __construct(
+        protected readonly string $disableActions,
+        protected readonly ?AuthPlugin $auth,
+        protected readonly bool $openRegister = true,
+        protected readonly bool $resendPassword = true,
+        protected readonly bool $subscribers = true
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+        global $auth;
+
+        return new self(
+            (string)$conf['disableactions'],
+            $auth instanceof AuthPlugin ? $auth : null,
+            (bool)($conf['openregister'] ?? true),
+            (bool)($conf['resendpasswd'] ?? true),
+            (bool)($conf['subscribers'] ?? true)
+        );
+    }
+
     /**
      * check if the given action was disabled in config
      *
      * @author Andreas Gohr <andi@splitbrain.org>
-     * @param string $action
-     * @returns boolean true if enabled, false if disabled
      */
-    public static function isEnabled($action)
+    public function isEnabled(string $action): bool
     {
-        static $disabled = null;
-        if (is_null($disabled) || defined('SIMPLE_TEST')) {
-            global $conf;
-            /** @var AuthPlugin $auth */
-            global $auth;
+        $this->disabled ??= $this->findDisabled();
+        return !in_array($action, $this->disabled, true);
+    }
 
-            // prepare disabled actions array and handle legacy options
-            $disabled = explode(',', $conf['disableactions']);
-            $disabled = array_map(trim(...), $disabled);
-            if (
-                (isset($conf['openregister']) && !$conf['openregister']) || !$auth instanceof AuthPlugin
-                || !$auth->canDo('addUser')
-            ) {
-                $disabled[] = 'register';
-            }
-            if (
-                (isset($conf['resendpasswd']) && !$conf['resendpasswd']) || !$auth instanceof AuthPlugin
-                || !$auth->canDo('modPass')
-            ) {
-                $disabled[] = 'resendpwd';
-            }
-            if ((isset($conf['subscribers']) && !$conf['subscribers']) || !$auth instanceof AuthPlugin) {
-                $disabled[] = 'subscribe';
-            }
-            if (!$auth instanceof AuthPlugin || !$auth->canDo('Profile')) {
-                $disabled[] = 'profile';
-            }
-            if (!$auth instanceof AuthPlugin || !$auth->canDo('delUser')) {
-                $disabled[] = 'profile_delete';
-            }
-            if (!$auth instanceof AuthPlugin) {
-                $disabled[] = 'login';
-            }
-            if (!$auth instanceof AuthPlugin || !$auth->canDo('logout')) {
-                $disabled[] = 'logout';
-            }
-            $disabled = array_unique($disabled);
-        }
+    /**
+     * @return string[]
+     */
+    protected function findDisabled(): array
+    {
+        $available = [
+            'register' => $this->openRegister && $this->canDo('addUser'),
+            'resendpwd' => $this->resendPassword && $this->canDo('modPass'),
+            'subscribe' => $this->subscribers && $this->auth instanceof AuthPlugin,
+            'profile' => $this->canDo('Profile'),
+            'profile_delete' => $this->canDo('delUser'),
+            'login' => $this->auth instanceof AuthPlugin,
+            'logout' => $this->canDo('logout'),
+        ];
 
-        return !in_array($action, $disabled);
+        return [
+            ...array_map(trim(...), explode(',', $this->disableActions)),
+            ...array_keys($available, false, true)
+        ];
+    }
+
+    protected function canDo(string $capability): bool
+    {
+        return $this->auth instanceof AuthPlugin && $this->auth->canDo($capability);
     }
 }

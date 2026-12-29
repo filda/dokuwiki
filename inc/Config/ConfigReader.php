@@ -2,6 +2,8 @@
 
 namespace dokuwiki\Config;
 
+use JsonException;
+
 /**
  * Reads the formats of the config files
  */
@@ -17,31 +19,25 @@ class ConfigReader
      * @author Andreas Gohr <andi@splitbrain.org>
      * @author Gina Haeussge <gina@foosel.net>
      *
-     * @param array $lines
-     * @param bool $lower
-     *
-     * @return array
+     * @param string[] $lines
+     * @return string[]
      */
-    public static function parseLines($lines, $lower = false)
+    public static function parseLines(array $lines, bool $lower = false): array
     {
         $conf = [];
         // remove BOM
-        if (isset($lines[0]) && str_starts_with($lines[0], pack('CCC', 0xef, 0xbb, 0xbf)))
+        if (isset($lines[0]) && str_starts_with($lines[0], "\xef\xbb\xbf")) {
             $lines[0] = substr($lines[0], 3);
+        }
         foreach ($lines as $line) {
             //ignore comments (except escaped ones)
-            $line = preg_replace('/(?<![&\\\\])#.*$/', '', $line);
-            $line = str_replace('\\#', '#', $line);
-            $line = trim($line);
-            if ($line === '') continue;
-            $line = preg_split('/\s+/', $line, 2);
-            $line = array_pad($line, 2, '');
-            // Build the associative array
-            if ($lower) {
-                $conf[strtolower($line[0])] = $line[1];
-            } else {
-                $conf[$line[0]] = $line[1];
+            $line = (string)preg_replace('/(?<![&\\\\])#.*$/', '', $line);
+            $line = trim(str_replace('\\#', '#', $line));
+            if ($line === '') {
+                continue;
             }
+            [$key, $value] = [...(array)preg_split('/\s+/', $line, 2), ''];
+            $conf[$lower ? strtolower((string)$key) : $key] = (string)$value;
         }
 
         return $conf;
@@ -57,49 +53,33 @@ class ConfigReader
      * @author Andreas Gohr <andi@splitbrain.org>
      * @author Gina Haeussge <gina@foosel.net>
      *
-     * @param string $file
-     * @param bool $lower
-     *
-     * @return array
+     * @return string[] empty when the file cannot be read
      */
-    public static function readHash($file, $lower = false)
+    public static function readHash(string $file, bool $lower = false): array
     {
-        $conf = [];
-        $lines = @file($file);
-        if (!$lines) return $conf;
-
-        return self::parseLines($lines, $lower);
+        return self::parseLines(@file($file) ?: [], $lower);
     }
 
     /**
      * Read a json config file into an array
      *
-     * @param string $file
-     * @return array
+     * @return mixed[]
      * @throws JsonException
      */
-    public static function readJson($file)
+    public static function readJson(string $file): array
     {
-        $json = file_get_contents($file);
-
-        $conf = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-
-        if ($conf === null) {
-            return [];
-        }
-
-        return $conf;
+        return (array)json_decode((string)file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
      * array combination function to remove negated values (prefixed by !)
      *
-     * @param  array $current
-     * @param  array $new
+     * @param string[] $current
+     * @param string[] $new
      *
-     * @return array the combined array, numeric keys reset
+     * @return string[] the combined array, numeric keys reset
      */
-    public static function mergeWithRemoval($current, $new)
+    public static function mergeWithRemoval(array $current, array $new): array
     {
         foreach ($new as $val) {
             if (str_starts_with($val, DOKU_CONF_NEGATION)) {

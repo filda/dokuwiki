@@ -8,95 +8,113 @@ namespace dokuwiki\Config;
 class ConfigLists
 {
     /**
+     * @param string $wikiUrl the absolute URL of this wiki, with a trailing slash
+     */
+    public function __construct(protected readonly ConfigCascade $cascade, protected readonly string $wikiUrl)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(ConfigCascade::fromConfig(), DOKU_URL);
+    }
+
+    /**
      * returns a hash of acronyms
      *
      * @author Harry Fuecks <hfuecks@gmail.com>
+     *
+     * @return string[]
      */
-    public static function acronyms()
+    public function acronyms(): array
     {
-        static $acronyms = null;
-        if (!$acronyms) {
-            $acronyms = ConfigCascade::retrieve('acronyms', 'confToHash');
-            $acronyms = array_filter($acronyms, strlen(...));
-        }
-        return $acronyms;
+        return $this->readHash('acronyms');
     }
 
     /**
      * returns a hash of smileys
      *
      * @author Harry Fuecks <hfuecks@gmail.com>
+     *
+     * @return string[]
      */
-    public static function smileys()
+    public function smileys(): array
     {
-        static $smileys = null;
-        if (!$smileys) {
-            $smileys = ConfigCascade::retrieve('smileys', 'confToHash');
-            $smileys = array_filter($smileys, strlen(...));
-        }
-        return $smileys;
+        return $this->readHash('smileys');
     }
 
     /**
      * returns a hash of entities
      *
      * @author Harry Fuecks <hfuecks@gmail.com>
+     *
+     * @return string[]
      */
-    public static function entities()
+    public function entities(): array
     {
-        static $entities = null;
-        if (!$entities) {
-            $entities = ConfigCascade::retrieve('entities', 'confToHash');
-            $entities = array_filter($entities, strlen(...));
-        }
-        return $entities;
+        return $this->readHash('entities');
     }
 
     /**
      * returns a hash of interwikilinks
      *
      * @author Harry Fuecks <hfuecks@gmail.com>
+     *
+     * @return string[]
      */
-    public static function interwiki()
+    public function interwiki(): array
     {
-        static $wikis = null;
-        if (!$wikis) {
-            $wikis = ConfigCascade::retrieve('interwiki', 'confToHash', [true]);
-            $wikis = array_filter($wikis, strlen(...));
+        $wikis = $this->readHash('interwiki', true);
 
-            //add sepecial case 'this'
-            $wikis['this'] = DOKU_URL . '{NAME}';
-        }
+        //add sepecial case 'this'
+        $wikis['this'] = $this->wikiUrl . '{NAME}';
         return $wikis;
     }
 
     /**
      * returns array of wordblock patterns
      *
+     * @return string[]
      */
-    public static function wordblocks()
+    public function wordblocks(): array
     {
-        static $wordblocks = null;
-        if (!$wordblocks) {
-            $wordblocks = ConfigCascade::retrieve('wordblock', 'file', null, 'array_merge_with_removal');
-        }
-        return $wordblocks;
+        return $this->readLines('wordblock');
     }
 
     /**
      * Gets the list of configured schemes
      *
-     * @return array the schemes
+     * @return string[] the schemes
      */
-    public static function schemes()
+    public function schemes(): array
     {
-        static $schemes = null;
-        if (!$schemes) {
-            $schemes = ConfigCascade::retrieve('scheme', 'file', null, 'array_merge_with_removal');
-            $schemes = array_map(trim(...), $schemes);
-            $schemes = preg_replace('/^#.*/', '', $schemes);
-            $schemes = array_filter($schemes);
-        }
-        return $schemes;
+        return array_filter(
+            $this->readLines('scheme'),
+            static fn(string $line): bool => $line && !str_starts_with($line, '#')
+        );
+    }
+
+    /**
+     * @return string[]
+     */
+    protected function readHash(string $type, bool $lower = false): array
+    {
+        return array_filter(
+            $this->cascade->retrieve($type, ConfigReader::readHash(...), [$lower]),
+            static fn(string $value): bool => $value !== ''
+        );
+    }
+
+    /**
+     * @return string[]
+     */
+    protected function readLines(string $type): array
+    {
+        return $this->cascade->retrieve(
+            $type,
+            static fn(string $file): array => file($file) ?: [],
+            [],
+            ConfigReader::mergeWithRemoval(...)
+        );
     }
 }
