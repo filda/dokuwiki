@@ -147,7 +147,7 @@ function http_xaccel_url($file)
  *
  * @param resource $fh - file handle for an already open file
  * @param int $size - size of the whole file
- * @param int $mime - MIME type of the file
+ * @param string $mime - MIME type of the file
  *
  * @author Andreas Gohr <andi@splitbrain.org>
  */

@@ -44,7 +44,6 @@ class HttpUtilsTest extends DokuWikiTest
         $fh = $this->memoryFile(self::CONTENT);
 
         ob_start();
-        // @phpstan-ignore argument.type (the MIME type is documented as int)
         http_rangeRequest($fh, strlen(self::CONTENT), 'text/plain');
         $output = (string)ob_get_clean();
         fclose($fh);
@@ -124,7 +123,6 @@ class HttpUtilsTest extends DokuWikiTest
         unset($_SERVER['HTTP_RANGE']);
 
         ob_start();
-        // @phpstan-ignore argument.type (the MIME type is documented as int)
         http_rangeRequest($fh, $size, 'text/plain');
         $output = (string)ob_get_clean();
         fclose($fh);

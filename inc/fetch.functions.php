@@ -21,16 +21,17 @@ use dokuwiki\Media\Fetch;
  * @param bool $dl set to true to force a browser download
  * @param int $cache remaining cache time in seconds (-1 for $conf['cache'], 0 for no-cache)
  * @param bool $public is this a public ressource or a private one?
- * @param string $orig original file to send - the file name will be used for the Content-Disposition
- * @param array $csp The ContentSecurityPolicy to send
+ * @param string|null $orig original file to send - the file name will be used for the Content-Disposition
+ * @param array<string, string|string[]> $csp The ContentSecurityPolicy to send
  * @author Andreas Gohr <andi@splitbrain.org>
  * @author Ben Coburn <btcoburn@silicodon.net>
  * @author Gerry Weissbach <dokuwiki@gammaproduction.de>
+ * @return void
  *
  */
 function sendFile($file, $mime, $dl, $cache, $public = false, $orig = null, $csp = [])
 {
-    (new Fetch())->sendFile($file, $mime, $dl, $cache, $public, $orig, $csp);
+    Fetch::sendFile((string)$file, (string)$mime, (bool)$dl, (int)$cache, (bool)$public, $orig, (array)$csp);
 }
 
 /**
@@ -51,13 +52,13 @@ function sendFile($file, $mime, $dl, $cache, $public = false, $orig = null, $csp
  */
 function rfc2231_encode($name, $value, $charset = 'utf-8', $lang = 'en')
 {
-    return (new Fetch())->rfc2231Encode($name, $value, $charset, $lang);
+    return Fetch::rfc2231Encode((string)$name, (string)$value, $charset, $lang);
 }
 
 /**
  * Check for media for preconditions and return correct status code
  *
- * READ: MEDIA, MIME, EXT, CACHE
+ * READ: MEDIA, CACHE
  * WRITE: MEDIA, FILE, array( STATUS, STATUSMESSAGE )
  *
  * @author Gerry Weissbach <gerry.w@gammaproduction.de>
@@ -67,11 +68,25 @@ function rfc2231_encode($name, $value, $charset = 'utf-8', $lang = 'en')
  * @param string $rev
  * @param int    $width
  * @param int    $height
- * @return array as array(STATUS, STATUSMESSAGE)
+ * @return array{int, string|null} as array(STATUS, STATUSMESSAGE)
  */
 function checkFileStatus(&$media, &$file, $rev = '', $width = 0, $height = 0)
 {
-    return (new Fetch())->checkFileStatus($media, $file, $rev, $width, $height);
+    global $CACHE, $INPUT;
+
+    $fetch = new Fetch(
+        (string)$media,
+        (int)($CACHE ?? -1),
+        (int)$width,
+        (int)$height,
+        false,
+        (string)$rev,
+        $INPUT->str('tok')
+    );
+    $status = $fetch->checkFileStatus();
+    $media = $fetch->getMedia();
+    $file = $fetch->getFile() ?? $file;
+    return $status;
 }
 
 /**
@@ -86,5 +101,5 @@ function checkFileStatus(&$media, &$file, $rev = '', $width = 0, $height = 0)
  */
 function calc_cache($cache)
 {
-    return (new Fetch())->calcCache($cache);
+    return Fetch::calcCache((string)$cache);
 }

@@ -247,14 +247,14 @@ function media_inuse($id)
  * @author             Andreas Gohr <andi@splitbrain.org>
  *
  * @param string $id media id
- * @param int $auth no longer used
+ * @param null|int $auth no longer used
  * @return int One of: 0,
  *                     DOKU_MEDIA_DELETED,
  *                     DOKU_MEDIA_DELETED | DOKU_MEDIA_EMPTY_NS,
  *                     DOKU_MEDIA_NOT_AUTH,
  *                     DOKU_MEDIA_INUSE
  */
-function media_delete($id, $auth)
+function media_delete($id, $auth = null)
 {
     global $lang;
     $auth = auth_quickaclcheck(mediaAclPath($id));

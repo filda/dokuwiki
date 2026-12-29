@@ -21,4 +21,4 @@ if (defined('SIMPLE_TEST')) {
     $INPUT = new Input();
 }
 
-(new Fetch())->out();
+Fetch::fromRequest()->out();
