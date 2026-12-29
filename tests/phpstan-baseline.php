@@ -1431,6 +1431,366 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/ChangeLog/RevisionInfo.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
+	'identifier' => 'instanceof.alwaysTrue',
+	'count' => 7,
+	'path' => __DIR__ . '/../inc/Config/ActionCheck.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ActionCheck\\:\\:isEnabled\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ActionCheck.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Default value of the parameter \\#4 \\$combine \\(string\\) of method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) is incompatible with type dokuwiki\\\\Config\\\\callback\\.$#',
+	'identifier' => 'parameter.defaultValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Invoking callable on an unknown class dokuwiki\\\\Config\\\\callback\\.$#',
+	'identifier' => 'class.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:getFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$callback of function call_user_func_array expects callable\\(\\)\\: mixed, dokuwiki\\\\Config\\\\callback given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\$combine of method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) has invalid type dokuwiki\\\\Config\\\\callback\\.$#',
+	'identifier' => 'class.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\$fn of method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) has invalid type dokuwiki\\\\Config\\\\callback\\.$#',
+	'identifier' => 'class.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigCascade.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigLists\\:\\:acronyms\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigLists\\:\\:entities\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigLists\\:\\:interwiki\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigLists\\:\\:schemes\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigLists\\:\\:smileys\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigLists\\:\\:wordblocks\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$callback of function array_filter expects \\(callable\\(mixed\\)\\: bool\\)\\|null, Closure\\(string\\)\\: int\\<0, max\\> given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 4,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$fn of static method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) expects dokuwiki\\\\Config\\\\callback, string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 6,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#4 \\$combine of static method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) expects dokuwiki\\\\Config\\\\callback, string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Config/ConfigLists.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:mergeWithRemoval\\(\\) has parameter \\$current with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:mergeWithRemoval\\(\\) has parameter \\$new with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:mergeWithRemoval\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:parseLines\\(\\) has parameter \\$lines with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:parseLines\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:readHash\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:readJson\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\ConfigReader\\:\\:readJson\\(\\) should return array but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @throws with type dokuwiki\\\\Config\\\\JsonException is not subtype of Throwable$#',
+	'identifier' => 'throws.notThrowable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$array of function array_pad expects array, list\\<string\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, array\\<string\\>\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/ConfigReader.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\MimeTypes\\:\\:detect\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/MimeTypes.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\MimeTypes\\:\\:getAll\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/MimeTypes.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$fn of static method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) expects dokuwiki\\\\Config\\\\callback, string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/MimeTypes.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Config\\\\Obfuscation\\:\\:decode\\(\\) should return string but returns string\\|false\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Config/Obfuscation.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Class Callback referenced with incorrect case\\: callback\\.$#',
+	'identifier' => 'class.nameCase',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Default value of the parameter \\#4 \\$combine \\(string\\) of function retrieveConfig\\(\\) is incompatible with type Callback\\.$#',
+	'identifier' => 'parameter.defaultValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function actionOK\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function array_merge_with_removal\\(\\) has parameter \\$current with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function array_merge_with_removal\\(\\) has parameter \\$new with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function array_merge_with_removal\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function confToHash\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getAcronyms\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getCdnUrls\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getConfigFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getEntities\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getInterwiki\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getMimeTypes\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getSchemes\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getSmileys\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function getWordblocks\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function jsonToArray\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function linesToHash\\(\\) has parameter \\$lines with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function linesToHash\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function mimetype\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function retrieveConfig\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function retrieveConfig\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$fn of static method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) expects dokuwiki\\\\Config\\\\callback, Callback given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#4 \\$combine of static method dokuwiki\\\\Config\\\\ConfigCascade\\:\\:retrieve\\(\\) expects dokuwiki\\\\Config\\\\callback, Callback given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/confutils.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 11,
@@ -5090,6 +5450,36 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ip32.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JQueryUrls.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access an offset on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JQueryUrls.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JQueryUrls\\:\\:getUrls\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JQueryUrls.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Js\\\\JQueryUrls\\:\\:getUrls\\(\\) should return array but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JQueryUrls.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JQueryUrls.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'alg\' on mixed\\.$#',
@@ -12891,234 +13281,6 @@ $ignoreErrors[] = [
 	'identifier' => 'variable.undefined',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/config_cascade.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access an offset on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Class Callback referenced with incorrect case\\: callback\\.$#',
-	'identifier' => 'class.nameCase',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Default value of the parameter \\#4 \\$combine \\(string\\) of function retrieveConfig\\(\\) is incompatible with type Callback\\.$#',
-	'identifier' => 'parameter.defaultValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function actionOK\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function array_merge_with_removal\\(\\) has parameter \\$current with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function array_merge_with_removal\\(\\) has parameter \\$new with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function array_merge_with_removal\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function confToHash\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function conf_decodeString\\(\\) should return string but returns string\\|false\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getAcronyms\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getCdnUrls\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getCdnUrls\\(\\) should return array but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getConfigFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getEntities\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getInterwiki\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getMimeTypes\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getSchemes\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getSmileys\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function getWordblocks\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function jsonToArray\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function jsonToArray\\(\\) should return array but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function linesToHash\\(\\) has parameter \\$lines with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function linesToHash\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function mimetype\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function retrieveConfig\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function retrieveConfig\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
-	'identifier' => 'instanceof.alwaysTrue',
-	'count' => 7,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$array of function array_pad expects array, list\\<string\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$callback of function call_user_func_array expects callable\\(\\)\\: mixed, Callback given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, array\\<string\\>\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$callback of function array_filter expects \\(callable\\(mixed\\)\\: bool\\)\\|null, Closure\\(string\\)\\: int\\<0, max\\> given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 4,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$fn of function retrieveConfig expects Callback, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 7,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#4 \\$combine of function retrieveConfig expects Callback, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/confutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Trying to invoke Callback but it might not be a callable\\.$#',
-	'identifier' => 'callable.nonCallable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/confutils.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',

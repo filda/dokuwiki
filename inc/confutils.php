@@ -13,8 +13,14 @@
  * !gopher
  */
 
-use dokuwiki\Extension\AuthPlugin;
-use dokuwiki\Extension\Event;
+use dokuwiki\Config\ActionCheck;
+use dokuwiki\Config\ConfigCascade;
+use dokuwiki\Config\ConfigLists;
+use dokuwiki\Config\ConfigReader;
+use dokuwiki\Config\HeadingLinks;
+use dokuwiki\Config\MimeTypes;
+use dokuwiki\Config\Obfuscation;
+use dokuwiki\Js\JQueryUrls;
 
 const DOKU_CONF_NEGATION = '!';
 
@@ -32,22 +38,7 @@ const DOKU_CONF_NEGATION = '!';
  */
 function mimetype($file, $knownonly = true)
 {
-    $mtypes = getMimeTypes();     // known mimetypes
-    $ext    = strrpos($file, '.');
-    if ($ext === false) {
-        return [false, false, false];
-    }
-    $ext = strtolower(substr($file, $ext + 1));
-    if (!isset($mtypes[$ext])) {
-        if ($knownonly) {
-            return [false, false, false];
-        }
-        return [$ext, 'application/octet-stream', true];
-    }
-    if ($mtypes[$ext][0] == '!') {
-        return [$ext, substr($mtypes[$ext], 1), true];
-    }
-    return [$ext, $mtypes[$ext], false];
+    return MimeTypes::detect($file, $knownonly);
 }
 
 /**
@@ -57,12 +48,7 @@ function mimetype($file, $knownonly = true)
  */
 function getMimeTypes()
 {
-    static $mime = null;
-    if (!$mime) {
-        $mime = retrieveConfig('mime', 'confToHash');
-        $mime = array_filter($mime);
-    }
-    return $mime;
+    return MimeTypes::getAll();
 }
 
 /**
@@ -72,12 +58,7 @@ function getMimeTypes()
  */
 function getAcronyms()
 {
-    static $acronyms = null;
-    if (!$acronyms) {
-        $acronyms = retrieveConfig('acronyms', 'confToHash');
-        $acronyms = array_filter($acronyms, strlen(...));
-    }
-    return $acronyms;
+    return ConfigLists::acronyms();
 }
 
 /**
@@ -87,12 +68,7 @@ function getAcronyms()
  */
 function getSmileys()
 {
-    static $smileys = null;
-    if (!$smileys) {
-        $smileys = retrieveConfig('smileys', 'confToHash');
-        $smileys = array_filter($smileys, strlen(...));
-    }
-    return $smileys;
+    return ConfigLists::smileys();
 }
 
 /**
@@ -102,12 +78,7 @@ function getSmileys()
  */
 function getEntities()
 {
-    static $entities = null;
-    if (!$entities) {
-        $entities = retrieveConfig('entities', 'confToHash');
-        $entities = array_filter($entities, strlen(...));
-    }
-    return $entities;
+    return ConfigLists::entities();
 }
 
 /**
@@ -117,15 +88,7 @@ function getEntities()
  */
 function getInterwiki()
 {
-    static $wikis = null;
-    if (!$wikis) {
-        $wikis = retrieveConfig('interwiki', 'confToHash', [true]);
-        $wikis = array_filter($wikis, strlen(...));
-
-        //add sepecial case 'this'
-        $wikis['this'] = DOKU_URL . '{NAME}';
-    }
-    return $wikis;
+    return ConfigLists::interwiki();
 }
 
 /**
@@ -136,28 +99,7 @@ function getInterwiki()
  */
 function getCdnUrls()
 {
-    // load version info
-    $versions = [];
-    $lines = file(DOKU_INC . 'lib/scripts/jquery/versions');
-    foreach ($lines as $line) {
-        $line = trim(preg_replace('/#.*$/', '', $line));
-        if ($line === '') continue;
-        [$key, $val] = sexplode('=', $line, 2, '');
-        $key = trim($key);
-        $val = trim($val);
-        $versions[$key] = $val;
-    }
-
-    $src = [];
-    $data = ['versions' => $versions, 'src' => &$src];
-    $event = new Event('CONFUTIL_CDN_SELECT', $data);
-    if ($event->advise_before()) {
-        $jqmod = md5(implode('-', $versions));
-        $src[] = DOKU_BASE . 'lib/exe/jquery.php' . '?tseed=' . $jqmod;
-    }
-    $event->advise_after();
-
-    return $src;
+    return JQueryUrls::getUrls();
 }
 
 /**
@@ -166,11 +108,7 @@ function getCdnUrls()
  */
 function getWordblocks()
 {
-    static $wordblocks = null;
-    if (!$wordblocks) {
-        $wordblocks = retrieveConfig('wordblock', 'file', null, 'array_merge_with_removal');
-    }
-    return $wordblocks;
+    return ConfigLists::wordblocks();
 }
 
 /**
@@ -180,14 +118,7 @@ function getWordblocks()
  */
 function getSchemes()
 {
-    static $schemes = null;
-    if (!$schemes) {
-        $schemes = retrieveConfig('scheme', 'file', null, 'array_merge_with_removal');
-        $schemes = array_map(trim(...), $schemes);
-        $schemes = preg_replace('/^#.*/', '', $schemes);
-        $schemes = array_filter($schemes);
-    }
-    return $schemes;
+    return ConfigLists::schemes();
 }
 
 /**
@@ -207,27 +138,7 @@ function getSchemes()
  */
 function linesToHash($lines, $lower = false)
 {
-    $conf = [];
-    // remove BOM
-    if (isset($lines[0]) && str_starts_with($lines[0], pack('CCC', 0xef, 0xbb, 0xbf)))
-        $lines[0] = substr($lines[0], 3);
-    foreach ($lines as $line) {
-        //ignore comments (except escaped ones)
-        $line = preg_replace('/(?<![&\\\\])#.*$/', '', $line);
-        $line = str_replace('\\#', '#', $line);
-        $line = trim($line);
-        if ($line === '') continue;
-        $line = preg_split('/\s+/', $line, 2);
-        $line = array_pad($line, 2, '');
-        // Build the associative array
-        if ($lower) {
-            $conf[strtolower($line[0])] = $line[1];
-        } else {
-            $conf[$line[0]] = $line[1];
-        }
-    }
-
-    return $conf;
+    return ConfigReader::parseLines($lines, $lower);
 }
 
 /**
@@ -247,11 +158,7 @@ function linesToHash($lines, $lower = false)
  */
 function confToHash($file, $lower = false)
 {
-    $conf = [];
-    $lines = @file($file);
-    if (!$lines) return $conf;
-
-    return linesToHash($lines, $lower);
+    return ConfigReader::readHash($file, $lower);
 }
 
 /**
@@ -263,15 +170,7 @@ function confToHash($file, $lower = false)
  */
 function jsonToArray($file)
 {
-    $json = file_get_contents($file);
-
-    $conf = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-
-    if ($conf === null) {
-        return [];
-    }
-
-    return $conf;
+    return ConfigReader::readJson($file);
 }
 
 /**
@@ -291,23 +190,7 @@ function jsonToArray($file)
  */
 function retrieveConfig($type, $fn, $params = null, $combine = 'array_merge')
 {
-    global $config_cascade;
-
-    if (!is_array($params)) $params = [];
-
-    $combined = [];
-    if (!is_array($config_cascade[$type])) trigger_error('Missing config cascade for "' . $type . '"', E_USER_WARNING);
-    foreach (['default', 'local', 'protected'] as $config_group) {
-        if (empty($config_cascade[$type][$config_group])) continue;
-        foreach ($config_cascade[$type][$config_group] as $file) {
-            if (file_exists($file)) {
-                $config = call_user_func_array($fn, array_merge([$file], $params));
-                $combined = $combine($combined, $config);
-            }
-        }
-    }
-
-    return $combined;
+    return ConfigCascade::retrieve($type, $fn, $params, $combine);
 }
 
 /**
@@ -320,16 +203,7 @@ function retrieveConfig($type, $fn, $params = null, $combine = 'array_merge')
  */
 function getConfigFiles($type)
 {
-    global $config_cascade;
-    $files = [];
-
-    if (!is_array($config_cascade[$type])) trigger_error('Missing config cascade for "' . $type . '"', E_USER_WARNING);
-    foreach (['default', 'local', 'protected'] as $config_group) {
-        if (empty($config_cascade[$type][$config_group])) continue;
-        $files = array_merge($files, $config_cascade[$type][$config_group]);
-    }
-
-    return $files;
+    return ConfigCascade::getFiles($type);
 }
 
 /**
@@ -341,46 +215,7 @@ function getConfigFiles($type)
  */
 function actionOK($action)
 {
-    static $disabled = null;
-    if (is_null($disabled) || defined('SIMPLE_TEST')) {
-        global $conf;
-        /** @var AuthPlugin $auth */
-        global $auth;
-
-        // prepare disabled actions array and handle legacy options
-        $disabled = explode(',', $conf['disableactions']);
-        $disabled = array_map(trim(...), $disabled);
-        if (
-            (isset($conf['openregister']) && !$conf['openregister']) || !$auth instanceof AuthPlugin
-            || !$auth->canDo('addUser')
-        ) {
-            $disabled[] = 'register';
-        }
-        if (
-            (isset($conf['resendpasswd']) && !$conf['resendpasswd']) || !$auth instanceof AuthPlugin
-            || !$auth->canDo('modPass')
-        ) {
-            $disabled[] = 'resendpwd';
-        }
-        if ((isset($conf['subscribers']) && !$conf['subscribers']) || !$auth instanceof AuthPlugin) {
-            $disabled[] = 'subscribe';
-        }
-        if (!$auth instanceof AuthPlugin || !$auth->canDo('Profile')) {
-            $disabled[] = 'profile';
-        }
-        if (!$auth instanceof AuthPlugin || !$auth->canDo('delUser')) {
-            $disabled[] = 'profile_delete';
-        }
-        if (!$auth instanceof AuthPlugin) {
-            $disabled[] = 'login';
-        }
-        if (!$auth instanceof AuthPlugin || !$auth->canDo('logout')) {
-            $disabled[] = 'logout';
-        }
-        $disabled = array_unique($disabled);
-    }
-
-    return !in_array($action, $disabled);
+    return ActionCheck::isEnabled($action);
 }
 
 /**
@@ -394,31 +229,7 @@ function actionOK($action)
  */
 function useHeading($linktype)
 {
-    static $useHeading = null;
-    if (defined('DOKU_UNITTEST')) $useHeading = null; // don't cache during unit tests
-
-    if (is_null($useHeading)) {
-        global $conf;
-
-        if (!empty($conf['useheading'])) {
-            switch ($conf['useheading']) {
-                case 'content':
-                    $useHeading['content'] = true;
-                    break;
-
-                case 'navigation':
-                    $useHeading['navigation'] = true;
-                    break;
-                default:
-                    $useHeading['content'] = true;
-                    $useHeading['navigation'] = true;
-            }
-        } else {
-            $useHeading = [];
-        }
-    }
-
-    return (!empty($useHeading[$linktype]));
+    return HeadingLinks::isEnabled($linktype);
 }
 
 /**
@@ -430,11 +241,7 @@ function useHeading($linktype)
  */
 function conf_encodeString($str, $code)
 {
-    return match ($code) {
-        'base64' => '<b>' . base64_encode($str),
-        'uuencode' => '<u>' . convert_uuencode($str),
-        default => $str,
-    };
+    return Obfuscation::encode($str, $code);
 }
 /**
  * return obscured data as plain text
@@ -444,12 +251,7 @@ function conf_encodeString($str, $code)
  */
 function conf_decodeString($str)
 {
-    return match (substr($str, 0, 3)) {
-        '<b>' => base64_decode(substr($str, 3)),
-        '<u>' => convert_uudecode(substr($str, 3)),
-        // not encoded (or unknown)
-        default => $str,
-    };
+    return Obfuscation::decode($str);
 }
 
 /**
@@ -462,17 +264,6 @@ function conf_decodeString($str)
  */
 function array_merge_with_removal($current, $new)
 {
-    foreach ($new as $val) {
-        if (str_starts_with($val, DOKU_CONF_NEGATION)) {
-            $idx = array_search(trim(substr($val, 1)), $current);
-            if ($idx !== false) {
-                unset($current[$idx]);
-            }
-        } else {
-            $current[] = trim($val);
-        }
-    }
-
-    return array_slice($current, 0);
+    return ConfigReader::mergeWithRemoval($current, $new);
 }
 //Setup VIM: ex: et ts=4 :
