@@ -47,6 +47,8 @@ class UserDataCache
     /**
      * Get the data of a user, from the cache or from the auth plugin
      *
+     * The data never contains the password or its hash, even when the auth plugin returns it.
+     *
      * @param string $login the login name, cleaned with User::cleanLogin()
      * @param bool $requireGroups true when the result must contain the groups of the user
      * @return array|false the user data, false for an unknown user or without an auth plugin
@@ -70,6 +72,8 @@ class UserDataCache
 
         $data = $auth->getUserData($login, $requireGroups);
         $data = is_array($data) ? $data : false;
+        // some backends, such as authplain, add the password hash, which must not get into files
+        if ($data) unset($data['pass']);
 
         $entry = [
             'data' => $data,
