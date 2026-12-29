@@ -1335,6 +1335,288 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/ChangeLog/RevisionInfo.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\Compressor\\:\\:commentCallback\\(\\) has parameter \\$matches with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/Compressor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\Compressor\\:\\:oneLineCommentCallback\\(\\) has parameter \\$matches with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/Compressor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/Compressor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$offset of function stripos expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/Compressor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$offset of function strpos expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/Compressor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 11,
+	'path' => __DIR__ . '/../inc/Css/Compressor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace_callback expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Css/Compressor.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\CssFile\\:\\:__construct\\(\\) has parameter \\$file with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\CssFile\\:\\:load\\(\\) should return string but returns bool\\|string\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\CssFile\\:\\:load\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\CssFile\\:\\:replacements\\(\\) has parameter \\$match with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(non\\-empty\\-string\\|false\\)\\: mixed\\)\\|null, Closure\\(string\\)\\: string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace_callback expects array\\<float\\|int\\|string\\>\\|string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace_callback expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\Css\\\\CssFile\\:\\:\\$filepath has no type specified\\.$#',
+	'identifier' => 'missingType.property',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\Css\\\\CssFile\\:\\:\\$location has no type specified\\.$#',
+	'identifier' => 'missingType.property',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\Css\\\\CssFile\\:\\:\\$relative_path has no type specified\\.$#',
+	'identifier' => 'missingType.property',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/CssFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\LessCompiler\\:\\:applyStyle\\(\\) has parameter \\$replacements with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/LessCompiler.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset float\\<0\\.0, max\\>\\|int\\<0, max\\> might not exist on non\\-empty\\-list\\<string\\>\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/LessCompiler.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Possibly invalid array key type float\\|int\\<0, max\\>\\.$#',
+	'identifier' => 'offsetAccess.invalidOffset',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/LessCompiler.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \' END \' and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'/\\* START \' and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between mixed and \' \\{\' results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'encapsulate\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'encapsulationPrefix\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'files\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'mediatype\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:dataUri\\(\\) has parameter \\$match with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:defaultStyles\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:fileTypes\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:fileWrapper\\(\\) has parameter \\$files with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:fileWrapper\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:interwiki\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:out\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Css\\\\StyleSheet\\:\\:pluginStyles\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$array of function array_keys expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$location of method dokuwiki\\\\Css\\\\CssFile\\:\\:load\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$path of function fullpath expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$search of function str_replace expects array\\<string\\>\\|string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function base64_encode expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$text of function stripsourcemaps expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$content of function http_cached_finish expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\.\\.\\.\\$arrays of function array_merge expects array, list\\<string\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, int\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Possibly invalid array key type mixed\\.$#',
+	'identifier' => 'offsetAccess.invalidOffset',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Css/StyleSheet.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \' \' and mixed results in an error\\.$#',
 	'identifier' => 'binaryOp.invalid',
 	'count' => 1,
@@ -17701,278 +17983,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../install.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \' END \' and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'/\\* START \' and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between mixed and \' \\{\' results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'encapsulate\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'encapsulationPrefix\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'files\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'mediatype\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function css_applystyle\\(\\) has parameter \\$replacements with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_comment_cb\\(\\) has parameter \\$matches with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_datauri\\(\\) has parameter \\$match with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_defaultstyles\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_filetypes\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_filewrapper\\(\\) has parameter \\$files with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_filewrapper\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_interwiki\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_onelinecomment_cb\\(\\) has parameter \\$matches with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_out\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function css_pluginstyles\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method DokuCssFile\\:\\:__construct\\(\\) has parameter \\$file with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method DokuCssFile\\:\\:load\\(\\) should return string but returns bool\\|string\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method DokuCssFile\\:\\:load\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method DokuCssFile\\:\\:replacements\\(\\) has parameter \\$match with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Offset float\\<0\\.0, max\\>\\|int\\<0, max\\> might not exist on non\\-empty\\-list\\<string\\>\\.$#',
-	'identifier' => 'offsetAccess.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$array of function array_keys expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(non\\-empty\\-string\\|false\\)\\: mixed\\)\\|null, Closure\\(string\\)\\: string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function css_loadfile expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$path of function fullpath expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$search of function str_replace expects array\\<string\\>\\|string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function base64_encode expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$text of function stripsourcemaps expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$content of function http_cached_finish expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$location of function css_loadfile expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$offset of function stripos expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$offset of function strpos expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, int\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 11,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace_callback expects array\\<float\\|int\\|string\\>\\|string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace_callback expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 4,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Possibly invalid array key type float\\|int\\<0, max\\>\\.$#',
-	'identifier' => 'offsetAccess.invalidOffset',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Possibly invalid array key type mixed\\.$#',
-	'identifier' => 'offsetAccess.invalidOffset',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property DokuCssFile\\:\\:\\$filepath has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property DokuCssFile\\:\\:\\$location has no type specified\\.$#',
-	'identifier' => 'missingType.property',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/exe/css.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property DokuCssFile\\:\\:\\$relative_path has no type specified\\.$#',
-	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../lib/exe/css.php',
 ];
