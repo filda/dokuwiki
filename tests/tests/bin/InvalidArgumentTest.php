@@ -19,6 +19,9 @@ class InvalidArgumentTest extends DokuWikiTest
         return [
             'unknown renderer' => ['render.php', ['--renderer', 'nope'], 'No such renderer nope'],
             'unknown namespace' => ['wantedpages.php', ['nope'], 'Unable to read directory'],
+            'unknown plugin' => ['plugin.php', ['nope'], 'Command nope not found.'],
+            'unknown option of the indexer' => ['indexer.php', ['--nope'], "No such option 'nope'"],
+            'unknown option of striplangs' => ['striplangs.php', ['--nope'], "No such option 'nope'"],
         ];
     }
 

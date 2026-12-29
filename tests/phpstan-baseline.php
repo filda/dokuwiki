@@ -260,178 +260,178 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../bin/gittool.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method IndexerCLI\\:\\:clearindex\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\IndexerCommand\\:\\:clearindex\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/indexer.php',
+	'path' => __DIR__ . '/../inc/Cli/IndexerCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method IndexerCLI\\:\\:index\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\IndexerCommand\\:\\:index\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/indexer.php',
+	'path' => __DIR__ . '/../inc/Cli/IndexerCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method IndexerCLI\\:\\:update\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\IndexerCommand\\:\\:update\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/indexer.php',
+	'path' => __DIR__ . '/../inc/Cli/IndexerCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#3 \\$func of function search expects Callback, string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/indexer.php',
+	'path' => __DIR__ . '/../inc/Cli/IndexerCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property IndexerCLI\\:\\:\\$clear has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Cli\\\\IndexerCommand\\:\\:\\$clear has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/indexer.php',
+	'path' => __DIR__ . '/../inc/Cli/IndexerCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property IndexerCLI\\:\\:\\$quiet has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Cli\\\\IndexerCommand\\:\\:\\$quiet has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/indexer.php',
+	'path' => __DIR__ . '/../inc/Cli/IndexerCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method PluginCLI\\:\\:listPlugins\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\PluginCommand\\:\\:listPlugins\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/plugin.php',
+	'path' => __DIR__ . '/../inc/Cli/PluginCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method PluginCLI\\:\\:loadPlugin\\(\\) should return dokuwiki\\\\Extension\\\\CLIPlugin\\|null but returns object\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\PluginCommand\\:\\:loadPlugin\\(\\) should return dokuwiki\\\\Extension\\\\CLIPlugin\\|null but returns object\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/plugin.php',
+	'path' => __DIR__ . '/../inc/Cli/PluginCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$columns of method splitbrain\\\\phpcli\\\\TableFormatter\\:\\:format\\(\\) expects array\\<int\\>, array\\<int, int\\|string\\> given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/plugin.php',
+	'path' => __DIR__ . '/../inc/Cli/PluginCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$mode of function p_render expects string, array\\<string\\>\\|bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/render.php',
+	'path' => __DIR__ . '/../inc/Cli/RenderCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Part \\$renderer \\(array\\<string\\>\\|bool\\|string\\) of encapsed string cannot be cast to string\\.$#',
 	'identifier' => 'encapsedStringPart.nonString',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/render.php',
+	'path' => __DIR__ . '/../inc/Cli/RenderCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot call method close\\(\\) on Directory\\|false\\.$#',
 	'identifier' => 'method.nonObject',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot call method read\\(\\) on Directory\\|false\\.$#',
 	'identifier' => 'method.nonObject',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method StripLangsCLI\\:\\:processExtensions\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\StripLangsCommand\\:\\:processExtensions\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method StripLangsCLI\\:\\:processExtensions\\(\\) has parameter \\$keep_langs with no value type specified in iterable type array\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\StripLangsCommand\\:\\:processExtensions\\(\\) has parameter \\$keep_langs with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method StripLangsCLI\\:\\:stripDirLangs\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\StripLangsCommand\\:\\:stripDirLangs\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method StripLangsCLI\\:\\:stripDirLangs\\(\\) has parameter \\$keep_langs with no value type specified in iterable type array\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\StripLangsCommand\\:\\:stripDirLangs\\(\\) has parameter \\$keep_langs with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$path of method StripLangsCLI\\:\\:processExtensions\\(\\) expects string, string\\|false given\\.$#',
+	'message' => '#^Parameter \\#1 \\$path of method dokuwiki\\\\Cli\\\\StripLangsCommand\\:\\:processExtensions\\(\\) expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 2,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$path of method StripLangsCLI\\:\\:stripDirLangs\\(\\) expects string, string\\|false given\\.$#',
+	'message' => '#^Parameter \\#1 \\$path of method dokuwiki\\\\Cli\\\\StripLangsCommand\\:\\:stripDirLangs\\(\\) expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$string of function explode expects string, array\\<string\\>\\|string\\|true given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/striplangs.php',
+	'path' => __DIR__ . '/../inc/Cli/StripLangsCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method WantedPagesCLI\\:\\:getPages\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\WantedPagesCommand\\:\\:getPages\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method WantedPagesCLI\\:\\:internalLinks\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\WantedPagesCommand\\:\\:internalLinks\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method WantedPagesCLI\\:\\:internalLinks\\(\\) has parameter \\$page with no value type specified in iterable type array\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\WantedPagesCommand\\:\\:internalLinks\\(\\) has parameter \\$page with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$dir_handle of function closedir expects resource\\|null, resource\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$dir_handle of function readdir expects resource\\|null, resource\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$text of function p_get_instructions expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property WantedPagesCLI\\:\\:\\$result has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Cli\\\\WantedPagesCommand\\:\\:\\$result has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property WantedPagesCLI\\:\\:\\$skip has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Cli\\\\WantedPagesCommand\\:\\:\\$skip has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property WantedPagesCLI\\:\\:\\$sort has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Cli\\\\WantedPagesCommand\\:\\:\\$sort has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/wantedpages.php',
+	'path' => __DIR__ . '/../inc/Cli/WantedPagesCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset 0 on mixed\\.$#',
