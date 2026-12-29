@@ -474,6 +474,32 @@ class AdminTest extends DokuWikiTest
         );
     }
 
+    /**
+     * The backend decides which characters a user name may contain
+     */
+    public function testEditAndModifyUserWithSpecialCharacters(): void
+    {
+        global $auth;
+        $auth = new AuthRecordingPlugin(['getUsers' => true, 'UserMod' => true, 'modName' => true]);
+        foreach (['bob', 'ext/bob', 'ext:bob'] as $user) {
+            $auth->users[$user] = [
+                'pass' => 'secret', 'name' => "Name of $user", 'mail' => 'bob@example.com', 'grps' => ['user'],
+            ];
+        }
+
+        foreach (['ext/bob', 'ext:bob'] as $user) {
+            $html = $this->html($this->request(['fn' => ['edit' => [$user => '1']]]));
+            $this->assertStringContainsString('name="userid_old"  value="' . $user . '"', $html);
+            $this->assertStringContainsString('value="Name of ' . $user . '"', $html);
+
+            $auth->calls = [];
+            $this->request([
+                'fn' => ['modify' => ''], 'userid_old' => $user, 'userid' => $user, 'username' => 'Bob',
+            ]);
+            $this->assertSame([['modify', [$user, ['name' => 'Bob']]]], $auth->calls);
+        }
+    }
+
     public function testEditUnknownUser(): void
     {
         $html = $this->html($this->request(['fn' => ['edit' => ['nobody' => '1']]]));
