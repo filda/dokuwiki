@@ -1,0 +1,4 @@
+====== numberof ======
+
+  * Pages: {{NUMBEROFPAGES>extensions}}
+  * Media: {{NUMBEROFMEDIAS>extensions|nosub}}

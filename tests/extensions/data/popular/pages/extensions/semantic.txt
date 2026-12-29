@@ -1,0 +1,5 @@
+====== semantic ======
+
+The plugin describes this page in the HTML head, with its first image:
+
+{{extensions:diagram.svg}}

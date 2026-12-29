@@ -29,21 +29,25 @@ const rendered: Record<string, string> = {
     gallery: '.plugin-gallery .gallery-image',
     hidden: '.hiddenGlobal',
     include: '.plugin_include_content .plugin_note',
+    indexmenu: '.dtree a[href*="extensions"]', // built by its JavaScript
     mathjax: '.MathJax_CHTML', // MathJax 2.7 from the CDN, the plugin's default
     menu: '.menuitem',
     mermaid: '.mermaid svg',
     navi: '.plugin__navi a',
     note: '.plugin_note',
     nspages: '.nspagesul a',
+    numberof: '.li:text-matches("Pages: [1-9]")',
     orphanswanted: 'div.level1 table.inline',
     pagehere: '.plugin_pagehere',
     pagelist: 'table.pagelist',
     popupviewer: 'a.popupviewer',
     pagequery: '.pagequery a[href*="extensions"]',
+    redirect: '#redirect_target', // tests/extensions/conf/redirect.conf
     s5: 'a[href*="do=export_s5"]',
     statdisplay: 'table.inline',
     svgembed: 'object[data*="circle.svg"]',
     tag: 'div.tags a + a, .plgn__pglist a',
+    templater: '.templater strong:text-is("Ada Lovelace")',
     todo: '.todo .todocheckbox',
     wrap: '.plugin_wrap',
     yearbox: '.yr-header',
@@ -56,6 +60,11 @@ const scripts: Record<string, string> = {
     shortcutkey: 'key_nsrandom',
 };
 
+// Plugins that only add to the HTML head.
+const head: Record<string, string> = {
+    semantic: 'script[type="application/ld+json"]',
+};
+
 // Admin pages: page name => what the plugin puts on it. They are only opened, nothing is submitted.
 const admin: Record<string, Record<string, string>> = {
     advanced: {
@@ -65,6 +74,7 @@ const admin: Record<string, Record<string, string>> = {
     },
     loadskin: { loadskin: '#plugin__loadskin' },
     move: { move_main: '.plugin_move_form, #plugin_move__progress' }, // progress while deeper.spec.ts moves pages
+    redirect: { redirect: 'textarea[name="redirdata"]' },
     searchindex: { searchindex: '#plugin__searchindex' },
     searchstats: { searchstats: '.plugin_searchstats_chart' },
     upgrade: { upgrade: '#plugin__upgrade' },
@@ -72,13 +82,13 @@ const admin: Record<string, Record<string, string>> = {
 
 // Raw syntax that must not survive rendering.
 const RAW =
-    /<\/?(box|note|WRAP|wrap|todo|columns|newcolumn|blockquote|nspages|pagelist|hidden|menu|acmenu|mermaid|diagram|alert|panel)[\s>|]|~~[A-Z]+[^~]*~~|\{\{(NEWPAGE|tag>|topic>|gallery>|page>|navi>|pagehere|pagequery>|filelist>|backlinks>|yearbox>|statdisplay>|drawio>)/;
+    /<\/?(box|note|WRAP|wrap|todo|columns|newcolumn|blockquote|nspages|pagelist|hidden|menu|acmenu|mermaid|diagram|alert|panel)[\s>|]|~~[A-Z]+[^~]*~~|\{\{(NEWPAGE|NUMBEROF|indexmenu>|template>|tag>|topic>|gallery>|page>|navi>|pagehere|pagequery>|filelist>|backlinks>|yearbox>|statdisplay>|drawio>)/;
 
 for (const ext of extensions.filter((e) => e.type === 'plugin')) {
     test(`plugin ${ext.name}`, async ({ page, request }) => {
         const { name } = ext;
         expect(
-            name in rendered || name in scripts || name in admin || name === 'mcp',
+            name in rendered || name in scripts || name in head || name in admin || name === 'mcp',
             `${name} has no check, add one to smoke.spec.ts`,
         ).toBe(true);
 
@@ -122,6 +132,13 @@ for (const ext of extensions.filter((e) => e.type === 'plugin')) {
                     problems.push(`PDF export has type ${type}`);
                 }
             }
+            if (name === 'diagrams' || name === 'templater') {
+                // their known error comes from the instructions cached by the indexer, a purge must get rid of it
+                await page.goto(`/doku.php?id=extensions:${name}&purge=true`);
+                await expect(page.locator(`div.page ${rendered[name]}`).first())
+                    .toBeAttached()
+                    .catch(() => problems.push('no output even after a purge'));
+            }
             if (goneErrors().length) {
                 // Another test or the indexer may have filled the cache and got the errors. Only when needed,
                 // because a purge also hides errors that come from the instructions the indexer cached.
@@ -135,6 +152,12 @@ for (const ext of extensions.filter((e) => e.type === 'plugin')) {
             }
             await login(page);
             await page.goto('/doku.php?id=playground:playground&do=edit');
+        }
+        if (name in head) {
+            await page.goto(`/doku.php?id=extensions:${name}`);
+            await expect(page.locator(`head ${head[name]}`))
+                .toBeAttached()
+                .catch(() => problems.push(`missing in head: ${head[name]}`));
         }
         if (name in admin) {
             // loadskin's known error needs an anonymous visitor, searchstats a search to count
