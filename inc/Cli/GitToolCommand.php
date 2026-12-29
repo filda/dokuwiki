@@ -15,12 +15,22 @@ use splitbrain\phpcli\Options;
 class GitToolCommand extends CLI
 {
     /**
-     * Register options and arguments on the given $options object
-     *
-     * @param Options $options
-     * @return void
+     * @param string $rootDir directory of the DokuWiki install, with a trailing slash like the others
+     * @param string $pluginDir
+     * @param string $templateDir directory with all templates
+     * @param bool $autocatch
      */
-    protected function setup(Options $options)
+    public function __construct(
+        protected readonly string $rootDir,
+        protected readonly string $pluginDir,
+        protected readonly string $templateDir,
+        bool $autocatch = true
+    ) {
+        parent::__construct($autocatch);
+    }
+
+    /** @inheritdoc */
+    protected function setup(Options $options): void
     {
         $options->setHelp(
             "Manage git repositories for DokuWiki and its plugins and templates.\n\n" .
@@ -49,7 +59,7 @@ class GitToolCommand extends CLI
         $options->registerOption(
             'prefer-https',
             'Prefer HTTPS over SSH for cloning (default: try SSH first, fallback to HTTPS)',
-            false,
+            null,
             false,
             'clone'
         );
@@ -68,7 +78,7 @@ class GitToolCommand extends CLI
         $options->registerOption(
             'prefer-https',
             'Prefer HTTPS over SSH for cloning (default: try SSH first, fallback to HTTPS)',
-            false,
+            null,
             false,
             'install'
         );
@@ -85,29 +95,24 @@ class GitToolCommand extends CLI
         );
     }
 
-    /**
-     * Your main program
-     *
-     * Arguments and options have been parsed when this is run
-     *
-     * @param Options $options
-     * @return void
-     */
-    protected function main(Options $options)
+    /** @inheritdoc */
+    protected function main(Options $options): void
     {
         $command = $options->getCmd();
         $args = $options->getArgs();
-        if (!$command) $command = array_shift($args);
+        if (!$command) {
+            $command = (string)array_shift($args);
+        }
 
         switch ($command) {
             case '':
                 echo $options->help();
                 break;
             case 'clone':
-                $this->cmdClone($args, $options->getOpt('prefer-https'));
+                $this->cmdClone($args, (bool)$options->getOpt('prefer-https'));
                 break;
             case 'install':
-                $this->cmdInstall($args, $options->getOpt('prefer-https'));
+                $this->cmdInstall($args, (bool)$options->getOpt('prefer-https'));
                 break;
             case 'repo':
             case 'repos':
@@ -121,10 +126,10 @@ class GitToolCommand extends CLI
     /**
      * Tries to install the given extensions using git clone
      *
-     * @param array $extensions
+     * @param string[] $extensions
      * @param bool $preferHttps
      */
-    public function cmdClone($extensions, $preferHttps = false)
+    public function cmdClone(array $extensions, bool $preferHttps = false): void
     {
         $errors = [];
         $succeeded = [];
@@ -143,17 +148,21 @@ class GitToolCommand extends CLI
         }
 
         echo "\n";
-        if ($succeeded) $this->success('successfully cloned the following extensions: ' . implode(', ', $succeeded));
-        if ($errors) $this->error('failed to clone the following extensions: ' . implode(', ', $errors));
+        if ($succeeded) {
+            $this->success('successfully cloned the following extensions: ' . implode(', ', $succeeded));
+        }
+        if ($errors) {
+            $this->error('failed to clone the following extensions: ' . implode(', ', $errors));
+        }
     }
 
     /**
      * Tries to install the given extensions using git clone with fallback to install
      *
-     * @param array $extensions
+     * @param string[] $extensions
      * @param bool $preferHttps
      */
-    public function cmdInstall($extensions, $preferHttps = false)
+    public function cmdInstall(array $extensions, bool $preferHttps = false): void
     {
         $errors = [];
         $succeeded = [];
@@ -165,9 +174,8 @@ class GitToolCommand extends CLI
                 $this->info("could not find a repository for $ext");
 
                 try {
-                    $installer = new Installer();
                     $this->info("installing $ext via download");
-                    $installer->installFromId($ext);
+                    $this->download($ext);
                     $this->success("installed $ext via download");
                     $succeeded[] = $ext;
                 } catch (\Exception) {
@@ -182,17 +190,21 @@ class GitToolCommand extends CLI
         }
 
         echo "\n";
-        if ($succeeded) $this->success('successfully installed the following extensions: ' . implode(', ', $succeeded));
-        if ($errors) $this->error('failed to install the following extensions: ' . implode(', ', $errors));
+        if ($succeeded) {
+            $this->success('successfully installed the following extensions: ' . implode(', ', $succeeded));
+        }
+        if ($errors) {
+            $this->error('failed to install the following extensions: ' . implode(', ', $errors));
+        }
     }
 
     /**
      * Executes the given git command in every repository
      *
-     * @param $cmd
-     * @param $arg
+     * @param string $cmd
+     * @param string[] $arg
      */
-    public function cmdGit($cmd, $arg)
+    public function cmdGit(string $cmd, array $arg): void
     {
         $repos = $this->findRepos();
 
@@ -201,16 +213,13 @@ class GitToolCommand extends CLI
         $shell = implode(' ', $shell);
 
         foreach ($repos as $repo) {
-            if (!@chdir($repo)) {
+            if (!is_executable($repo) || !chdir($repo)) {
                 $this->error("Could not change into $repo");
                 continue;
             }
 
             $this->info("executing $shell in $repo");
-            $ret = 0;
-            system($shell, $ret);
-
-            if ($ret == 0) {
+            if ($this->runShell($shell) === 0) {
                 $this->success("git succeeded in $repo");
             } else {
                 $this->error("git failed in $repo");
@@ -221,7 +230,7 @@ class GitToolCommand extends CLI
     /**
      * Simply lists the repositories
      */
-    public function cmdRepos()
+    public function cmdRepos(): void
     {
         $repos = $this->findRepos();
         foreach ($repos as $repo) {
@@ -237,12 +246,12 @@ class GitToolCommand extends CLI
      * @param bool $preferHttps
      * @return bool
      */
-    private function cloneExtension($ext, $repo, $preferHttps = false)
+    private function cloneExtension(string $ext, string $repo, bool $preferHttps): bool
     {
         if (str_starts_with($ext, 'template:')) {
-            $target = fullpath(tpl_incdir() . '../' . substr($ext, 9));
+            $target = $this->templateDir . substr($ext, 9);
         } else {
-            $target = DOKU_PLUGIN . $ext;
+            $target = $this->pluginDir . $ext;
         }
 
         $ret = -1;
@@ -251,14 +260,16 @@ class GitToolCommand extends CLI
         if (!$preferHttps) {
             $sshUrl = $this->httpsToSshUrl($repo);
             $this->info("cloning $ext from $sshUrl");
-            system('git clone ' . escapeshellarg($sshUrl) . ' ' . escapeshellarg((string)$target), $ret);
-            if ($ret !== 0) $this->info("SSH clone failed, trying HTTPS: $repo");
+            $ret = $this->runShell('git clone ' . escapeshellarg($sshUrl) . ' ' . escapeshellarg($target));
+            if ($ret !== 0) {
+                $this->info("SSH clone failed, trying HTTPS: $repo");
+            }
         }
 
         // try HTTPS clone
         if ($ret !== 0) {
             $this->info("cloning $ext from $repo");
-            system('git clone ' . escapeshellarg($repo) . ' ' . escapeshellarg((string)$target), $ret);
+            $ret = $this->runShell('git clone ' . escapeshellarg($repo) . ' ' . escapeshellarg($target));
         }
 
         if ($ret === 0) {
@@ -274,7 +285,7 @@ class GitToolCommand extends CLI
      *
      * @return string
      */
-    private function httpsToSshUrl($url)
+    private function httpsToSshUrl(string $url): string
     {
         if (preg_match('/(github\.com|bitbucket\.org|gitorious\.org)\/([^\/]+)\/([^\/]+)/i', $url, $m)) {
             $host = $m[1];
@@ -290,15 +301,15 @@ class GitToolCommand extends CLI
      *
      * Looks in root, template and plugin directories only.
      *
-     * @return array
+     * @return string[]
      */
-    private function findRepos()
+    private function findRepos(): array
     {
         $this->info('Looking for .git directories');
         $data = array_merge(
-            glob(DOKU_INC . '.git', GLOB_ONLYDIR),
-            glob(DOKU_PLUGIN . '*/.git', GLOB_ONLYDIR),
-            glob(fullpath(tpl_incdir() . '../') . '/*/.git', GLOB_ONLYDIR)
+            glob($this->rootDir . '.git', GLOB_ONLYDIR) ?: [],
+            glob($this->pluginDir . '*/.git', GLOB_ONLYDIR) ?: [],
+            glob($this->templateDir . '*/.git', GLOB_ONLYDIR) ?: []
         );
 
         if (!$data) {
@@ -306,8 +317,7 @@ class GitToolCommand extends CLI
         } else {
             $this->success('Found ' . count($data) . ' .git directories');
         }
-        $data = array_map(fullpath(...), array_map(dirname(...), $data));
-        return $data;
+        return array_map(static fn(string $dir): string => (string)fullpath(dirname($dir)), $data);
     }
 
     /**
@@ -316,12 +326,14 @@ class GitToolCommand extends CLI
      * @param string $extensionId
      * @return false|string
      */
-    private function getSourceRepo($extensionId)
+    private function getSourceRepo(string $extensionId): false|string
     {
         $extension = Extension::createFromId($extensionId);
 
         $repourl = $extension->getSourcerepoURL();
-        if (!$repourl) return false;
+        if (!$repourl) {
+            return false;
+        }
 
         // match github repos
         if (preg_match('/github\.com\/([^\/]+)\/([^\/]+)/i', $repourl, $m)) {
@@ -333,8 +345,7 @@ class GitToolCommand extends CLI
         // match gitorious repos
         if (preg_match('/gitorious.org\/([^\/]+)\/([^\/]+)?/i', $repourl, $m)) {
             $user = $m[1];
-            $repo = $m[2];
-            if (!$repo) $repo = $user;
+            $repo = $m[2] ?? $user;
 
             return 'https://git.gitorious.org/' . $user . '/' . $repo . '.git';
         }
@@ -347,5 +358,26 @@ class GitToolCommand extends CLI
         }
 
         return false;
+    }
+
+    /**
+     * Install the extension without git
+     *
+     * @throws \Exception
+     */
+    protected function download(string $ext): void
+    {
+        (new Installer())->installFromId($ext);
+    }
+
+    /**
+     * Run a shell command and pass its output through
+     *
+     * @return int exit code
+     */
+    protected function runShell(string $command): int
+    {
+        system($command, $exitCode);
+        return $exitCode;
     }
 }
