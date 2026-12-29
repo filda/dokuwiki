@@ -1,0 +1,2 @@
+Hello **@name@**!
+<noinclude>Template for [[extensions:templater]].</noinclude>

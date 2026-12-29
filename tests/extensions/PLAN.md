@@ -4,7 +4,7 @@ As of 2026-12-18. Of the 40 plugins we use, 10 are bundled and 30 are external. 
 
 Plugins and templates together are called [extensions](https://www.dokuwiki.org/extensions) in DokuWiki (hence the [Extension Manager](https://www.dokuwiki.org/plugin:extension)), so files, the volume and the service use that name.
 
-There are two sets, each in its own `wiki-e2e`: `primary` (the plugins and templates we use) and `popular` (20 popular, maintained plugins we don't use: Mort-compatible, updated within two years, no database, no extra binaries, no specific template; CDN JavaScript is fine). The second set warns early when core changes break plugins in general.
+There are two sets, each in its own `wiki-e2e`: `primary` (the plugins and templates we use) and `popular` (25 popular, maintained plugins we don't use: Mort-compatible, updated within two years, no database, no extra binaries, no specific template; CDN JavaScript is fine). The second set warns early when core changes break plugins in general.
 
 ## What lives where
 

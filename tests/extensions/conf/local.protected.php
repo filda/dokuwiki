@@ -7,6 +7,9 @@ $conf['remoteuser'] = '';
 $conf['plugin']['filelist']['paths'] = '/usr/local/lib/dokuwiki/';
 $conf['plugin']['filelist']['extensions'] = 'php';
 $conf['plugin']['statdisplay']['accesslog'] = DOKU_INC . 'data/access.log';  // empty, from the popular set's data
+if (($_GET['id'] ?? '') === 'extensions:indexmenu') {
+    $conf['defer_js'] = 0;  // its tree is built by an inline script
+}
 
 // Each Playwright project picks its template with this request header.
 $e2eTemplate = $_SERVER['HTTP_X_E2E_TEMPLATE'] ?? '';

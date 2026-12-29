@@ -1,0 +1,3 @@
+====== redirect target ======
+
+[[extensions:redirect]] leads here, see ''tests/extensions/conf/redirect.conf''.

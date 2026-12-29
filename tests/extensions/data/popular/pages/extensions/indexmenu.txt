@@ -1,0 +1,3 @@
+====== indexmenu ======
+
+{{indexmenu>extensions#1|js navbar}}
