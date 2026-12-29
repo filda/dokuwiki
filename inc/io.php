@@ -33,7 +33,9 @@ use dokuwiki\Io\Writer;
  */
 function io_sweepNS($id, $basedir = 'datadir')
 {
-    return Namespaces::sweep($id, $basedir);
+    global $conf;
+    $types = ['datadir' => 'pages', 'mediadir' => 'media'];
+    return Namespaces::fromConfig()->sweep((string)$id, $conf[$basedir], $types[$basedir] ?? null);
 }
 
 /**
@@ -58,7 +60,7 @@ function io_sweepNS($id, $basedir = 'datadir')
  */
 function io_readWikiPage($file, $id, $rev = false)
 {
-    return Pages::read($file, $id, $rev);
+    return Pages::fromConfig()->read((string)$file, (string)$id, $rev ?: false);
 }
 
 /**
@@ -71,7 +73,7 @@ function io_readWikiPage($file, $id, $rev = false)
  */
 function _io_readWikiPage_action($data)
 {
-    return Pages::readAction($data);
+    return Pages::fromConfig()->readAction($data);
 }
 
 /**
@@ -91,7 +93,7 @@ function _io_readWikiPage_action($data)
  */
 function io_readFile($file, $clean = true)
 {
-    return Reader::read($file, $clean);
+    return Reader::read((string)$file, (bool)$clean);
 }
 
 /**
@@ -111,7 +113,7 @@ function io_readFile($file, $clean = true)
  */
 function gzfile_get_contents($file)
 {
-    return Reader::readGzip($file);
+    return Reader::readGzip((string)$file);
 }
 
 /**
@@ -126,7 +128,7 @@ function gzfile_get_contents($file)
  */
 function bzfile($file, $array = false)
 {
-    return Reader::readBzip2($file, $array);
+    return $array ? Reader::readBzip2Lines((string)$file) : Reader::readBzip2((string)$file);
 }
 
 /**
@@ -153,7 +155,7 @@ function bzfile($file, $array = false)
  */
 function io_writeWikiPage($file, $content, $id, $rev = false)
 {
-    return Pages::write($file, $content, $id, $rev);
+    return Pages::fromConfig()->write((string)$file, (string)$content, (string)$id, $rev ?: false);
 }
 
 /**
@@ -166,7 +168,7 @@ function io_writeWikiPage($file, $content, $id, $rev = false)
  */
 function _io_writeWikiPage_action($data)
 {
-    return Pages::writeAction($data);
+    return Pages::fromConfig()->writeAction($data);
 }
 
 /**
@@ -181,7 +183,7 @@ function _io_writeWikiPage_action($data)
  */
 function _io_saveFile($file, $content, $append)
 {
-    return Writer::write($file, $content, $append);
+    return Writer::fromConfig()->write((string)$file, (string)$content, (bool)$append);
 }
 
 /**
@@ -202,7 +204,7 @@ function _io_saveFile($file, $content, $append)
  */
 function io_saveFile($file, $content, $append = false)
 {
-    return Writer::save($file, $content, $append);
+    return Writer::fromConfig()->save((string)$file, (string)$content, (bool)$append);
 }
 
 /**
@@ -233,7 +235,13 @@ function io_saveFile($file, $content, $append = false)
  */
 function io_replaceInFile($file, $oldline, $newline, $regex = false, $maxlines = 0)
 {
-    return Writer::replaceLines($file, $oldline, $newline, $regex, $maxlines);
+    return Writer::fromConfig()->replaceLines(
+        (string)$file,
+        (string)$oldline,
+        (string)$newline,
+        (bool)$regex,
+        (int)$maxlines
+    );
 }
 
 /**
@@ -250,7 +258,7 @@ function io_replaceInFile($file, $oldline, $newline, $regex = false, $maxlines =
  */
 function io_deleteFromFile($file, $badline, $regex = false)
 {
-    return Writer::deleteLines($file, $badline, $regex);
+    return io_replaceInFile($file, $badline, '', $regex);
 }
 
 /**
@@ -268,7 +276,7 @@ function io_deleteFromFile($file, $badline, $regex = false)
  */
 function io_lock($file)
 {
-    Lock::acquire($file);
+    Lock::fromConfig()->acquire((string)$file);
 }
 
 /**
@@ -280,7 +288,7 @@ function io_lock($file)
  */
 function io_unlock($file)
 {
-    Lock::release($file);
+    Lock::fromConfig()->release((string)$file);
 }
 
 /**
@@ -298,7 +306,7 @@ function io_unlock($file)
  */
 function io_createNamespace($id, $ns_type = 'pages')
 {
-    Namespaces::create($id, $ns_type);
+    Namespaces::fromConfig()->create((string)$id, $ns_type);
 }
 
 /**
@@ -310,7 +318,7 @@ function io_createNamespace($id, $ns_type = 'pages')
  */
 function io_makeFileDir($file)
 {
-    Directories::createFor($file);
+    Directories::fromConfig()->createFor((string)$file);
 }
 
 /**
@@ -325,7 +333,7 @@ function io_makeFileDir($file)
  */
 function io_mkdir_p($target)
 {
-    return Directories::create($target);
+    return Directories::fromConfig()->create((string)$target);
 }
 
 /**
@@ -339,7 +347,7 @@ function io_mkdir_p($target)
  */
 function io_rmdir($path, $removefiles = false)
 {
-    return Directories::delete($path, $removefiles);
+    return is_string($path) && Directories::fromConfig()->delete($path, (bool)$removefiles);
 }
 
 /**
@@ -353,7 +361,8 @@ function io_rmdir($path, $removefiles = false)
  */
 function io_mktmpdir()
 {
-    return Directories::createTemporary();
+    global $conf;
+    return Directories::fromConfig()->createTemporary($conf['tmpdir']);
 }
 
 /**
@@ -380,7 +389,11 @@ function io_mktmpdir()
  */
 function io_download($url, $file, $useAttachment = false, $defaultName = '', $maxSize = 2_097_152)
 {
-    return Download::toFile($url, $file, $useAttachment, $defaultName, $maxSize);
+    $download = Download::fromConfig((int)$maxSize);
+    if ($useAttachment) {
+        return $download->toDirectory((string)$url, (string)$file, (string)$defaultName);
+    }
+    return $download->toFile((string)$url, (string)$file);
 }
 
 /**
@@ -395,7 +408,7 @@ function io_download($url, $file, $useAttachment = false, $defaultName = '', $ma
  */
 function io_rename($from, $to)
 {
-    return Writer::rename($from, $to);
+    return Writer::fromConfig()->rename((string)$from, (string)$to);
 }
 
 /**
@@ -411,7 +424,7 @@ function io_rename($from, $to)
  */
 function io_exec($cmd, $input, &$output)
 {
-    return Process::run($cmd, $input, $output);
+    return Process::run((string)$cmd, (string)$input, $output);
 }
 
 /**
@@ -431,7 +444,7 @@ function io_exec($cmd, $input, &$output)
  */
 function io_grep($file, $pattern, $max = 0, $backref = false)
 {
-    return Reader::grep($file, $pattern, $max, $backref);
+    return Reader::grep((string)$file, (string)$pattern, (int)$max, (bool)$backref);
 }
 
 
@@ -446,5 +459,5 @@ function io_grep($file, $pattern, $max = 0, $backref = false)
  */
 function io_getSizeFile($file)
 {
-    return Reader::getSize($file);
+    return Reader::getSize((string)$file);
 }

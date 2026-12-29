@@ -9,10 +9,21 @@ use dokuwiki\Extension\Event;
  */
 class Pages
 {
+    public function __construct(
+        protected readonly Writer $writer,
+        protected readonly Namespaces $namespaces
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(Writer::fromConfig(), Namespaces::fromConfig());
+    }
+
     /**
      * Used to read in a DokuWiki page from file, and send IO_WIKIPAGE_READ events.
      *
-     * Generates the action event which delegates to io_readFile().
+     * Generates the action event which delegates to Reader::read().
      * Action plugins are allowed to modify the page content in transit.
      * The file path should not be changed.
      *
@@ -25,31 +36,29 @@ class Pages
      * @param string $file filename
      * @param string $id page id
      * @param bool|int|string $rev revision timestamp
-     * @return string
+     * @return mixed the content, plugins can return anything
      *
      * @author Ben Coburn <btcoburn@silicodon.net>
      */
-    public static function read($file, $id, $rev = false)
+    public function read(string $file, string $id, bool|int|string $rev = false): mixed
     {
-        if (empty($rev)) {
-            $rev = false;
-        }
-        $data = [[$file, true], getNS($id), noNS($id), $rev];
-        return Event::createAndTrigger('IO_WIKIPAGE_READ', $data, [self::class, 'readAction'], false);
+        $data = [[$file, true], getNS($id), noNS($id), $rev ?: false];
+        return Event::createAndTrigger('IO_WIKIPAGE_READ', $data, $this->readAction(...), false);
     }
 
     /**
-     * Callback adapter for io_readFile().
+     * The default action of IO_WIKIPAGE_READ
      *
-     * @param array $data event data
-     * @return string
+     * @param mixed $data event data
      *
      * @author Ben Coburn <btcoburn@silicodon.net>
      */
-    public static function readAction($data)
+    public function readAction(mixed $data): string|false
     {
         if (is_array($data) && is_array($data[0]) && count($data[0]) === 2) {
-            return Reader::read(...$data[0]);
+            /** @var array{string, bool} $arguments */
+            $arguments = $data[0];
+            return Reader::read(...$arguments);
         }
         return ''; //callback error
     }
@@ -57,7 +66,7 @@ class Pages
     /**
      * Used to write out a DokuWiki page to file, and send IO_WIKIPAGE_WRITE events.
      *
-     * This generates an action event and delegates to io_saveFile().
+     * This generates an action event and delegates to Writer::save().
      * Action plugins are allowed to modify the page content in transit.
      * The file path should not be changed.
      * (The append parameter is set to false.)
@@ -72,40 +81,40 @@ class Pages
      * @param string $content
      * @param string $id page id
      * @param int|bool|string $rev timestamp of revision
-     * @return bool
+     * @return mixed true on success, plugins can return anything
      *
      * @author Ben Coburn <btcoburn@silicodon.net>
      */
-    public static function write($file, $content, $id, $rev = false)
+    public function write(string $file, string $content, string $id, bool|int|string $rev = false): mixed
     {
-        if (empty($rev)) {
-            $rev = false;
-        }
+        $rev = $rev ?: false;
         if ($rev === false) {
-            Namespaces::create($id); // create namespaces as needed
+            $this->namespaces->create($id); // create namespaces as needed
         }
         $data = [[$file, $content, false], getNS($id), noNS($id), $rev];
-        return Event::createAndTrigger('IO_WIKIPAGE_WRITE', $data, [self::class, 'writeAction'], false);
+        return Event::createAndTrigger('IO_WIKIPAGE_WRITE', $data, $this->writeAction(...), false);
     }
 
     /**
-     * Callback adapter for io_saveFile().
+     * The default action of IO_WIKIPAGE_WRITE
      *
-     * @param array $data event data
-     * @return bool
+     * @param mixed $data event data
      *
      * @author Ben Coburn <btcoburn@silicodon.net>
      */
-    public static function writeAction($data)
+    public function writeAction(mixed $data): bool
     {
-        if (is_array($data) && is_array($data[0]) && count($data[0]) === 3) {
-            $ok = Writer::save(...$data[0]);
-            // for attic files make sure the file has the mtime of the revision
-            if ($ok && is_int($data[3]) && $data[3] > 0) {
-                @touch($data[0][0], $data[3]);
-            }
-            return $ok;
+        if (!is_array($data) || !is_array($data[0]) || count($data[0]) !== 3) {
+            return false; //callback error
         }
-        return false; //callback error
+        /** @var array{string, string|null, bool} $arguments */
+        $arguments = array_values($data[0]);
+        [$file, $content, $append] = $arguments;
+        $ok = $this->writer->save($file, (string)$content, $append);
+        // for attic files make sure the file has the mtime of the revision
+        if ($ok && is_int($data[3]) && $data[3] > 0) {
+            @touch($file, $data[3]);
+        }
+        return $ok;
     }
 }

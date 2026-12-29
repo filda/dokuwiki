@@ -8,117 +8,114 @@ namespace dokuwiki\Io;
 class Directories
 {
     /**
+     * @param int $mode permissions of created directories, 0 for the default of the system
+     */
+    public function __construct(protected readonly int $mode = 0)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+        return new self((int)($conf['dperm'] ?? 0));
+    }
+
+    /**
      * Create the directory needed for the given file
-     *
-     * @param string $file file name
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      */
-    public static function createFor($file)
+    public function createFor(string $file): void
     {
-        $dir = dirname($file);
-        if (!@is_dir($dir)) {
-            if (!self::create($dir)) {
-                msg("Creating directory $dir failed", -1);
-            }
+        $directory = dirname($file);
+        if (!$this->create($directory)) {
+            msg("Creating directory $directory failed", -1);
         }
     }
 
     /**
      * Creates a directory hierachy.
      *
-     * @param string $target filename
-     * @return bool
-     *
      * @link    http://php.net/manual/en/function.mkdir.php
      * @author  <saint@corenova.com>
      * @author  Andreas Gohr <andi@splitbrain.org>
      */
-    public static function create($target)
+    public function create(string $path): bool
     {
-        global $conf;
-        if (@is_dir($target) || empty($target)) return true; // best case check first
-        if (file_exists($target) && !is_dir($target)) return false;
-        //recursion
-        if (self::create(substr($target, 0, strrpos($target, '/')))) {
-            $ret = @mkdir($target); // crawl back up & create dir tree
-            if ($ret && !empty($conf['dperm'])) {
-                chmod($target, $conf['dperm']);
-            }
-            return $ret;
+        if (empty($path) || @is_dir($path)) {
+            return true;
         }
-        return false;
+        if (file_exists($path) || !$this->create(substr($path, 0, (int)strrpos($path, '/')))) {
+            return false;
+        }
+        if (!@mkdir($path)) {
+            return false;
+        }
+        if ($this->mode) {
+            chmod($path, $this->mode);
+        }
+        return true;
     }
 
     /**
      * Recursively delete a directory
      *
-     * @param string $path
-     * @param bool $removefiles defaults to false which will delete empty directories only
-     * @return bool
+     * @param bool $removeFiles false deletes empty directories only
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function delete($path, $removefiles = false)
+    public function delete(string $path, bool $removeFiles = false): bool
     {
-        if (!is_string($path) || $path == "") return false;
-        if (!file_exists($path)) return true; // it's already gone or was never there, count as success
-
-        if (is_dir($path) && !is_link($path)) {
-            $dirs = [];
-            $files = [];
-            if (!$dh = @opendir($path)) return false;
-            while (false !== ($f = readdir($dh))) {
-                if ($f == '..' || $f == '.') continue;
-
-                // collect dirs and files first
-                if (is_dir("$path/$f") && !is_link("$path/$f")) {
-                    $dirs[] = "$path/$f";
-                } elseif ($removefiles) {
-                    $files[] = "$path/$f";
-                } else {
-                    return false; // abort when non empty
-                }
-            }
-            closedir($dh);
-            // now traverse into  directories first
-            foreach ($dirs as $dir) {
-                if (!self::delete($dir, $removefiles)) return false; // abort on any error
-            }
-            // now delete files
-            foreach ($files as $file) {
-                if (!@unlink($file)) return false; //abort on any error
-            }
-            // remove self
-            return @rmdir($path);
+        if ($path === '') {
+            return false;
+        }
+        if (!file_exists($path)) {
+            return true; // it's already gone or was never there, count as success
+        }
+        if (!is_dir($path) || is_link($path)) {
+            return $removeFiles && @unlink($path);
         }
 
-        if ($removefiles) {
-            return @unlink($path);
+        $names = @scandir($path);
+        if ($names === false) {
+            return false;
         }
-        return false;
+        $directories = [];
+        $files = [];
+        foreach (array_diff($names, ['.', '..']) as $name) {
+            $entry = "$path/$name";
+            if (is_dir($entry) && !is_link($entry)) {
+                $directories[] = $entry;
+            } elseif ($removeFiles) {
+                $files[] = $entry;
+            } else {
+                return false; // abort when non empty
+            }
+        }
+        foreach ($directories as $directory) {
+            if (!$this->delete($directory, $removeFiles)) {
+                return false;
+            }
+        }
+        foreach ($files as $file) {
+            if (!@unlink($file)) {
+                return false;
+            }
+        }
+        return @rmdir($path);
     }
 
     /**
-     * Creates a unique temporary directory and returns
-     * its path.
+     * Creates a unique temporary directory
      *
-     * @return false|string path to new directory or false
-     * @throws \Exception
+     * @param string $base where to create it
+     * @return string|false path to new directory or false
      *
      * @author Michael Klier <chi@chimeric.de>
      */
-    public static function createTemporary()
+    public function createTemporary(string $base): string|false
     {
-        global $conf;
-
-        $base = $conf['tmpdir'];
-        $dir = md5(uniqid(random_int(0, mt_getrandmax()), true));
-        $tmpdir = $base . '/' . $dir;
-
-        if (self::create($tmpdir)) {
-            return $tmpdir;
-        }
-        return false;
+        $directory = $base . '/' . bin2hex(random_bytes(16));
+        return $this->create($directory) ? $directory : false;
     }
 }
