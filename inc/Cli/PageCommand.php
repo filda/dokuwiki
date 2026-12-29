@@ -11,16 +11,20 @@ use dokuwiki\Utf8\PhpString;
  */
 class PageCommand extends CLI
 {
-    protected $force = false;
-    protected $username = '';
+    protected bool $force = false;
+    protected string $username = '';
 
     /**
-     * Register options and arguments on the given $options object
-     *
-     * @param Options $options
-     * @return void
+     * @param string $pageDir directory with the pages of the wiki
+     * @param bool $autocatch
      */
-    protected function setup(Options $options)
+    public function __construct(protected readonly string $pageDir, bool $autocatch = true)
+    {
+        parent::__construct($autocatch);
+    }
+
+    /** @inheritdoc */
+    protected function setup(Options $options): void
     {
         /* global */
         $options->registerOption(
@@ -140,53 +144,39 @@ class PageCommand extends CLI
         );
     }
 
-    /**
-     * Your main program
-     *
-     * Arguments and options have been parsed when this is run
-     *
-     * @param Options $options
-     * @return void
-     */
-    protected function main(Options $options)
+    /** @inheritdoc */
+    protected function main(Options $options): void
     {
-        $this->force = $options->getOpt('force', false);
-        $this->username = $options->getOpt('user', $this->getUser());
+        $this->force = (bool)$options->getOpt('force');
+        $user = $options->getOpt('user');
+        $this->username = is_string($user) ? $user : $this->getUser();
 
         $command = $options->getCmd();
         $args = $options->getArgs();
         switch ($command) {
             case 'checkout':
-                $wiki_id = array_shift($args);
-                $localfile = array_shift($args);
-                $this->commandCheckout($wiki_id, $localfile);
+                $this->commandCheckout($args[0], $args[1] ?? '');
                 break;
             case 'commit':
-                $localfile = array_shift($args);
-                $wiki_id = array_shift($args);
+                $message = $options->getOpt('message');
                 $this->commandCommit(
-                    $localfile,
-                    $wiki_id,
-                    $options->getOpt('message', ''),
-                    $options->getOpt('trivial', false)
+                    $args[0],
+                    $args[1],
+                    is_string($message) ? $message : '',
+                    (bool)$options->getOpt('trivial')
                 );
                 break;
             case 'lock':
-                $wiki_id = array_shift($args);
-                $this->obtainLock($wiki_id);
-                $this->success("$wiki_id locked");
+                $this->obtainLock($args[0]);
+                $this->success("$args[0] locked");
                 break;
             case 'unlock':
-                $wiki_id = array_shift($args);
-                $this->clearLock($wiki_id);
-                $this->success("$wiki_id unlocked");
+                $this->clearLock($args[0]);
+                $this->success("$args[0] unlocked");
                 break;
             case 'getmeta':
-                $wiki_id = array_shift($args);
-                $key = trim(array_shift($args));
-                $meta = p_get_metadata($wiki_id, $key, METADATA_RENDER_UNLIMITED);
-                echo trim(json_encode($meta, JSON_PRETTY_PRINT));
-                echo "\n";
+                $meta = p_get_metadata($args[0], trim($args[1] ?? ''), METADATA_RENDER_UNLIMITED);
+                echo json_encode($meta, JSON_PRETTY_PRINT) . "\n";
                 break;
             default:
                 echo $options->help();
@@ -197,12 +187,10 @@ class PageCommand extends CLI
      * Check out a file
      *
      * @param string $wiki_id
-     * @param string $localfile
+     * @param string $localfile empty for the name of the page in the working directory
      */
-    protected function commandCheckout($wiki_id, $localfile)
+    protected function commandCheckout(string $wiki_id, string $localfile): void
     {
-        global $conf;
-
         $wiki_id = cleanID($wiki_id);
         $wiki_fn = wikiFN($wiki_id);
 
@@ -222,7 +210,7 @@ class PageCommand extends CLI
             $this->fatal("Directory " . dirname($localfile) . " does not exist");
         }
 
-        if (stristr(realpath(dirname($localfile)), (string) realpath($conf['datadir'])) !== false) {
+        if (stristr((string)realpath(dirname($localfile)), (string)realpath($this->pageDir)) !== false) {
             $this->fatal("Attempt to check out file into data directory - not allowed");
         }
 
@@ -244,7 +232,7 @@ class PageCommand extends CLI
      * @param string $message
      * @param bool $minor
      */
-    protected function commandCommit($localfile, $wiki_id, $message, $minor)
+    protected function commandCommit(string $localfile, string $wiki_id, string $message, bool $minor): void
     {
         $wiki_id = cleanID($wiki_id);
         $message = trim($message);
@@ -263,7 +251,7 @@ class PageCommand extends CLI
 
         $this->obtainLock($wiki_id);
 
-        saveWikiText($wiki_id, file_get_contents($localfile), $message, $minor);
+        saveWikiText($wiki_id, (string)file_get_contents($localfile), $message, $minor);
 
         $this->clearLock($wiki_id);
 
@@ -275,23 +263,22 @@ class PageCommand extends CLI
      *
      * @param string $wiki_id
      */
-    protected function obtainLock($wiki_id)
+    protected function obtainLock(string $wiki_id): void
     {
-        if ($this->force) $this->deleteLock($wiki_id);
+        if ($this->force) {
+            $this->deleteLock($wiki_id);
+        }
 
         $_SERVER['REMOTE_USER'] = $this->username;
 
         if (checklock($wiki_id)) {
-            $this->error("Page $wiki_id is already locked by another user");
-            exit(1);
+            $this->fail("Page $wiki_id is already locked by another user");
         }
 
         lock($wiki_id);
 
-        if (checklock($wiki_id)) {
-            $this->error("Unable to obtain lock for $wiki_id ");
-            var_dump(checklock($wiki_id));
-            exit(1);
+        if (checklock($wiki_id)) { // @phpstan-ignore if.alwaysFalse (lock() may not have worked)
+            $this->fail("Unable to obtain lock for $wiki_id ");
         }
     }
 
@@ -300,21 +287,21 @@ class PageCommand extends CLI
      *
      * @param string $wiki_id
      */
-    protected function clearLock($wiki_id)
+    protected function clearLock(string $wiki_id): void
     {
-        if ($this->force) $this->deleteLock($wiki_id);
+        if ($this->force) {
+            $this->deleteLock($wiki_id);
+        }
 
         $_SERVER['REMOTE_USER'] = $this->username;
         if (checklock($wiki_id)) {
-            $this->error("Page $wiki_id is locked by another user");
-            exit(1);
+            $this->fail("Page $wiki_id is locked by another user");
         }
 
         unlock($wiki_id);
 
         if (file_exists(wikiLockFN($wiki_id))) {
-            $this->error("Unable to clear lock for $wiki_id");
-            exit(1);
+            $this->fail("Unable to clear lock for $wiki_id");
         }
     }
 
@@ -323,16 +310,22 @@ class PageCommand extends CLI
      *
      * @param string $wiki_id
      */
-    protected function deleteLock($wiki_id)
+    protected function deleteLock(string $wiki_id): void
     {
         $wikiLockFN = wikiLockFN($wiki_id);
 
-        if (file_exists($wikiLockFN)) {
-            if (!unlink($wikiLockFN)) {
-                $this->error("Unable to delete $wikiLockFN");
-                exit(1);
-            }
+        if (file_exists($wikiLockFN) && !unlink($wikiLockFN)) {
+            $this->fail("Unable to delete $wikiLockFN");
         }
+    }
+
+    /**
+     * Report an error and exit
+     */
+    protected function fail(string $message): never
+    {
+        $this->error($message);
+        exit(1);
     }
 
     /**
@@ -340,17 +333,8 @@ class PageCommand extends CLI
      *
      * @return string
      */
-    protected function getUser()
+    protected function getUser(): string
     {
-        $user = getenv('USER');
-        if (empty($user)) {
-            $user = getenv('USERNAME');
-        } else {
-            return $user;
-        }
-        if (empty($user)) {
-            return 'admin';
-        }
-        return $user;
+        return getenv('USER') ?: getenv('USERNAME') ?: 'admin';
     }
 }

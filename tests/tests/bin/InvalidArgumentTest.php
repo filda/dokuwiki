@@ -22,6 +22,7 @@ class InvalidArgumentTest extends DokuWikiTest
             'unknown plugin' => ['plugin.php', ['nope'], 'Command nope not found.'],
             'unknown option of the indexer' => ['indexer.php', ['--nope'], "No such option 'nope'"],
             'unknown page' => ['dwpage.php', ['checkout', 'nosuchpage'], 'nosuchpage does not yet exist'],
+            'lock without user' => ['dwpage.php', ['--user', '', 'lock', 'nopage'], 'Unable to obtain lock for nopage'],
             'unknown option of striplangs' => ['striplangs.php', ['--nope'], "No such option 'nope'"],
         ];
     }
