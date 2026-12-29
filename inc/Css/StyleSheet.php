@@ -11,50 +11,112 @@ use dokuwiki\StyleUtils;
  */
 class StyleSheet
 {
+    /** @var string[] */
+    protected readonly array $mediaTypes;
+
+    /**
+     * @param string $template
+     * @param bool $preview use the settings that are previewed in the styling plugin
+     * @param bool $feed only the styles for feeds
+     * @param array<string, string[]> $userStyles files for each media type
+     * @param bool $compress
+     * @param int $dataUriSize embed images smaller than this, 0 to disable
+     */
+    public function __construct(
+        protected readonly string $template,
+        protected readonly bool $preview = false,
+        protected readonly bool $feed = false,
+        protected readonly array $userStyles = [],
+        protected readonly bool $compress = true,
+        protected readonly int $dataUriSize = 0
+    ) {
+        $this->mediaTypes = $feed ? ['feed'] : ['screen', 'all', 'print', 'speech'];
+    }
+
+    /**
+     * The stylesheet for the current request and configuration
+     */
+    public static function fromRequest(): self
+    {
+        global $conf;
+        global $config_cascade;
+        global $INPUT;
+
+        return new self(
+            trim((string)preg_replace('/[^\w-]+/', '', $INPUT->str('t'))) ?: $conf['template'],
+            $INPUT->bool('preview'),
+            $INPUT->str('s') === 'feed',
+            array_filter($config_cascade['userstyle'] ?? [], is_array(...)),
+            (bool)$conf['compress'],
+            (int)$conf['cssdatauri']
+        );
+    }
+
     /**
      * Output all needed Styles
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public function out()
+    public function out(): void
+    {
+        $styleini = (new StyleUtils($this->template, $this->preview))->cssStyleini();
+        $mediaFiles = $this->collectFiles($styleini['stylesheets']);
+
+        // The generated script depends on some dynamic options
+        $cache = new Cache(
+            'styles' . $this->preview . DOKU_BASE . $this->template . ($this->feed ? 'feed' : ''),
+            '.css'
+        );
+        $cache->setEvent('CSS_CACHE_USE');
+
+        // check cache age & handle conditional request
+        // This may exit if a cache can be used
+        http_cached($cache->cache, $cache->useCache(['files' => $this->cacheDependencies($mediaFiles)]));
+
+        try {
+            $css = $this->build($mediaFiles, $styleini['replacements']);
+        } catch (LessException $e) {
+            echo $e->toCss();
+            return;
+        }
+        http_cached_finish($cache->cache, $css);
+    }
+
+    /**
+     * @param array<string, array{files: array<string, string>}> $mediaFiles
+     * @return string[] files that make the cached stylesheet outdated
+     */
+    protected function cacheDependencies(array $mediaFiles): array
     {
         global $conf;
-        global $lang;
-        global $config_cascade;
-        global $INPUT;
 
-        if ($INPUT->str('s') == 'feed') {
-            $mediatypes = ['feed'];
-            $type = 'feed';
-        } else {
-            $mediatypes = ['screen', 'all', 'print', 'speech'];
-            $type = '';
+        $files = getConfigFiles('main');
+        $files[] = tpl_incdir($this->template) . 'style.ini';
+        $files[] = DOKU_CONF . "tpl/$this->template/style.ini";
+        array_push($files, ...(glob(__DIR__ . '/*.php') ?: []));
+        if ($this->preview) {
+            $files[] = $conf['cachedir'] . '/preview.ini';
         }
-
-        // decide from where to get the template
-        $tpl = trim(preg_replace('/[^\w-]+/', '', $INPUT->str('t')));
-        if (!$tpl) {
-            $tpl = $conf['template'];
+        foreach ($mediaFiles as $cssData) {
+            array_push($files, ...array_keys($cssData['files']));
         }
+        return $files;
+    }
 
-        // load style.ini
-        $styleUtil = new StyleUtils($tpl, $INPUT->bool('preview'));
-        $styleini = $styleUtil->cssStyleini();
-
-        // cache influencers
-        $tplinc = tpl_incdir($tpl);
-        $cache_files = getConfigFiles('main');
-        $cache_files[] = $tplinc . 'style.ini';
-        $cache_files[] = DOKU_CONF . "tpl/$tpl/style.ini";
-        $cache_files = array_merge($cache_files, glob(__DIR__ . '/*.php'));
-        if ($INPUT->bool('preview')) {
-            $cache_files[] = $conf['cachedir'] . '/preview.ini';
-        }
-
+    /**
+     * Find the files of each media type, plugins can change them
+     *
+     * @param array<string, array<string, string>> $templateStyles files and web locations for each media type
+     * @return array<string, array{
+     *     files: array<string, string>, mediatype: string, encapsulate: bool, encapsulationPrefix: string
+     * }>
+     */
+    protected function collectFiles(array $templateStyles): array
+    {
         // Array of needed files and their web locations, the latter ones
         // are needed to fix relative paths in the stylesheets
-        $media_files = [];
-        foreach ($mediatypes as $mediatype) {
+        $mediaFiles = [];
+        foreach ($this->mediaTypes as $mediatype) {
             $files = [];
 
             // load core styles
@@ -68,66 +130,50 @@ class StyleSheet
             // load plugin styles
             $files = array_merge($files, $this->pluginStyles($mediatype));
             // load template styles
-            if (isset($styleini['stylesheets'][$mediatype])) {
-                $files = array_merge($files, $styleini['stylesheets'][$mediatype]);
-            }
+            $files = array_merge($files, $templateStyles[$mediatype] ?? []);
             // load user styles
-            if (isset($config_cascade['userstyle'][$mediatype]) && is_array($config_cascade['userstyle'][$mediatype])) {
-                foreach ($config_cascade['userstyle'][$mediatype] as $userstyle) {
-                    $files[$userstyle] = DOKU_BASE;
-                }
+            foreach ($this->userStyles[$mediatype] ?? [] as $userstyle) {
+                $files[$userstyle] = DOKU_BASE;
             }
 
             // Let plugins decide to either put more styles here or to remove some
-            $media_files[$mediatype] = $this->fileWrapper($mediatype, $files);
-            $CSSEvt = new Event('CSS_STYLES_INCLUDED', $media_files[$mediatype]);
+            $mediaFiles[$mediatype] = $this->fileWrapper($mediatype, $files);
+            $CSSEvt = new Event('CSS_STYLES_INCLUDED', $mediaFiles[$mediatype]);
 
-            // Make it preventable.
-            if ($CSSEvt->advise_before()) {
-                $cache_files = array_merge($cache_files, array_keys($media_files[$mediatype]['files']));
-            } else {
-                // unset if prevented. Nothing will be printed for this mediatype.
-                unset($media_files[$mediatype]);
+            // Make it preventable, nothing will be printed for this mediatype then.
+            if (!$CSSEvt->advise_before()) {
+                unset($mediaFiles[$mediatype]);
             }
 
             // finish event.
             $CSSEvt->advise_after();
         }
 
-        // The generated script depends on some dynamic options
-        $cache = new Cache(
-            'styles' .
-            $INPUT->bool('preview') .
-            DOKU_BASE .
-            $tpl .
-            $type,
-            '.css'
-        );
-        $cache->setEvent('CSS_CACHE_USE');
+        return $mediaFiles; // @phpstan-ignore return.type (the event passes the data by reference)
+    }
 
-        // check cache age & handle conditional request
-        // This may exit if a cache can be used
-        $cache_ok = $cache->useCache(['files' => $cache_files]);
-        http_cached($cache->cache, $cache_ok);
-
+    /**
+     * Join the files and compile them
+     *
+     * @param array<string, array{
+     *     files: array<string, string>, mediatype: string, encapsulate: bool, encapsulationPrefix: string
+     * }> $mediaFiles
+     * @param array<string, string> $replacements placeholders of style.ini
+     * @throws LessException
+     */
+    protected function build(array $mediaFiles, array $replacements): string
+    {
         // start output buffering
         ob_start();
 
         // Fire CSS_STYLES_INCLUDED for one last time to let the
         // plugins decide whether to include the DW default styles.
         // This can be done by preventing the Default.
-        $media_files['DW_DEFAULT'] = $this->fileWrapper('DW_DEFAULT');
-        Event::createAndTrigger('CSS_STYLES_INCLUDED', $media_files['DW_DEFAULT'], $this->defaultStyles(...));
+        $defaultStyles = $this->fileWrapper('DW_DEFAULT');
+        Event::createAndTrigger('CSS_STYLES_INCLUDED', $defaultStyles, $this->defaultStyles(...));
 
         // build the stylesheet
-        foreach ($mediatypes as $mediatype) {
-            // Check if there is a wrapper set for this type.
-            if (!isset($media_files[$mediatype])) {
-                continue;
-            }
-
-            $cssData = $media_files[$mediatype];
-
+        foreach ($mediaFiles as $cssData) {
             // Print the styles.
             echo NL;
             if ($cssData['encapsulate'] === true) {
@@ -137,7 +183,7 @@ class StyleSheet
 
             // load files
             foreach ($cssData['files'] as $file => $location) {
-                $display = str_replace(fullpath(DOKU_INC), '', fullpath($file));
+                $display = str_replace((string)fullpath(DOKU_INC), '', (string)fullpath($file));
                 echo "\n/* XXXXXXXXX $display XXXXXXXXX */\n";
                 echo (new CssFile($file))->load($location);
             }
@@ -152,42 +198,44 @@ class StyleSheet
         }
 
         // end output buffering and get contents
-        $css = ob_get_contents();
-        ob_end_clean();
+        $css = (string)ob_get_clean();
 
         // strip any source maps
         stripsourcemaps($css);
 
-        // apply style replacements
-        $css = (new LessCompiler())->applyStyle($css, $styleini['replacements']);
-
-        // parse less
-        $css = (new LessCompiler())->parseLess($css);
+        $compiler = new LessCompiler(!$this->compress);
+        $css = $compiler->parseLess($compiler->applyStyle($css, $replacements));
 
         // compress whitespace and comments
-        if ($conf['compress']) {
+        if ($this->compress) {
             $css = (new Compressor())->compress($css);
         }
 
         // embed small images right into the stylesheet
-        if ($conf['cssdatauri']) {
+        if ($this->dataUriSize) {
             $base = preg_quote(DOKU_BASE, '#');
-            $css = preg_replace_callback('#(url\([ \'"]*)(' . $base . ')(.*?(?:\.(png|gif)))#i', $this->dataUri(...), $css);
+            $css = (string)preg_replace_callback(
+                '#(url\([ \'"]*)(' . $base . ')(.*?(?:\.(png|gif)))#i',
+                $this->dataUri(...),
+                $css
+            );
         }
 
-        http_cached_finish($cache->cache, $css);
+        return $css;
     }
 
     /**
      * Wrapper for the files, content and mediatype for the event CSS_STYLES_INCLUDED
      *
      * @param string $mediatype type ofthe current media files/content set
-     * @param array $files set of files that define the current mediatype
-     * @return array
+     * @param array<string, string> $files set of files that define the current mediatype
+     * @return array{
+     *     files: array<string, string>, mediatype: string, encapsulate: bool, encapsulationPrefix: string
+     * }
      *
      * @author Gerry Weißbach <gerry.w@gammaproduction.de>
      */
-    protected function fileWrapper($mediatype, $files = [])
+    protected function fileWrapper(string $mediatype, array $files = []): array
     {
         return [
             'files' => $files,
@@ -206,7 +254,7 @@ class StyleSheet
      *
      * @author Gerry Weißbach <gerry.w@gammaproduction.de>
      */
-    protected function defaultStyles()
+    protected function defaultStyles(): void
     {
         // print the default classes for interwiki links and file downloads
         echo '@media screen {';
@@ -226,9 +274,8 @@ class StyleSheet
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    protected function interwiki()
+    protected function interwiki(): void
     {
-
         // default style
         echo 'a.interwiki {';
         echo ' background: transparent url(' . DOKU_BASE . 'lib/images/interwiki.svg) 0 0 no-repeat;';
@@ -239,7 +286,7 @@ class StyleSheet
         // additional styles when icon available
         $iwlinks = getInterwiki();
         foreach (array_keys($iwlinks) as $iw) {
-            $class = preg_replace('/[^_\-a-z0-9]+/i', '_', $iw);
+            $class = preg_replace('/[^_\-a-z0-9]+/i', '_', (string)$iw);
             foreach (['svg', 'png', 'gif'] as $ext) {
                 $file = 'lib/images/interwiki/' . $iw . '.' . $ext;
 
@@ -258,9 +305,8 @@ class StyleSheet
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    protected function fileTypes()
+    protected function fileTypes(): void
     {
-
         // default style
         echo '.mediafile {';
         echo ' background: transparent url(' . DOKU_BASE . 'lib/images/fileicons/svg/file.svg) 0px 1px no-repeat;';
@@ -292,25 +338,20 @@ class StyleSheet
      *
      * Callback for preg_replace_callback
      *
-     * @param array $match
+     * @param string[] $match
      * @return string
      */
-    protected function dataUri($match)
+    protected function dataUri(array $match): string
     {
-        global $conf;
-
         $pre = unslash($match[1]);
         $base = unslash($match[2]);
         $url = unslash($match[3]);
         $ext = unslash($match[4]);
 
         $local = DOKU_INC . $url;
-        $size = @filesize($local);
-        if ($size && $size < $conf['cssdatauri']) {
-            $data = base64_encode(file_get_contents($local));
-        }
-        if (!empty($data)) {
-            $url = 'data:image/' . $ext . ';base64,' . $data;
+        $size = is_file($local) ? filesize($local) : 0;
+        if ($size && $size < $this->dataUriSize) {
+            $url = 'data:image/' . $ext . ';base64,' . base64_encode((string)file_get_contents($local));
         } else {
             $url = $base . $url;
         }
@@ -321,11 +362,11 @@ class StyleSheet
      * Returns a list of possible Plugin Styles (no existance check here)
      *
      * @param string $mediatype
-     * @return array
+     * @return array<string, string> files and web locations
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    protected function pluginStyles($mediatype = 'screen')
+    protected function pluginStyles(string $mediatype): array
     {
         $list = [];
         $plugins = plugin_list();

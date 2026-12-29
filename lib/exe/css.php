@@ -10,6 +10,7 @@
 use dokuwiki\Css\Compressor;
 use dokuwiki\Css\CssFile;
 use dokuwiki\Css\LessCompiler;
+use dokuwiki\Css\LessException;
 use dokuwiki\Css\StyleSheet;
 
 if (!defined('DOKU_INC')) define('DOKU_INC', __DIR__ . '/../../');
@@ -21,7 +22,7 @@ require_once(DOKU_INC . 'inc/init.php');
 // Main (don't run when UNIT test)
 if (!defined('SIMPLE_TEST')) {
     header('Content-Type: text/css; charset=utf-8');
-    (new StyleSheet())->out();
+    StyleSheet::fromRequest()->out();
 }
 
 // kept for plugins and templates that load this file for its functions, such as dw2pdf
@@ -29,15 +30,21 @@ if (!defined('SIMPLE_TEST')) {
 /**
  * Uses phpless to parse LESS in our CSS
  *
- * most of this function is error handling to show a nice useful error when
- * LESS compilation fails
+ * shows the error and exits when LESS compilation fails
  *
  * @param string $css
  * @return string
  */
 function css_parseless($css)
 {
-    return (new LessCompiler())->parseLess($css);
+    global $conf;
+
+    try {
+        return (new LessCompiler(!$conf['compress']))->parseLess((string)$css);
+    } catch (LessException $e) {
+        echo $e->toCss();
+        exit;
+    }
 }
 
 /**
@@ -48,14 +55,14 @@ function css_parseless($css)
  * (sans the surrounding __ and with a ini_ prefix)
  *
  * @param string $css
- * @param array $replacements array(placeholder => value)
+ * @param array<string, string> $replacements array(placeholder => value)
  * @return string
  *
  * @author Andreas Gohr <andi@splitbrain.org>
  */
 function css_applystyle($css, $replacements)
 {
-    return (new LessCompiler())->applyStyle($css, $replacements);
+    return (new LessCompiler())->applyStyle((string)$css, (array)$replacements);
 }
 
 /**
@@ -68,7 +75,7 @@ function css_applystyle($css, $replacements)
  */
 function css_loadfile($file, $location = '')
 {
-    return (new CssFile($file))->load($location);
+    return (new CssFile((string)$file))->load((string)$location);
 }
 
 /**
@@ -81,5 +88,5 @@ function css_loadfile($file, $location = '')
  */
 function css_compress($css)
 {
-    return (new Compressor())->compress($css);
+    return (new Compressor())->compress((string)$css);
 }

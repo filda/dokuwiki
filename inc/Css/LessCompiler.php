@@ -9,6 +9,10 @@ use LesserPHP\Lessc;
  */
 class LessCompiler
 {
+    public function __construct(protected readonly bool $keepComments = false)
+    {
+    }
+
     /**
      * Uses phpless to parse LESS in our CSS
      *
@@ -17,14 +21,13 @@ class LessCompiler
      *
      * @param string $css
      * @return string
+     * @throws LessException
      */
-    public function parseLess($css)
+    public function parseLess(string $css): string
     {
-        global $conf;
-
         $less = new Lessc();
         $less->setImportDir([DOKU_INC]);
-        $less->setPreserveComments(!$conf['compress']);
+        $less->setPreserveComments($this->keepComments);
 
         if (defined('DOKU_UNITTEST')) {
             $less->addImportDir(TMP_DIR);
@@ -39,7 +42,7 @@ class LessCompiler
             // try to use line number to find affected file
             if (preg_match('/line: (\d+)$/', $msg, $m)) {
                 $msg = substr($msg, 0, -1 * strlen($m[0])); //remove useless linenumber
-                $lno = $m[1];
+                $lno = (int)$m[1];
 
                 // walk upwards to last include
                 $lines = explode("\n", $css);
@@ -52,22 +55,7 @@ class LessCompiler
                 }
             }
 
-            // something went wrong
-            $error = 'A fatal error occured during compilation of the CSS files. ' .
-                'If you recently installed a new plugin or template it ' .
-                'might be broken and you should try disabling it again. [' . $msg . ']';
-
-            echo ".dokuwiki:before {
-                content: '$error';
-                background-color: red;
-                display: block;
-                background-color: #fcc;
-                border-color: #ebb;
-                color: #000;
-                padding: 0.5em;
-            }";
-
-            exit;
+            throw new LessException($msg, 0, $e);
         }
     }
 
@@ -79,17 +67,17 @@ class LessCompiler
      * (sans the surrounding __ and with a ini_ prefix)
      *
      * @param string $css
-     * @param array $replacements array(placeholder => value)
+     * @param array<string, string> $replacements array(placeholder => value)
      * @return string
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public function applyStyle($css, $replacements)
+    public function applyStyle(string $css, array $replacements): string
     {
         // we convert ini replacements to LESS variable names
         // and build a list of variable: value; pairs
         $less = '';
-        foreach ((array)$replacements as $key => $value) {
+        foreach ($replacements as $key => $value) {
             $lkey = trim($key, '_');
             $lkey = '@ini_' . $lkey;
             $less .= "$lkey: $value;\n";
@@ -101,7 +89,6 @@ class LessCompiler
         $css = strtr($css, $replacements);
 
         // now prepend the list of LESS variables as the very first thing
-        $css = $less . $css;
-        return $css;
+        return $less . $css;
     }
 }
