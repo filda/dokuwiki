@@ -241,6 +241,10 @@ class PageCommand extends CLI
             $this->fatal("$localfile does not exist");
         }
 
+        if (is_dir($localfile)) {
+            $this->fatal("Working file $localfile cannot be a directory");
+        }
+
         if (!is_readable($localfile)) {
             $this->fatal("Cannot read from $localfile");
         }

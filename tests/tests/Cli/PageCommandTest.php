@@ -128,6 +128,10 @@ class PageCommandTest extends CommandTestCase
                 ['commit', '-m', 'summary', 'nope.txt', self::PAGE],
                 'nope.txt does not exist',
             ],
+            'commit of a directory' => [
+                ['commit', '-m', 'summary', '.', self::PAGE],
+                'Working file . cannot be a directory',
+            ],
         ];
     }
 
@@ -139,6 +143,7 @@ class PageCommandTest extends CommandTestCase
     {
         $this->assertFailure($message, $arguments);
         $this->assertNull($this->lockOwner());
+        $this->assertSame('original', rawWiki(self::PAGE));
     }
 
     /**
