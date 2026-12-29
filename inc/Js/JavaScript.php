@@ -14,26 +14,75 @@ use splitbrain\JSStrip\JSStrip;
  */
 class JavaScript
 {
+    /** @var array<string, true> names of the files loaded by include_once */
+    protected array $loaded = [];
+
+    /**
+     * @param string $template
+     * @param string $language
+     * @param string[] $userScripts
+     * @param bool $compress
+     * @param bool $debug catch and log the errors of plugins, templates and user scripts
+     */
+    public function __construct(
+        protected readonly string $template,
+        protected readonly string $language = 'en',
+        protected readonly array $userScripts = [],
+        protected readonly bool $compress = true,
+        protected readonly bool $debug = false
+    ) {
+    }
+
+    /**
+     * The JavaScript for the current request and configuration
+     */
+    public static function fromRequest(): self
+    {
+        global $conf;
+        global $config_cascade;
+        global $INPUT;
+
+        $userScripts = $config_cascade['userscript']['default'] ?? [];
+
+        return new self(
+            trim((string)preg_replace('/[^\w-]+/', '', $INPUT->str('t'))) ?: $conf['template'],
+            $conf['lang'],
+            is_array($userScripts) ? array_filter($userScripts, is_string(...)) : [],
+            (bool)$conf['compress'],
+            (bool)$conf['allowdebug']
+        );
+    }
+
     /**
      * Output all needed JavaScript
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public function out()
+    public function out(): void
     {
-        global $conf;
-        global $lang;
-        global $config_cascade;
-        global $INPUT;
+        $files = $this->collectFiles();
 
-        // decide from where to get the template
-        $tpl = trim(preg_replace('/[^\w-]+/', '', $INPUT->str('t')));
-        if (!$tpl) $tpl = $conf['template'];
+        $cache = new Cache('scripts' . DOKU_BASE . Ip::isSsl() . serialize($files), '.js');
+        $cache->setEvent('JS_CACHE_USE');
 
-        // array of core files
+        // check cache age & handle conditional request
+        // This may exit if a cache can be used
+        $dependencies = [...array_values($files), ...getConfigFiles('main'), __FILE__];
+        http_cached($cache->cache, $cache->useCache(['files' => $dependencies]));
+
+        http_cached_finish($cache->cache, $this->build($files));
+    }
+
+    /**
+     * Find the files to load, plugins can change them
+     *
+     * @return string[]
+     */
+    protected function collectFiles(): array
+    {
         $files = [
             DOKU_INC . 'lib/scripts/jquery/jquery.cookie.js',
-            DOKU_INC . 'inc/lang/' . $conf['lang'] . '/jquery.ui.datepicker.js',
+            DOKU_INC . 'inc/lang/' . $this->language . '/jquery.ui.datepicker.js',
             DOKU_INC . "lib/scripts/fileuploader.js",
             DOKU_INC . "lib/scripts/fileuploaderextended.js",
             DOKU_INC . 'lib/scripts/helpers.js',
@@ -52,40 +101,76 @@ class JavaScript
             DOKU_INC . 'lib/scripts/linkwiz.js',
             DOKU_INC . 'lib/scripts/media.js',
             DOKU_INC . 'lib/scripts/compatibility.js',
-            # disabled for FS#1958                DOKU_INC.'lib/scripts/hotkeys.js',
             DOKU_INC . 'lib/scripts/behaviour.js',
             DOKU_INC . 'lib/scripts/page.js',
-            tpl_incdir($tpl) . 'script.js',
+            tpl_incdir($this->template) . 'script.js',
+            ...$this->pluginScripts(),
+            ...array_values($this->userScripts),
         ];
-
-        // add possible plugin scripts and userscript
-        $files = array_merge($files, $this->pluginScripts());
-        if (is_array($config_cascade['userscript']['default'])) {
-            foreach ($config_cascade['userscript']['default'] as $userscript) {
-                $files[] = $userscript;
-            }
-        }
 
         // Let plugins decide to either put more scripts here or to remove some
         Event::createAndTrigger('JS_SCRIPT_LIST', $files);
 
-        $cache = new Cache('scripts' . DOKU_BASE . Ip::isSsl() . md5(serialize($files)), '.js');
-        $cache->setEvent('JS_CACHE_USE');
+        return $files; // @phpstan-ignore return.type (the event passes the data by reference)
+    }
 
-        $cache_files = array_merge($files, getConfigFiles('main'));
-        $cache_files[] = __FILE__;
-
-        // check cache age & handle conditional request
-        // This may exit if a cache can be used
-        $cache_ok = $cache->useCache(['files' => $cache_files]);
-        http_cached($cache->cache, $cache_ok);
+    /**
+     * Join the settings, the translations and the files
+     *
+     * @param string[] $files
+     */
+    protected function build(array $files): string
+    {
+        global $conf;
 
         // start output buffering and build the script
         ob_start();
 
-        // add some global variables
+        $this->globals();
+        echo 'LANG = ' . json_encode($this->strings(), JSON_THROW_ON_ERROR) . ";\n";
+
+        // load toolbar
+        toolbar_JSdefines('toolbar');
+
+        // load files
+        foreach ($files as $file) {
+            if (file_exists($file)) {
+                $this->printFile($file);
+            }
+        }
+
+        // init stuff
+        if ($conf['locktime'] != 0) {
+            $this->runOnStart("dw_locktimer.init(" . ($conf['locktime'] - 60) . "," . $conf['usedraft'] . ")");
+        }
+
+        // end output buffering and get contents
+        $js = (string)ob_get_clean();
+
+        // strip any source maps
+        stripsourcemaps($js);
+
+        // compress whitespace and comments
+        if ($this->compress) {
+            try {
+                $js = (new JSStrip())->compress($js);
+            } catch (JSStripException $e) {
+                $js .= "\nconsole.error(" . json_encode($e->getMessage(), JSON_THROW_ON_ERROR) . ");\n";
+            }
+        }
+
+        return $js . "\n"; // https://bugzilla.mozilla.org/show_bug.cgi?id=316033
+    }
+
+    /**
+     * Prints the global variables
+     */
+    protected function globals(): void
+    {
+        global $conf;
+
         echo "var DOKU_BASE   = '" . DOKU_BASE . "';";
-        echo "var DOKU_TPL    = '" . tpl_basedir($tpl) . "';";
+        echo "var DOKU_TPL    = '" . tpl_basedir($this->template) . "';";
         echo "var DOKU_COOKIE_PARAM = " . json_encode([
                 'path' => empty($conf['cookiedir']) ? DOKU_REL : $conf['cookiedir'],
                 'secure' => $conf['securecookie'] && Ip::isSsl(),
@@ -97,109 +182,101 @@ class JavaScript
         echo "Object.defineProperty(window, 'DOKU_UHC', { get: function() {" .
             "console.warn('Using DOKU_UHC is deprecated. Please use JSINFO.useHeadingContent instead');" .
             "return JSINFO.useHeadingContent; } });";
-
-        // load JS specific translations
-        $lang['js']['plugins'] = $this->pluginStrings();
-        $templatestrings = $this->templateStrings($tpl);
-        if (!empty($templatestrings)) {
-            $lang['js']['template'] = $templatestrings;
-        }
-        echo 'LANG = ' . json_encode($lang['js'], JSON_THROW_ON_ERROR) . ";\n";
-
-        // load toolbar
-        toolbar_JSdefines('toolbar');
-
-        // load files
-        foreach ($files as $file) {
-            if (!file_exists($file)) continue;
-            $ismin = str_ends_with($file, '.min.js');
-            $debugjs = ($conf['allowdebug'] && !str_starts_with($file, DOKU_INC . 'lib/scripts/'));
-
-            echo "\n\n/* XXXXXXXXXX begin of " . str_replace(DOKU_INC, '', $file) . " XXXXXXXXXX */\n\n";
-            if ($ismin) echo "\n/* BEGIN NOCOMPRESS */\n";
-            if ($debugjs) echo "\ntry {\n";
-            $this->load($file);
-            if ($debugjs) echo "\n} catch (e) {\n   logError(e, '" . str_replace(DOKU_INC, '', $file) . "');\n}\n";
-            if ($ismin) echo "\n/* END NOCOMPRESS */\n";
-            echo "\n\n/* XXXXXXXXXX end of " . str_replace(DOKU_INC, '', $file) . " XXXXXXXXXX */\n\n";
-        }
-
-        // init stuff
-        if ($conf['locktime'] != 0) {
-            $this->runOnStart("dw_locktimer.init(" . ($conf['locktime'] - 60) . "," . $conf['usedraft'] . ")");
-        }
-        // init hotkeys - must have been done after init of toolbar
-        # disabled for FS#1958    js_runonstart('initializeHotkeys()');
-
-        // end output buffering and get contents
-        $js = ob_get_contents();
-        ob_end_clean();
-
-        // strip any source maps
-        stripsourcemaps($js);
-
-        // compress whitespace and comments
-        if ($conf['compress']) {
-            try {
-                $js = (new JSStrip())->compress($js);
-            } catch (JSStripException $e) {
-                $js .= "\nconsole.error(" . json_encode($e->getMessage(), JSON_THROW_ON_ERROR) . ");\n";
-            }
-        }
-
-        $js .= "\n"; // https://bugzilla.mozilla.org/show_bug.cgi?id=316033
-
-        http_cached_finish($cache->cache, $js);
     }
 
     /**
-     * Load the given file, handle include calls and print it
+     * The translations for JavaScript of the core, the plugins and the template
      *
-     * @param string $file filename path to file
+     * @return array<string, mixed>
+     */
+    protected function strings(): array
+    {
+        global $lang;
+
+        $strings = $lang['js'];
+        $strings['plugins'] = $this->pluginStrings();
+        $templateStrings = $this->templateStrings();
+        if ($templateStrings !== []) {
+            $strings['template'] = $templateStrings;
+        }
+        return $strings;
+    }
+
+    /**
+     * Prints a file with the markers for debugging and for the compression
+     */
+    protected function printFile(string $file): void
+    {
+        $name = str_replace(DOKU_INC, '', $file);
+        $ismin = str_ends_with($file, '.min.js');
+        $debugjs = $this->debug && !str_starts_with($file, DOKU_INC . 'lib/scripts/');
+
+        echo "\n\n/* XXXXXXXXXX begin of $name XXXXXXXXXX */\n\n";
+        if ($ismin) {
+            echo "\n/* BEGIN NOCOMPRESS */\n";
+        }
+        if ($debugjs) {
+            echo "\ntry {\n";
+        }
+        echo $this->load($file);
+        if ($debugjs) {
+            echo "\n} catch (e) {\n   logError(e, '$name');\n}\n";
+        }
+        if ($ismin) {
+            echo "\n/* END NOCOMPRESS */\n";
+        }
+        echo "\n\n/* XXXXXXXXXX end of $name XXXXXXXXXX */\n\n";
+    }
+
+    /**
+     * Load the given file and handle include calls
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    protected function load($file)
+    protected function load(string $file): string
     {
-        if (!file_exists($file)) return;
-        static $loaded = [];
-
-        $data = io_readFile($file);
+        $data = (string)io_readFile($file);
         while (preg_match('#/\*\s*DOKUWIKI:include(_once)?\s+([\w\.\-_/]+)\s*\*/#', $data, $match)) {
             $ifile = $match[2];
 
             // is it a include_once?
             if ($match[1]) {
                 $base = PhpString::basename($ifile);
-                if (array_key_exists($base, $loaded) && $loaded[$base] === true) {
+                if (isset($this->loaded[$base])) {
                     $data = str_replace($match[0], '', $data);
                     continue;
                 }
-                $loaded[$base] = true;
+                $this->loaded[$base] = true;
             }
 
-            if ($ifile[0] != '/') $ifile = dirname($file) . '/' . $ifile;
+            if ($ifile[0] != '/') {
+                $ifile = dirname($file) . '/' . $ifile;
+            }
 
             $idata = '';
             if (file_exists($ifile)) {
                 $ismin = str_ends_with($ifile, '.min.js');
-                if ($ismin) $idata .= "\n/* BEGIN NOCOMPRESS */\n";
+                if ($ismin) {
+                    $idata .= "\n/* BEGIN NOCOMPRESS */\n";
+                }
                 $idata .= io_readFile($ifile);
-                if ($ismin) $idata .= "\n/* END NOCOMPRESS */\n";
+                if ($ismin) {
+                    $idata .= "\n/* END NOCOMPRESS */\n";
+                }
             }
             $data = str_replace($match[0], $idata, $data);
         }
-        echo "$data\n";
+        return "$data\n";
     }
 
     /**
      * Returns a list of possible Plugin Scripts (no existance check here)
      *
-     * @return array
+     * @return list<string>
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    protected function pluginScripts()
+    protected function pluginScripts(): array
     {
         $list = [];
         $plugins = plugin_list();
@@ -210,117 +287,74 @@ class JavaScript
     }
 
     /**
-     * Return an two-dimensional array with strings from the language file of each plugin.
+     * The strings for JavaScript from the language files of each plugin that has some
      *
-     * - $lang['js'] must be an array.
-     * - Nothing is returned for plugins without an entry for $lang['js']
+     * @return array<string, mixed>
      *
-     * @return array
      * @author Gabriel Birke <birke@d-scribe.de>
-     *
      */
-    protected function pluginStrings()
+    protected function pluginStrings(): array
     {
-        global $conf, $config_cascade;
-        $pluginstrings = [];
-        $plugins = plugin_list();
-        foreach ($plugins as $p) {
-            $path = DOKU_PLUGIN . $p . '/lang/';
+        global $config_cascade;
 
-            if (isset($lang)) unset($lang);
-            if (file_exists($path . "en/lang.php")) {
-                include $path . "en/lang.php";
+        $strings = [];
+        foreach (plugin_list() as $plugin) {
+            $directories = [DOKU_PLUGIN . "$plugin/lang/"];
+            foreach ($config_cascade['lang']['plugin'] as $directory) {
+                $directories[] = "$directory$plugin/";
             }
-            foreach ($config_cascade['lang']['plugin'] as $config_file) {
-                if (file_exists($config_file . $p . '/en/lang.php')) {
-                    include($config_file . $p . '/en/lang.php');
-                }
-            }
-            if (isset($conf['lang']) && $conf['lang'] != 'en') {
-                if (file_exists($path . $conf['lang'] . "/lang.php")) {
-                    include($path . $conf['lang'] . '/lang.php');
-                }
-                foreach ($config_cascade['lang']['plugin'] as $config_file) {
-                    if (file_exists($config_file . $p . '/' . $conf['lang'] . '/lang.php')) {
-                        include($config_file . $p . '/' . $conf['lang'] . '/lang.php');
-                    }
-                }
-            }
-
-            if (isset($lang['js'])) {
-                $pluginstrings[$p] = $lang['js'];
-            }
+            $strings[$plugin] = $this->readStrings($directories);
         }
-        return $pluginstrings;
+        return array_filter($strings, static fn($js) => $js !== null);
     }
 
     /**
-     * Return an two-dimensional array with strings from the language file of current active template.
+     * The strings for JavaScript from the language files of the configured template
      *
-     * - $lang['js'] must be an array.
-     * - Nothing is returned for template without an entry for $lang['js']
-     *
-     * @param string $tpl
-     * @return array
+     * @return array<string, mixed>
      */
-    protected function templateStrings($tpl)
+    protected function templateStrings(): array
     {
-        global $conf, $config_cascade;
+        global $conf;
+        global $config_cascade;
 
-        $path = tpl_incdir() . 'lang/';
-
-        $templatestrings = [];
-        if (file_exists($path . "en/lang.php")) {
-            include $path . "en/lang.php";
+        $directories = [tpl_incdir() . 'lang/'];
+        foreach ($config_cascade['lang']['template'] as $directory) {
+            $directories[] = $directory . $conf['template'] . '/';
         }
-        foreach ($config_cascade['lang']['template'] as $config_file) {
-            if (file_exists($config_file . $conf['template'] . '/en/lang.php')) {
-                include($config_file . $conf['template'] . '/en/lang.php');
-            }
-        }
-        if (isset($conf['lang']) && $conf['lang'] != 'en' && file_exists($path . $conf['lang'] . "/lang.php")) {
-            include $path . $conf['lang'] . "/lang.php";
-        }
-        if (isset($conf['lang']) && $conf['lang'] != 'en') {
-            if (file_exists($path . $conf['lang'] . "/lang.php")) {
-                include $path . $conf['lang'] . "/lang.php";
-            }
-            foreach ($config_cascade['lang']['template'] as $config_file) {
-                if (file_exists($config_file . $conf['template'] . '/' . $conf['lang'] . '/lang.php')) {
-                    include($config_file . $conf['template'] . '/' . $conf['lang'] . '/lang.php');
-                }
-            }
-        }
-
-        if (isset($lang['js'])) {
-            $templatestrings[$tpl] = $lang['js'];
-        }
-        return $templatestrings;
+        $strings = $this->readStrings($directories);
+        return $strings === null ? [] : [$this->template => $strings];
     }
 
     /**
-     * Escapes a String to be embedded in a JavaScript call, keeps \n
-     * as newline
+     * Read $lang['js'], English first and then the language of the wiki, later directories override earlier ones
      *
-     * @param string $string
-     * @return string
+     * @param string[] $directories
+     * @return mixed null when there are no strings for JavaScript
+     */
+    protected function readStrings(array $directories): mixed
+    {
+        global $conf; // language files can use it
+
+        /** @var array<string, mixed> $lang */
+        $lang = [];
+        foreach (array_unique(['en', $this->language]) as $language) {
+            foreach ($directories as $directory) {
+                if (file_exists("$directory$language/lang.php")) {
+                    include "$directory$language/lang.php";
+                }
+            }
+        }
+        return $lang['js'] ?? null;
+    }
+
+    /**
+     * Prints code that runs when the page is loaded
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    protected function escape($string)
+    protected function runOnStart(string $code): void
     {
-        return str_replace('\\\\n', '\\n', addslashes($string));
-    }
-
-    /**
-     * Adds the given JavaScript code to the window.onload() event
-     *
-     * @param string $func
-     *
-     * @author Andreas Gohr <andi@splitbrain.org>
-     */
-    protected function runOnStart($func)
-    {
-        echo "jQuery(function(){ $func; });" . NL;
+        echo "jQuery(function(){ $code; });" . NL;
     }
 }

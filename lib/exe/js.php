@@ -18,5 +18,5 @@ require_once(DOKU_INC . 'inc/init.php');
 // Main (don't run when UNIT test)
 if (!defined('SIMPLE_TEST')) {
     header('Content-Type: application/javascript; charset=utf-8');
-    (new JavaScript())->out();
+    JavaScript::fromRequest()->out();
 }
