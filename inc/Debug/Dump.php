@@ -17,7 +17,7 @@ class Dump
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show($msg, $hidden = false)
+    public static function show($msg, $hidden = false): void
     {
         if ($hidden) {
             echo "<!--\n";
@@ -37,7 +37,7 @@ class Dump
      *
      * @author Gary Owen <gary_owen@bigfoot.com>
      */
-    public static function backtrace(array $backtrace)
+    public static function backtrace(array $backtrace): string
     {
         // Iterate backtrace
         $calls = [];
@@ -92,7 +92,7 @@ class Dump
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function guard(&$data)
+    public static function guard(&$data): void
     {
         foreach ($data as $key => $value) {
             if (preg_match('/(notify|pass|auth|secret|ftp|userinfo|token|buid|mail|proxy)/i', $key)) {

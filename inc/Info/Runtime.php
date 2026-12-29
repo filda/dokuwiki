@@ -8,16 +8,23 @@ namespace dokuwiki\Info;
 class Runtime
 {
     /**
+     * @param string $root the root of the file system, with a trailing slash
+     */
+    public function __construct(protected readonly string $root = '/')
+    {
+    }
+
+    /**
      * Get some data about the environment this wiki is running in
      *
-     * @return array
+     * @return array<string, string>
      */
-    public static function getVersions()
+    public function getVersions(): array
     {
         $data = [];
         $data['php'] = 'PHP ' . PHP_VERSION;
 
-        $osRelease = self::getOsRelease();
+        $osRelease = $this->getOsRelease();
         if (isset($osRelease['PRETTY_NAME'])) {
             $data['dist'] = $osRelease['PRETTY_NAME'];
         }
@@ -30,7 +37,7 @@ class Runtime
 
         if (getenv('KUBERNETES_SERVICE_HOST')) {
             $data['container'] = 'Kubernetes';
-        } elseif (@file_exists('/.dockerenv')) {
+        } elseif ($this->exists('.dockerenv')) {
             $data['container'] = 'Docker';
         }
 
@@ -41,32 +48,50 @@ class Runtime
      * Get informational data about the linux distribution this wiki is running on
      *
      * @see https://gist.github.com/natefoo/814c5bf936922dad97ff
-     * @return array an os-release array, might be empty
+     * @return array<string, string> an os-release array, might be empty
      */
-    public static function getOsRelease()
+    public function getOsRelease(): array
     {
-        $reader = fn($file) => @parse_ini_string(preg_replace('/^\s*#.*$/m', '', file_get_contents($file))) ?: [];
-
-        $osRelease = [];
-        if (@file_exists('/etc/os-release')) {
+        if ($this->exists('etc/os-release')) {
             // pretty much any common Linux distribution has this
-            $osRelease = $reader('/etc/os-release');
-        } elseif (@file_exists('/etc/synoinfo.conf') && @file_exists('/etc/VERSION')) {
-            // Synology DSM has its own way
-            $synoInfo = $reader('/etc/synoinfo.conf');
-            $synoVersion = $reader('/etc/VERSION');
-            $osRelease['NAME'] = 'Synology DSM';
-            $osRelease['ID'] = 'synology';
-            $osRelease['ID_LIKE'] = 'linux';
-            $osRelease['VERSION_ID'] = $synoVersion['productversion'] ?? '';
-            $osRelease['VERSION'] = $synoVersion['productversion'] ?? '';
-            $osRelease['SYNO_MODEL'] = $synoInfo['upnpmodelname'] ?? '';
-            $osRelease['PRETTY_NAME'] = trim(implode(' ', [
-                $osRelease['NAME'],
-                $osRelease['VERSION'],
-                $osRelease['SYNO_MODEL']
-            ]));
+            return $this->readIni('etc/os-release');
         }
-        return $osRelease;
+        if (!$this->exists('etc/synoinfo.conf') || !$this->exists('etc/VERSION')) {
+            return [];
+        }
+
+        // Synology DSM has its own way
+        $version = $this->readIni('etc/VERSION')['productversion'] ?? '';
+        $model = $this->readIni('etc/synoinfo.conf')['upnpmodelname'] ?? '';
+        return [
+            'NAME' => 'Synology DSM',
+            'ID' => 'synology',
+            'ID_LIKE' => 'linux',
+            'VERSION_ID' => $version,
+            'VERSION' => $version,
+            'SYNO_MODEL' => $model,
+            'PRETTY_NAME' => trim("Synology DSM $version $model"),
+        ];
+    }
+
+    /**
+     * Silenced, a file outside of open_basedir raises a warning
+     */
+    protected function exists(string $file): bool
+    {
+        return @file_exists($this->root . $file);
+    }
+
+    /**
+     * Silenced, the files are not made for PHP and may have a syntax it does not know
+     *
+     * @return array<string, string>
+     */
+    protected function readIni(string $file): array
+    {
+        $values = @parse_ini_string(
+            (string)preg_replace('/^\s*#.*$/m', '', (string)file_get_contents($this->root . $file))
+        );
+        return array_filter($values ?: [], is_string(...));
     }
 }

@@ -1461,32 +1461,14 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Debug/DebugHelper.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Debug\\\\Dump\\:\\:backtrace\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Debug/Dump.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Debug\\\\Dump\\:\\:backtrace\\(\\) has parameter \\$backtrace with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Debug/Dump.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Debug\\\\Dump\\:\\:guard\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Debug/Dump.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Debug\\\\Dump\\:\\:guard\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Debug/Dump.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Debug\\\\Dump\\:\\:show\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Debug/Dump.php',
 ];
@@ -4484,102 +4466,6 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Info.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Info\\\\HealthCheck\\:\\:run\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/HealthCheck.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$locale of function setlocale expects array\\|string\\|null, int given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/HealthCheck.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Info\\\\Runtime\\:\\:getOsRelease\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Runtime.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Info\\\\Runtime\\:\\:getVersions\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Runtime.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$ini_string of function parse_ini_string expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Runtime.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Runtime.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Info\\\\UpdateMessages\\:\\:show\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/UpdateMessages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function explode expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/UpdateMessages.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Info\\\\Version\\:\\:getData\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of function zlib_decode expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function explode expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$timestamp of function date expects int\\|null, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Right side of && is always true\\.$#',
-	'identifier' => 'booleanAnd.rightAlwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Info/Version.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \'ERROR\\(\' and mixed results in an error\\.$#',

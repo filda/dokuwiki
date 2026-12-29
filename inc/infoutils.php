@@ -33,7 +33,19 @@ if (!defined('DOKU_MESSAGEURL')) {
  */
 function checkUpdateMessages()
 {
-    UpdateMessages::show();
+    global $conf, $INFO, $updateVersion;
+    if (!$conf['updatecheck'] || ($conf['useacl'] && !$INFO['ismanager'])) {
+        return;
+    }
+
+    $messages = new UpdateMessages(
+        DOKU_MESSAGEURL . $updateVersion,
+        getCacheName($updateVersion, '.updmsg'),
+        DOKU_INC . DOKU_SCRIPT
+    );
+    foreach ($messages->get() as $message) {
+        msg($message, 2);
+    }
 }
 
 
@@ -44,7 +56,8 @@ function checkUpdateMessages()
  */
 function getVersionData()
 {
-    return Version::getData();
+    global $updateVersion;
+    return (new Version(DOKU_INC, (string)$updateVersion))->getData();
 }
 
 /**
@@ -63,7 +76,8 @@ function getVersionData()
  */
 function getVersion()
 {
-    return Version::getString();
+    global $updateVersion;
+    return (new Version(DOKU_INC, (string)$updateVersion))->getString();
 }
 
 /**
@@ -73,7 +87,7 @@ function getVersion()
  */
 function getRuntimeVersions()
 {
-    return Runtime::getVersions();
+    return (new Runtime())->getVersions();
 }
 
 /**
@@ -84,7 +98,7 @@ function getRuntimeVersions()
  */
 function getOsRelease()
 {
-    return Runtime::getOsRelease();
+    return (new Runtime())->getOsRelease();
 }
 
 
@@ -95,7 +109,19 @@ function getOsRelease()
  */
 function check()
 {
-    HealthCheck::run();
+    global $conf, $INFO, $INPUT, $config_cascade, $updateVersion;
+
+    $check = new HealthCheck(
+        $conf,
+        $INFO,
+        $INPUT->server->str('REMOTE_USER'),
+        new Version(DOKU_INC, (string)$updateVersion),
+        DOKU_CONF,
+        $config_cascade['plainauth.users']['default'] ?? ''
+    );
+    foreach ($check->run() as [$message, $level]) {
+        msg($message, $level);
+    }
 }
 
 /**
