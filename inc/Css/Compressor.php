@@ -15,7 +15,7 @@ class Compressor
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public function compress($css)
+    public function compress(string $css): string
     {
         // replace quoted strings with placeholder
         $quote_storage = [];
@@ -90,9 +90,7 @@ class Compressor
         };
 
         $css = preg_replace_callback('/"STR(\d+)"/', $quote_back_cb, $css);
-        $css = trim($css);
-
-        return $css;
+        return trim((string)$css);
     }
 
     /**
@@ -100,16 +98,15 @@ class Compressor
      *
      * Keeps short comments (< 5 chars) to maintain typical browser hacks
      *
-     * @param array $matches
+     * @param string[] $matches
      * @return string
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    protected function commentCallback($matches)
+    protected function commentCallback(array $matches): string
     {
-        if (strlen($matches[2]) > 4) return '';
-        return $matches[0];
+        return strlen($matches[2]) > 4 ? '' : $matches[0];
     }
 
     /**
@@ -117,10 +114,10 @@ class Compressor
      *
      * Strips one line comments but makes sure it will not destroy url() constructs with slashes
      *
-     * @param array $matches
+     * @param string[] $matches
      * @return string
      */
-    protected function oneLineCommentCallback($matches)
+    protected function oneLineCommentCallback(array $matches): string
     {
         $line = $matches[0];
 
@@ -144,7 +141,11 @@ class Compressor
             }
 
             // we have an upcoming url
-            $i = strpos($line, ')', $nexturl);
+            $end = strpos($line, ')', $nexturl);
+            if ($end === false) {
+                return $line;
+            }
+            $i = $end;
         }
 
         return substr($line, 0, $i);

@@ -9,13 +9,15 @@ namespace dokuwiki\Css;
  */
 class CssFile
 {
-    protected $filepath;             // file system path to the CSS/Less file
-    protected $location;             // base url location of the CSS/Less file
-    protected $relative_path;
+    /** @var string base url location of the CSS/Less file */
+    protected string $location = '';
+    protected ?string $relative_path = null;
 
-    public function __construct($file)
+    /**
+     * @param string $filepath file system path to the CSS/Less file
+     */
+    public function __construct(protected readonly string $filepath)
     {
-        $this->filepath = $file;
     }
 
     /**
@@ -26,19 +28,21 @@ class CssFile
      * @param string $location base url for this file
      * @return string the CSS/Less contents of the file
      */
-    public function load($location = '')
+    public function load(string $location = ''): string
     {
-        if (!file_exists($this->filepath)) return '';
+        if (!file_exists($this->filepath)) {
+            return '';
+        }
 
-        $css = io_readFile($this->filepath);
-        if (!$location) return $css;
+        $css = (string)io_readFile($this->filepath);
+        if (!$location) {
+            return $css;
+        }
 
         $this->location = $location;
 
         $css = preg_replace_callback('#(url\( *)([\'"]?)(.*?)(\2)( *\))#', $this->replacements(...), $css);
-        $css = preg_replace_callback('#(@import\s+)([\'"])(.*?)(\2)#', $this->replacements(...), $css);
-
-        return $css;
+        return (string)preg_replace_callback('#(@import\s+)([\'"])(.*?)(\2)#', $this->replacements(...), (string)$css);
     }
 
     /**
@@ -46,20 +50,19 @@ class CssFile
      *
      * @return string   relative file system path
      */
-    protected function getRelativePath()
+    protected function getRelativePath(): string
     {
-
         if (is_null($this->relative_path)) {
             $basedir = [DOKU_INC];
 
             // during testing, files may be found relative to a second base dir, TMP_DIR
             if (defined('DOKU_UNITTEST')) {
-                $basedir[] = realpath(TMP_DIR);
+                $basedir[] = (string)realpath(TMP_DIR);
             }
 
             $basedir = array_map(preg_quote_cb(...), $basedir);
             $regex = '/^(' . implode('|', $basedir) . ')/';
-            $this->relative_path = preg_replace($regex, '', dirname($this->filepath));
+            $this->relative_path = (string)preg_replace($regex, '', dirname($this->filepath));
         }
 
         return $this->relative_path;
@@ -69,12 +72,11 @@ class CssFile
      * preg_replace callback to adjust relative urls from relative to this file to relative
      * to the appropriate dokuwiki root location as described in the code
      *
-     * @param array $match see http://php.net/preg_replace_callback
+     * @param string[] $match see http://php.net/preg_replace_callback
      * @return string   see http://php.net/preg_replace_callback
      */
-    public function replacements($match)
+    protected function replacements(array $match): string
     {
-
         if (preg_match('#^(/|data:|https?://)#', $match[3])) { // not a relative url? - no adjustment required
             return $match[0];
         }
