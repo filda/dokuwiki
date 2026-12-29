@@ -8,55 +8,133 @@ use dokuwiki\Utf8\PhpString;
 
 /**
  * Sends media files, see lib/exe/fetch.php
+ *
+ * @phpstan-type FetchData array{
+ *     media: string, file: string, orig: string|null, mime: string, download: bool, cache: int, ext: string,
+ *     width: int, height: int, fit: bool, status: int, statusmessage: string|null, ispublic: bool,
+ *     csp: array<string, string|string[]>
+ * }
  */
 class Fetch
 {
+    protected string $extension;
+    protected string $mime;
+    protected bool $download;
+
+    /** @var string|null the local file, known after checkFileStatus() */
+    protected ?string $file = null;
+
     /**
-     * Send the requested media file
+     * @param string $media media ID or external URL
+     * @param int $cache remaining cache time in seconds (-1 for $conf['cache'], 0 for no-cache)
+     * @param int $width
+     * @param int $height
+     * @param bool $fit fit the image into the size instead of cropping it
+     * @param string $rev
+     * @param string $token for external and resized images
      */
-    public function out()
+    public function __construct(
+        protected string $media,
+        protected readonly int $cache = -1,
+        protected readonly int $width = 0,
+        protected readonly int $height = 0,
+        protected readonly bool $fit = false,
+        protected readonly string $rev = '',
+        protected readonly string $token = ''
+    ) {
+        [$extension, $mime, $download] = mimetype($media, false);
+        $this->extension = $extension === false ? 'unknown' : $extension;
+        $this->mime = $extension === false ? 'application/octet-stream' : $mime;
+        $this->download = $extension === false || $download;
+    }
+
+    /**
+     * The media file for the current request
+     */
+    public static function fromRequest(): self
     {
         global $INPUT;
-        // plugins and checkFileStatus() can read these
-        global $MEDIA, $CACHE, $WIDTH, $HEIGHT, $FIT, $REV, $EXT, $MIME, $DL, $FILE, $STATUS, $STATUSMESSAGE;
 
-        $mimetypes = getMimeTypes();
+        $rev = (string)preg_replace('/\D/', '', $INPUT->str('rev'));
+        $INPUT->set('rev', $rev);
 
-        //get input
-        $MEDIA = stripctl(getID('media', false)); // no cleaning except control chars - maybe external
-        $CACHE = $this->calcCache($INPUT->str('cache'));
-        $WIDTH = $INPUT->int('w');
-        $HEIGHT = $INPUT->int('h');
-        $FIT = $INPUT->bool('fit');
-        $REV = &$INPUT->ref('rev');
-        //sanitize revision
-        $REV = preg_replace('/[^0-9]/', '', $REV);
+        return new self(
+            stripctl(getID('media', false)), // no cleaning except control chars - maybe external
+            self::calcCache($INPUT->str('cache')),
+            $INPUT->int('w'),
+            $INPUT->int('h'),
+            $INPUT->bool('fit'),
+            $rev,
+            $INPUT->str('tok')
+        );
+    }
 
-        [$EXT, $MIME, $DL] = mimetype($MEDIA, false);
-        if ($EXT === false) {
-            $EXT = 'unknown';
-            $MIME = 'application/octet-stream';
-            $DL = true;
+    /**
+     * Send the media file
+     */
+    public function out(): void
+    {
+        $data = $this->eventData(...$this->checkFileStatus());
+        $this->setGlobals();
+
+        if (!$this->sendStatus($data)) {
+            return;
         }
+        $this->resize($data);
 
-        // check for permissions, preconditions and cache external files
-        [$STATUS, $STATUSMESSAGE] = $this->checkFileStatus($MEDIA, $FILE, $REV, $WIDTH, $HEIGHT);
+        // finally send the file to the client
+        $evt = new Event('MEDIA_SENDFILE', $data);
+        if ($evt->advise_before()) {
+            /** @var FetchData $data */
+            self::sendFile(
+                $data['file'],
+                $data['mime'],
+                (bool)$data['download'],
+                (int)$data['cache'],
+                (bool)$data['ispublic'],
+                $data['orig'],
+                $data['csp']
+            );
+        }
+        // Do something after the download finished.
+        $evt->advise_after();  // will not be emitted on 304 or x-sendfile
+    }
 
-        // prepare data for plugin events
-        $data = [
-            'media' => $MEDIA,
-            'file' => $FILE,
-            'orig' => $FILE,
-            'mime' => $MIME,
-            'download' => $DL,
-            'cache' => $CACHE,
-            'ext' => $EXT,
-            'width' => $WIDTH,
-            'height' => $HEIGHT,
-            'fit' => $FIT,
-            'status' => $STATUS,
-            'statusmessage' => $STATUSMESSAGE,
-            'ispublic' => media_ispublic($MEDIA),
+    /**
+     * Plugins can read these in the events, the data has no revision
+     */
+    protected function setGlobals(): void
+    {
+        global $MEDIA, $REV, $EXT, $MIME, $CACHE;
+
+        $MEDIA = $this->media;
+        $REV = $this->rev;
+        $EXT = $this->extension;
+        $MIME = $this->mime;
+        $CACHE = $this->cache;
+    }
+
+    /**
+     * Prepare the data for plugin events
+     *
+     * @return array<string, mixed>
+     */
+    protected function eventData(int $status, ?string $message): array
+    {
+        return [
+            'media' => $this->media,
+            'file' => $this->file,
+            'orig' => $this->file,
+            'mime' => $this->mime,
+            'download' => $this->download,
+            'cache' => $this->cache,
+            'ext' => $this->extension,
+            'width' => $this->width,
+            'height' => $this->height,
+            'fit' => $this->fit,
+            'status' => $status,
+            'statusmessage' => $message,
+            'ispublic' => media_ispublic($this->media),
             'csp' => [
                 'default-src' => "'none'",
                 'style-src' => "'unsafe-inline'",
@@ -67,63 +145,135 @@ class Fetch
                 'frame-ancestors' => "'self'",
             ]
         ];
+    }
 
-        // handle the file status
+    /**
+     * Send the status unless it is 200
+     *
+     * @param array<string, mixed> $data
+     * @return bool false when there is no file to send
+     */
+    protected function sendStatus(array &$data): bool
+    {
+        // @phpstan-ignore parameterByRef.type (the event passes the data by reference)
         $evt = new Event('FETCH_MEDIA_STATUS', $data);
         if ($evt->advise_before()) {
+            /** @var FetchData $data */
+            $status = $data['status'];
+            $message = (string)$data['statusmessage'];
             // redirects
-            if ($data['status'] > 300 && $data['status'] <= 304) {
-                if (defined('SIMPLE_TEST')) return; //TestResponse doesn't recognize redirects
-                send_redirect($data['statusmessage']);
+            if ($status > 300 && $status <= 304) {
+                send_redirect($message);
+                return false; // only in tests, send_redirect() exits
             }
             // send any non 200 status
-            if ($data['status'] != 200) {
-                http_status($data['status'], $data['statusmessage']);
+            if ($status != 200) {
+                http_status($status, $message);
             }
-            // die on errors
-            if ($data['status'] > 203) {
-                echo $data['statusmessage'];
-                if (defined('SIMPLE_TEST')) return;
-                exit;
+            // stop on errors
+            if ($status > 203) {
+                echo $message;
+                return false;
             }
         }
         $evt->advise_after();
-        unset($evt);
+        return true;
+    }
 
-        //handle image resizing/cropping
+    /**
+     * Resize or crop an image
+     *
+     * @param array<string, mixed> $data
+     */
+    protected function resize(array &$data): void
+    {
+        // @phpstan-ignore parameterByRef.type (the event passes the data by reference)
         $evt = new Event('MEDIA_RESIZE', $data);
-        if ($evt->advise_before()) {
-            if (
-                $MIME != 'image/svg+xml' &&
-                str_starts_with($MIME, 'image') &&
-                ($WIDTH || $HEIGHT)
-            ) {
-                if ($HEIGHT && $WIDTH && !$FIT) {
-                    $data['file'] = $FILE = media_crop_image($data['file'], $EXT, $WIDTH, $HEIGHT);
-                } else {
-                    // the bounding-box fit (detail previews) must not enlarge a small image
-                    $data['file'] = $FILE = media_resize_image($data['file'], $EXT, $WIDTH, $HEIGHT, !$FIT);
-                }
+        if ($evt->advise_before() && $this->isResizable()) {
+            /** @var FetchData $data */
+            if ($this->height && $this->width && !$this->fit) {
+                $data['file'] = media_crop_image($data['file'], $this->extension, $this->width, $this->height);
+            } else {
+                // the bounding-box fit (detail previews) must not enlarge a small image
+                $data['file'] = media_resize_image(
+                    $data['file'],
+                    $this->extension,
+                    $this->width,
+                    $this->height,
+                    !$this->fit
+                );
             }
         }
         $evt->advise_after();
-        unset($evt);
+    }
 
-        // finally send the file to the client
-        $evt = new Event('MEDIA_SENDFILE', $data);
-        if ($evt->advise_before()) {
-            $this->sendFile(
-                $data['file'],
-                $data['mime'],
-                $data['download'],
-                $data['cache'],
-                $data['ispublic'],
-                $data['orig'],
-                $data['csp']
-            );
+    protected function isResizable(): bool
+    {
+        return $this->mime !== 'image/svg+xml' &&
+            str_starts_with($this->mime, 'image') &&
+            ($this->width || $this->height);
+    }
+
+    /**
+     * Find the local file and check the preconditions, external files are downloaded into the cache
+     *
+     * @return array{int, string|null} status and message
+     *
+     * @author Gerry Weissbach <gerry.w@gammaproduction.de>
+     */
+    public function checkFileStatus(): array
+    {
+        if (media_isexternal($this->media)) {
+            //check token for external image and additional for resized and cached images
+            if (!$this->isTokenValid()) {
+                return [412, 'Precondition Failed'];
+            }
+            //handle external images
+            if (str_starts_with($this->mime, 'image/')) {
+                $this->file = media_get_from_URL($this->media, $this->extension, $this->cache) ?: null;
+            }
+            if ($this->file === null) {
+                //download failed - redirect to original URL
+                return [302, $this->media];
+            }
+        } else {
+            $this->media = cleanID($this->media);
+            if (empty($this->media)) {
+                return [400, 'Bad request'];
+            }
+            // check token for resized images
+            if (($this->width || $this->height) && !$this->isTokenValid()) {
+                return [412, 'Precondition Failed'];
+            }
+
+            //check permissions (namespace only)
+            if (auth_quickaclcheck(mediaAclPath($this->media)) < AUTH_READ) {
+                return [403, 'Forbidden'];
+            }
+            $this->file = mediaFN($this->media, $this->rev);
         }
-        // Do something after the download finished.
-        $evt->advise_after();  // will not be emitted on 304 or x-sendfile
+
+        //check file existance
+        if (!file_exists($this->file)) {
+            return [404, 'Not Found'];
+        }
+
+        return [200, null];
+    }
+
+    protected function isTokenValid(): bool
+    {
+        return media_get_token($this->media, $this->width, $this->height) === $this->token;
+    }
+
+    public function getMedia(): string
+    {
+        return $this->media;
+    }
+
+    public function getFile(): ?string
+    {
+        return $this->file;
     }
 
     /**
@@ -140,21 +290,30 @@ class Fetch
      * @param bool $dl set to true to force a browser download
      * @param int $cache remaining cache time in seconds (-1 for $conf['cache'], 0 for no-cache)
      * @param bool $public is this a public ressource or a private one?
-     * @param string $orig original file to send - the file name will be used for the Content-Disposition
-     * @param array $csp The ContentSecurityPolicy to send
+     * @param string|null $orig original file to send - the file name will be used for the Content-Disposition
+     * @param array<string, string|string[]> $csp The ContentSecurityPolicy to send
      * @author Andreas Gohr <andi@splitbrain.org>
      * @author Ben Coburn <btcoburn@silicodon.net>
      * @author Gerry Weissbach <dokuwiki@gammaproduction.de>
      *
      */
-    public function sendFile($file, $mime, $dl, $cache, $public = false, $orig = null, $csp = [])
-    {
+    public static function sendFile(
+        string $file,
+        string $mime,
+        bool $dl,
+        int $cache,
+        bool $public = false,
+        ?string $orig = null,
+        array $csp = []
+    ): void {
         global $conf;
         // send mime headers
         header("Content-Type: $mime");
 
         // send security policy if given
-        if (!empty($csp)) Headers::contentSecurityPolicy($csp);
+        if ($csp !== []) {
+            Headers::contentSecurityPolicy($csp);
+        }
 
         // calculate cache times
         if ($cache == -1) {
@@ -186,34 +345,21 @@ class Fetch
         }
 
         //send important headers first, script stops here if '304 Not Modified' response
-        $fmtime = @filemtime($file);
-        http_conditionalRequest($fmtime);
+        http_conditionalRequest(file_exists($file) ? (int)filemtime($file) : 0);
 
-        // Use the current $file if is $orig is not set.
-        if ($orig == null) {
-            $orig = $file;
-        }
-
-        //download or display?
-        if ($dl) {
-            header('Content-Disposition: attachment;' . $this->rfc2231Encode(
-                'filename',
-                PhpString::basename($orig)
-            ) . ';');
-        } else {
-            header('Content-Disposition: inline;' . $this->rfc2231Encode(
-                'filename',
-                PhpString::basename($orig)
-            ) . ';');
-        }
+        //download or display? Use the current $file if $orig is not set.
+        header(
+            'Content-Disposition: ' . ($dl ? 'attachment' : 'inline') . ';' .
+            self::rfc2231Encode('filename', PhpString::basename($orig ?: $file)) . ';'
+        );
 
         //use x-sendfile header to pass the delivery to compatible webservers
         http_sendfile($file);
 
         // send file contents
-        $fp = @fopen($file, "rb");
+        $fp = is_readable($file) ? fopen($file, 'rb') : false;
         if ($fp) {
-            http_rangeRequest($fp, filesize($file), $mime);
+            http_rangeRequest($fp, (int)filesize($file), $mime);
         } else {
             http_status(500);
             echo "Could not read $file - bad permissions?";
@@ -236,73 +382,21 @@ class Fetch
      * @return string           in the format " name=value" for values WITHOUT special characters
      * @return string           in the format " name*=charset'lang'value" for values WITH special characters
      */
-    public function rfc2231Encode($name, $value, $charset = 'utf-8', $lang = 'en')
-    {
+    public static function rfc2231Encode(
+        string $name,
+        string $value,
+        string $charset = 'utf-8',
+        string $lang = 'en'
+    ): string {
         $internal = preg_replace_callback(
             '/[\x00-\x20*\'%()<>@,;:\\\\"\/[\]?=\x80-\xFF]/',
             static fn($match) => rawurlencode($match[0]),
             $value
         );
-        if ($value != $internal) {
+        if ($value !== $internal) {
             return ' ' . $name . '*=' . $charset . "'" . $lang . "'" . $internal;
         }
         return ' ' . $name . '="' . $value . '"';
-    }
-
-    /**
-     * Check for media for preconditions and return correct status code
-     *
-     * READ: MEDIA, MIME, EXT, CACHE
-     * WRITE: MEDIA, FILE, array( STATUS, STATUSMESSAGE )
-     *
-     * @author Gerry Weissbach <gerry.w@gammaproduction.de>
-     *
-     * @param string $media  reference to the media id
-     * @param string $file   reference to the file variable
-     * @param string $rev
-     * @param int    $width
-     * @param int    $height
-     * @return array as array(STATUS, STATUSMESSAGE)
-     */
-    public function checkFileStatus(&$media, &$file, $rev = '', $width = 0, $height = 0)
-    {
-        global $MIME, $EXT, $CACHE, $INPUT;
-
-        //media to local file
-        if (media_isexternal($media)) {
-            //check token for external image and additional for resized and cached images
-            if (media_get_token($media, $width, $height) !== $INPUT->str('tok')) {
-                return [412, 'Precondition Failed'];
-            }
-            //handle external images
-            if (str_starts_with($MIME, 'image/')) $file = media_get_from_URL($media, $EXT, $CACHE);
-            if (!$file) {
-                //download failed - redirect to original URL
-                return [302, $media];
-            }
-        } else {
-            $media = cleanID($media);
-            if (empty($media)) {
-                return [400, 'Bad request'];
-            }
-            // check token for resized images
-            if (($width || $height) && media_get_token($media, $width, $height) !== $INPUT->str('tok')) {
-                return [412, 'Precondition Failed'];
-            }
-
-            //check permissions (namespace only)
-            if (auth_quickaclcheck(mediaAclPath($media)) < AUTH_READ) {
-                return [403, 'Forbidden'];
-            }
-            $file = mediaFN($media, $rev);
-        }
-
-        //check file existance
-        if (!file_exists($file)) {
-            return [404, 'Not Found'];
-        }
-
-        return [200, null];
     }
 
     /**
@@ -315,12 +409,14 @@ class Fetch
      * @param string $cache
      * @return int cachetime in seconds
      */
-    public function calcCache($cache)
+    public static function calcCache(string $cache): int
     {
         global $conf;
 
-        if (strtolower($cache) == 'nocache') return 0; //never cache
-        if (strtolower($cache) == 'recache') return $conf['cachetime']; //use standard cache
-        return -1; //cache endless
+        return match (strtolower($cache)) {
+            'nocache' => 0, //never cache
+            'recache' => $conf['cachetime'], //use standard cache
+            default => -1, //cache endless
+        };
     }
 }

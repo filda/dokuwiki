@@ -11,7 +11,11 @@ require_once(DOKU_INC . 'inc/init.php');
 // $fullscreen isn't defined by default it might lead to some PHP warnings
 $fullscreen ??= false;
 
-$AUTH = (new MediaManager())->handle();
+global $INPUT;
+$AUTH = (new MediaManager($INPUT, $fullscreen))->handle();
+if ($AUTH === null) {
+    return;
+}
 
 // finished - start output
 if (!$fullscreen) {
