@@ -7,10 +7,14 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\Logger;
-use dokuwiki\Utf8\PhpString;
-use dokuwiki\HTTP\DokuHTTPClient;
-use dokuwiki\Extension\Event;
+use dokuwiki\Io\Directories;
+use dokuwiki\Io\Download;
+use dokuwiki\Io\Lock;
+use dokuwiki\Io\Namespaces;
+use dokuwiki\Io\Pages;
+use dokuwiki\Io\Process;
+use dokuwiki\Io\Reader;
+use dokuwiki\Io\Writer;
 
 /**
  * Removes empty directories
@@ -29,28 +33,7 @@ use dokuwiki\Extension\Event;
  */
 function io_sweepNS($id, $basedir = 'datadir')
 {
-    global $conf;
-    $types = ['datadir' => 'pages', 'mediadir' => 'media'];
-    $ns_type = ($types[$basedir] ?? false);
-
-    $delone = false;
-
-    //scan all namespaces
-    while (($id = getNS($id)) !== false) {
-        $dir = $conf[$basedir] . '/' . utf8_encodeFN(str_replace(':', '/', $id));
-
-        //try to delete dir else return
-        if (@rmdir($dir)) {
-            if ($ns_type !== false) {
-                $data = [$id, $ns_type];
-                $delone = true; // we deleted at least one dir
-                Event::createAndTrigger('IO_NAMESPACE_DELETED', $data);
-            }
-        } else {
-            return $delone;
-        }
-    }
-    return $delone;
+    return Namespaces::sweep($id, $basedir);
 }
 
 /**
@@ -75,11 +58,7 @@ function io_sweepNS($id, $basedir = 'datadir')
  */
 function io_readWikiPage($file, $id, $rev = false)
 {
-    if (empty($rev)) {
-        $rev = false;
-    }
-    $data = [[$file, true], getNS($id), noNS($id), $rev];
-    return Event::createAndTrigger('IO_WIKIPAGE_READ', $data, '_io_readWikiPage_action', false);
+    return Pages::read($file, $id, $rev);
 }
 
 /**
@@ -92,10 +71,7 @@ function io_readWikiPage($file, $id, $rev = false)
  */
 function _io_readWikiPage_action($data)
 {
-    if (is_array($data) && is_array($data[0]) && count($data[0]) === 2) {
-        return io_readFile(...$data[0]);
-    }
-    return ''; //callback error
+    return Pages::readAction($data);
 }
 
 /**
@@ -115,24 +91,7 @@ function _io_readWikiPage_action($data)
  */
 function io_readFile($file, $clean = true)
 {
-    $ret = '';
-    if (file_exists($file)) {
-        if (str_ends_with($file, '.gz')) {
-            if (!DOKU_HAS_GZIP) return false;
-            $ret = gzfile_get_contents($file);
-            if ($ret === false) return false;
-        } elseif (str_ends_with($file, '.bz2')) {
-            if (!DOKU_HAS_BZIP) return false;
-            $ret = bzfile($file);
-        } else {
-            $ret = file_get_contents($file);
-        }
-    }
-    if ($ret === null) return false;
-    if ($ret !== false && $clean) {
-        return cleanText($ret);
-    }
-    return $ret;
+    return Reader::read($file, $clean);
 }
 
 /**
@@ -152,39 +111,7 @@ function io_readFile($file, $clean = true)
  */
 function gzfile_get_contents($file)
 {
-    $fh = @fopen($file, 'rb');
-    if ($fh === false) return false;
-
-    $ret = '';
-    $leftover = '';
-    while ($leftover !== '' || !feof($fh)) {
-        $ctx = inflate_init(ZLIB_ENCODING_GZIP);
-
-        // decompress one gzip stream
-        while (true) {
-            if ($leftover !== '') {
-                $chunk = $leftover;
-                $leftover = '';
-            } else {
-                $chunk = fread($fh, 8192);
-                if ($chunk === '' || $chunk === false) break;
-            }
-            $readBefore = inflate_get_read_len($ctx);
-            $decoded = @inflate_add($ctx, $chunk);
-            if ($decoded === false) {
-                fclose($fh);
-                return false;
-            }
-            $ret .= $decoded;
-            if (inflate_get_status($ctx) === ZLIB_STREAM_END) {
-                $consumed = inflate_get_read_len($ctx) - $readBefore;
-                $leftover = substr($chunk, $consumed);
-                break;
-            }
-        }
-    }
-    fclose($fh);
-    return $ret;
+    return Reader::readGzip($file);
 }
 
 /**
@@ -199,37 +126,7 @@ function gzfile_get_contents($file)
  */
 function bzfile($file, $array = false)
 {
-    $bz = bzopen($file, "r");
-    if ($bz === false) return false;
-
-    if ($array) {
-        $lines = [];
-    }
-    $str = '';
-    while (!feof($bz)) {
-        //8192 seems to be the maximum buffersize?
-        $buffer = bzread($bz, 8192);
-        if (($buffer === false) || (bzerrno($bz) !== 0)) {
-            return false;
-        }
-        $str .= $buffer;
-        if ($array) {
-            $pos = strpos($str, "\n");
-            while ($pos !== false) {
-                $lines[] = substr($str, 0, $pos + 1);
-                $str = substr($str, $pos + 1);
-                $pos = strpos($str, "\n");
-            }
-        }
-    }
-    bzclose($bz);
-    if ($array) {
-        if ($str !== '') {
-            $lines[] = $str;
-        }
-        return $lines;
-    }
-    return $str;
+    return Reader::readBzip2($file, $array);
 }
 
 /**
@@ -256,14 +153,7 @@ function bzfile($file, $array = false)
  */
 function io_writeWikiPage($file, $content, $id, $rev = false)
 {
-    if (empty($rev)) {
-        $rev = false;
-    }
-    if ($rev === false) {
-        io_createNamespace($id); // create namespaces as needed
-    }
-    $data = [[$file, $content, false], getNS($id), noNS($id), $rev];
-    return Event::createAndTrigger('IO_WIKIPAGE_WRITE', $data, '_io_writeWikiPage_action', false);
+    return Pages::write($file, $content, $id, $rev);
 }
 
 /**
@@ -276,15 +166,7 @@ function io_writeWikiPage($file, $content, $id, $rev = false)
  */
 function _io_writeWikiPage_action($data)
 {
-    if (is_array($data) && is_array($data[0]) && count($data[0]) === 3) {
-        $ok = io_saveFile(...$data[0]);
-        // for attic files make sure the file has the mtime of the revision
-        if ($ok && is_int($data[3]) && $data[3] > 0) {
-            @touch($data[0][0], $data[3]);
-        }
-        return $ok;
-    }
-    return false; //callback error
+    return Pages::writeAction($data);
 }
 
 /**
@@ -299,38 +181,7 @@ function _io_writeWikiPage_action($data)
  */
 function _io_saveFile($file, $content, $append)
 {
-    global $conf;
-    $mode = ($append) ? 'ab' : 'wb';
-    $fileexists = file_exists($file);
-
-    if (str_ends_with($file, '.gz')) {
-        if (!DOKU_HAS_GZIP) return false;
-        $fh = @gzopen($file, $mode . '9');
-        if (!$fh) return false;
-        gzwrite($fh, $content);
-        gzclose($fh);
-    } elseif (str_ends_with($file, '.bz2')) {
-        if (!DOKU_HAS_BZIP) return false;
-        if ($append) {
-            $bzcontent = bzfile($file);
-            if ($bzcontent === false) return false;
-            $content = $bzcontent . $content;
-        }
-        $fh = @bzopen($file, 'w');
-        if (!$fh) return false;
-        bzwrite($fh, $content);
-        bzclose($fh);
-    } else {
-        $fh = @fopen($file, $mode);
-        if (!$fh) return false;
-        fwrite($fh, $content);
-        fclose($fh);
-    }
-
-    if (!$fileexists && $conf['fperm']) {
-        chmod($file, $conf['fperm']);
-    }
-    return true;
+    return Writer::write($file, $content, $append);
 }
 
 /**
@@ -351,15 +202,7 @@ function _io_saveFile($file, $content, $append)
  */
 function io_saveFile($file, $content, $append = false)
 {
-    io_makeFileDir($file);
-    io_lock($file);
-    if (!_io_saveFile($file, $content, $append)) {
-        msg("Writing $file failed", -1);
-        io_unlock($file);
-        return false;
-    }
-    io_unlock($file);
-    return true;
+    return Writer::save($file, $content, $append);
 }
 
 /**
@@ -390,63 +233,7 @@ function io_saveFile($file, $content, $append = false)
  */
 function io_replaceInFile($file, $oldline, $newline, $regex = false, $maxlines = 0)
 {
-    if ((string)$oldline === '') {
-        Logger::error('io_replaceInFile() $oldline parameter cannot be empty');
-        return false;
-    }
-
-    if (!file_exists($file)) return true;
-
-    io_lock($file);
-
-    // load into array
-    if (str_ends_with($file, '.gz')) {
-        if (!DOKU_HAS_GZIP) return false;
-        $lines = gzfile($file);
-    } elseif (str_ends_with($file, '.bz2')) {
-        if (!DOKU_HAS_BZIP) return false;
-        $lines = bzfile($file, true);
-    } else {
-        $lines = file($file);
-    }
-
-    // make non-regexes into regexes
-    $pattern = $regex ? $oldline : '/^' . preg_quote($oldline, '/') . '$/';
-    $replace = $regex ? $newline : addcslashes($newline, '\$');
-
-    // remove matching lines
-    if ($maxlines > 0) {
-        $count = 0;
-        $matched = 0;
-        foreach ($lines as $i => $line) {
-            if ($count >= $maxlines) break;
-            // $matched will be set to 0|1 depending on whether pattern is matched and line replaced
-            $lines[$i] = preg_replace($pattern, $replace, $line, -1, $matched);
-            if ($matched) {
-                $count++;
-            }
-        }
-    } elseif ($maxlines == 0) {
-        $lines = preg_grep($pattern, $lines, PREG_GREP_INVERT);
-        if ((string)$newline !== '') {
-            $lines[] = $newline;
-        }
-    } else {
-        $lines = preg_replace($pattern, $replace, $lines);
-    }
-
-    if (count($lines)) {
-        if (!_io_saveFile($file, implode('', $lines), false)) {
-            msg("Removing content from $file failed", -1);
-            io_unlock($file);
-            return false;
-        }
-    } else {
-        @unlink($file);
-    }
-
-    io_unlock($file);
-    return true;
+    return Writer::replaceLines($file, $oldline, $newline, $regex, $maxlines);
 }
 
 /**
@@ -463,7 +250,7 @@ function io_replaceInFile($file, $oldline, $newline, $regex = false, $maxlines =
  */
 function io_deleteFromFile($file, $badline, $regex = false)
 {
-    return io_replaceInFile($file, $badline, '', $regex, 0);
+    return Writer::deleteLines($file, $badline, $regex);
 }
 
 /**
@@ -481,24 +268,7 @@ function io_deleteFromFile($file, $badline, $regex = false)
  */
 function io_lock($file)
 {
-    global $conf;
-
-    $lockDir = $conf['lockdir'] . '/' . md5($file);
-    @ignore_user_abort(1);
-
-    $timeStart = time();
-    do {
-        //waited longer than 3 seconds? -> stale lock
-        if ((time() - $timeStart) > 3) break;
-        $locked = @mkdir($lockDir);
-        if ($locked) {
-            if ($conf['dperm']) {
-                chmod($lockDir, $conf['dperm']);
-            }
-            break;
-        }
-        usleep(50);
-    } while ($locked === false);
+    Lock::acquire($file);
 }
 
 /**
@@ -510,11 +280,7 @@ function io_lock($file)
  */
 function io_unlock($file)
 {
-    global $conf;
-
-    $lockDir = $conf['lockdir'] . '/' . md5($file);
-    @rmdir($lockDir);
-    @ignore_user_abort(0);
+    Lock::release($file);
 }
 
 /**
@@ -532,38 +298,7 @@ function io_unlock($file)
  */
 function io_createNamespace($id, $ns_type = 'pages')
 {
-    // verify ns_type
-    $types = ['pages' => 'wikiFN', 'media' => 'mediaFN'];
-    if (!isset($types[$ns_type])) {
-        throw new RuntimeException('Bad $ns_type parameter for io_createNamespace().');
-    }
-    // refuse to create excessively deep hierarchies #4613
-    if (substr_count($id, ':') >= 128) {
-        throw new RuntimeException('Refusing to create nested namespace hierarchy deeper than 128 levels');
-    }
-
-    // make event list
-    $missing = [];
-    $ns_stack = explode(':', $id);
-    $ns = $id;
-    $tmp = dirname($file = call_user_func($types[$ns_type], $ns));
-    while (!@is_dir($tmp) && (!file_exists($tmp) || is_dir($tmp))) {
-        array_pop($ns_stack);
-        $ns = implode(':', $ns_stack);
-        if (strlen($ns) == 0) {
-            break;
-        }
-        $missing[] = $ns;
-        $tmp = dirname(call_user_func($types[$ns_type], $ns));
-    }
-    // make directories
-    io_makeFileDir($file);
-    // send the events
-    $missing = array_reverse($missing); // inside out
-    foreach ($missing as $ns) {
-        $data = [$ns, $ns_type];
-        Event::createAndTrigger('IO_NAMESPACE_CREATED', $data);
-    }
+    Namespaces::create($id, $ns_type);
 }
 
 /**
@@ -575,12 +310,7 @@ function io_createNamespace($id, $ns_type = 'pages')
  */
 function io_makeFileDir($file)
 {
-    $dir = dirname($file);
-    if (!@is_dir($dir)) {
-        if (!io_mkdir_p($dir)) {
-            msg("Creating directory $dir failed", -1);
-        }
-    }
+    Directories::createFor($file);
 }
 
 /**
@@ -595,18 +325,7 @@ function io_makeFileDir($file)
  */
 function io_mkdir_p($target)
 {
-    global $conf;
-    if (@is_dir($target) || empty($target)) return true; // best case check first
-    if (file_exists($target) && !is_dir($target)) return false;
-    //recursion
-    if (io_mkdir_p(substr($target, 0, strrpos($target, '/')))) {
-        $ret = @mkdir($target); // crawl back up & create dir tree
-        if ($ret && !empty($conf['dperm'])) {
-            chmod($target, $conf['dperm']);
-        }
-        return $ret;
-    }
-    return false;
+    return Directories::create($target);
 }
 
 /**
@@ -620,42 +339,7 @@ function io_mkdir_p($target)
  */
 function io_rmdir($path, $removefiles = false)
 {
-    if (!is_string($path) || $path == "") return false;
-    if (!file_exists($path)) return true; // it's already gone or was never there, count as success
-
-    if (is_dir($path) && !is_link($path)) {
-        $dirs = [];
-        $files = [];
-        if (!$dh = @opendir($path)) return false;
-        while (false !== ($f = readdir($dh))) {
-            if ($f == '..' || $f == '.') continue;
-
-            // collect dirs and files first
-            if (is_dir("$path/$f") && !is_link("$path/$f")) {
-                $dirs[] = "$path/$f";
-            } elseif ($removefiles) {
-                $files[] = "$path/$f";
-            } else {
-                return false; // abort when non empty
-            }
-        }
-        closedir($dh);
-        // now traverse into  directories first
-        foreach ($dirs as $dir) {
-            if (!io_rmdir($dir, $removefiles)) return false; // abort on any error
-        }
-        // now delete files
-        foreach ($files as $file) {
-            if (!@unlink($file)) return false; //abort on any error
-        }
-        // remove self
-        return @rmdir($path);
-    }
-
-    if ($removefiles) {
-        return @unlink($path);
-    }
-    return false;
+    return Directories::delete($path, $removefiles);
 }
 
 /**
@@ -669,16 +353,7 @@ function io_rmdir($path, $removefiles = false)
  */
 function io_mktmpdir()
 {
-    global $conf;
-
-    $base = $conf['tmpdir'];
-    $dir = md5(uniqid(random_int(0, mt_getrandmax()), true));
-    $tmpdir = $base . '/' . $dir;
-
-    if (io_mkdir_p($tmpdir)) {
-        return $tmpdir;
-    }
-    return false;
+    return Directories::createTemporary();
 }
 
 /**
@@ -705,46 +380,7 @@ function io_mktmpdir()
  */
 function io_download($url, $file, $useAttachment = false, $defaultName = '', $maxSize = 2_097_152)
 {
-    global $conf;
-    $http = new DokuHTTPClient();
-    $http->max_bodysize = $maxSize;
-    $http->timeout = 25; //max. 25 sec
-    $http->keep_alive = false; // we do single ops here, no need for keep-alive
-
-    $data = $http->get($url);
-    if (!$data) return false;
-
-    $name = '';
-    if ($useAttachment) {
-        if (isset($http->resp_headers['content-disposition'])) {
-            $content_disposition = $http->resp_headers['content-disposition'];
-            $match = [];
-            if (
-                is_string($content_disposition) &&
-                preg_match('/attachment;\s*filename\s*=\s*"([^"]*)"/i', $content_disposition, $match)
-            ) {
-                $name = PhpString::basename($match[1]);
-            }
-        }
-
-        if (!$name) {
-            if (!$defaultName) return false;
-            $name = $defaultName;
-        }
-
-        $file .= $name;
-    }
-
-    $fileexists = file_exists($file);
-    $fp = @fopen($file, "w");
-    if (!$fp) return false;
-    fwrite($fp, $data);
-    fclose($fp);
-    if (!$fileexists && $conf['fperm']) {
-        chmod($file, $conf['fperm']);
-    }
-    if ($useAttachment) return $name;
-    return true;
+    return Download::toFile($url, $file, $useAttachment, $defaultName, $maxSize);
 }
 
 /**
@@ -759,18 +395,7 @@ function io_download($url, $file, $useAttachment = false, $defaultName = '', $ma
  */
 function io_rename($from, $to)
 {
-    global $conf;
-    if (!@rename($from, $to)) {
-        if (@copy($from, $to)) {
-            if ($conf['fperm']) {
-                chmod($to, $conf['fperm']);
-            }
-            @unlink($from);
-            return true;
-        }
-        return false;
-    }
-    return true;
+    return Writer::rename($from, $to);
 }
 
 /**
@@ -786,19 +411,7 @@ function io_rename($from, $to)
  */
 function io_exec($cmd, $input, &$output)
 {
-    $descspec = [
-        0 => ["pipe", "r"],
-        1 => ["pipe", "w"],
-        2 => ["pipe", "w"]
-    ];
-    $ph = proc_open($cmd, $descspec, $pipes);
-    if (!$ph) return -1;
-    fclose($pipes[2]); // ignore stderr
-    fwrite($pipes[0], $input);
-    fclose($pipes[0]);
-    $output = stream_get_contents($pipes[1]);
-    fclose($pipes[1]);
-    return proc_close($ph);
+    return Process::run($cmd, $input, $output);
 }
 
 /**
@@ -818,30 +431,7 @@ function io_exec($cmd, $input, &$output)
  */
 function io_grep($file, $pattern, $max = 0, $backref = false)
 {
-    $fh = @fopen($file, 'r');
-    if (!$fh) return false;
-    $matches = [];
-
-    $cnt = 0;
-    $line = '';
-    while (!feof($fh)) {
-        $line .= fgets($fh, 4096);  // read full line
-        if (!str_ends_with($line, "\n")) continue;
-
-        // check if line matches
-        if (preg_match($pattern, $line, $match)) {
-            if ($backref) {
-                $matches[] = $match;
-            } else {
-                $matches[] = $line;
-            }
-            $cnt++;
-        }
-        if ($max && $max == $cnt) break;
-        $line = '';
-    }
-    fclose($fh);
-    return $matches;
+    return Reader::grep($file, $pattern, $max, $backref);
 }
 
 
@@ -856,32 +446,5 @@ function io_grep($file, $pattern, $max = 0, $backref = false)
  */
 function io_getSizeFile($file)
 {
-    if (!file_exists($file)) return 0;
-
-    if (str_ends_with($file, '.gz')) {
-        $fp = @fopen($file, "rb");
-        if ($fp === false) return 0;
-        fseek($fp, -4, SEEK_END);
-        $buffer = fread($fp, 4);
-        fclose($fp);
-        $array = unpack("V", $buffer);
-        $uncompressedsize = end($array);
-    } elseif (str_ends_with($file, '.bz2')) {
-        if (!DOKU_HAS_BZIP) return 0;
-        $bz = bzopen($file, "r");
-        if ($bz === false) return 0;
-        $uncompressedsize = 0;
-        while (!feof($bz)) {
-            //8192 seems to be the maximum buffersize?
-            $buffer = bzread($bz, 8192);
-            if (($buffer === false) || (bzerrno($bz) !== 0)) {
-                return 0;
-            }
-            $uncompressedsize += strlen($buffer);
-        }
-    } else {
-        $uncompressedsize = filesize($file);
-    }
-
-    return $uncompressedsize;
+    return Reader::getSize($file);
 }
