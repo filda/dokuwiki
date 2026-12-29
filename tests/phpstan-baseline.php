@@ -1467,6 +1467,36 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Debug/PropertyDeprecationHelper.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Debug\\\\SessionDeprecationHandler\\:\\:checkCaller\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Debug/SessionDeprecationHandler.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Debug\\\\SessionDeprecationHandler\\:\\:checkDirectChanges\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Debug/SessionDeprecationHandler.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Debug\\\\SessionDeprecationHandler\\:\\:listEntries\\(\\) has parameter \\$session with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Debug/SessionDeprecationHandler.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Debug\\\\SessionDeprecationHandler\\:\\:listEntries\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Debug/SessionDeprecationHandler.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'line\' might not exist on array\\{function\\: \'session_commit\'\\|\'session_start\'\\|\'session_write_close\', line\\?\\: int, file\\: string, type\\?\\: \'\\-\\>\'\\|\'\\:\\:\', args\\?\\: list\\<mixed\\>, object\\?\\: object\\}\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Debug/SessionDeprecationHandler.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Access to an undefined property Diff3\\:\\:\\$_edits\\.$#',
 	'identifier' => 'property.notFound',
 	'count' => 2,
@@ -2695,12 +2725,6 @@ $ignoreErrors[] = [
 	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Extension/AdminPlugin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'auth\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Extension/AuthPlugin.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'modification_result\' on mixed\\.$#',
@@ -4642,12 +4666,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ip32.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Constant DOKU_REL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'alg\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -5342,6 +5360,12 @@ $ignoreErrors[] = [
 	'identifier' => 'variable.undefined',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/JpegMeta.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'logfile\' on mixed\\.$#',
@@ -9556,6 +9580,60 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Search/Tokenizer.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Cannot access property \\$loaded on dokuwiki\\\\Session\\|null\\.$#',
+	'identifier' => 'property.nonObject',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access property \\$written on dokuwiki\\\\Session\\|null\\.$#',
+	'identifier' => 'property.nonObject',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Session\\:\\:data\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Session\\:\\:getWrittenEntries\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Session\\:\\:storeAtPath\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\Session\\:\\:\\$written type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Unsafe usage of new static\\(\\)\\.$#',
+	'identifier' => 'new.static',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Session.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\StyleUtils\\:\\:cssFixreplacementurls\\(\\) has parameter \\$replacements with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -11386,27 +11464,15 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'auth\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 7,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'bc\' on mixed\\.$#',
+	'message' => '#^Cannot access offset \'buid\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'buid\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'info\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 4,
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
@@ -11418,7 +11484,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'pass\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 4,
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
@@ -11430,19 +11496,13 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'time\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'token\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'user\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 4,
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
@@ -11605,6 +11665,12 @@ $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 2,
+	'path' => __DIR__ . '/../inc/auth.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
@@ -11849,12 +11915,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'bc\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'class\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -11888,12 +11948,6 @@ $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'link\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 4,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'msg\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
@@ -12198,12 +12252,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$string of function trim expects string, array\\<mixed\\>\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -13699,18 +13747,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/infoutils.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'msg\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/init.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_SESSION_PATH not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/init.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function getBaseURL\\(\\) should return string but returns string\\|null\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
@@ -13747,12 +13783,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/init.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function init_session\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/init.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function is_ssl\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -13774,18 +13804,6 @@ $ignoreErrors[] = [
 	'message' => '#^Offset \'compression\' does not exist on array\\{gzip_output\\: int\\}\\.$#',
 	'identifier' => 'offsetAccess.notFound',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/init.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Offset \'cookiedir\' does not exist on array\\{gzip_output\\: int\\}\\.$#',
-	'identifier' => 'offsetAccess.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/init.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Offset \'cookiedir\' on array\\{gzip_output\\: int\\} in empty\\(\\) does not exist\\.$#',
-	'identifier' => 'empty.offset',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/init.php',
 ];
 $ignoreErrors[] = [
@@ -13856,12 +13874,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$str of function preg_quote expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/init.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/init.php',
@@ -22360,6 +22372,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:getSession\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Extension/PluginRenderTextTest.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method class@anonymous/tests/tests/Extension/PluginRenderTextTest\\.php\\:17\\:\\:isSingleton\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -29894,6 +29912,48 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Search/Query/QueryParserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'direct\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/tests/Session/SessionDeprecationHandlerTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'example\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Session/SessionDeprecationHandlerTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'plugin\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Session/SessionDeprecationHandlerTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'test\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Session/SessionDeprecationHandlerTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'test\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Session/SessionTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Session/SessionTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$array of method PHPUnit\\\\Framework\\\\Assert\\:\\:assertArrayNotHasKey\\(\\) expects array\\<mixed\\>\\|ArrayAccess\\<\\*, \\*\\>, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Session/SessionTest.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\Subscriptions\\\\BulkSubscriptionsSenderTest\\:\\:testBulkdigest\\(\\) has no return type specified\\.$#',

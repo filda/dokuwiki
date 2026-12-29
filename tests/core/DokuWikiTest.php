@@ -68,9 +68,7 @@ abstract class DokuWikiTest extends TestCase
         }
 
         // a previous test may have left the session open (auth_logoff() starts it and never closes it)
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_write_close();
-        }
+        \dokuwiki\Session::getInstance()->close();
 
         // reload config
         global $conf, $config_cascade;

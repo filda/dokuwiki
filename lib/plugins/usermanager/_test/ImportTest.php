@@ -4,6 +4,7 @@ namespace dokuwiki\plugin\usermanager\test;
 
 use auth_plugin_authplain;
 use dokuwiki\Input\Input;
+use dokuwiki\Session;
 use dokuwiki\test\mock\MessageCollector;
 use DokuWikiTest;
 use PHPUnit\Framework\Attributes\Group;
@@ -120,12 +121,12 @@ class ImportTest extends DokuWikiTest
         $failures = [
             3 => ['error' => 'Bad name', 'user' => ['x', '', 'x@example.com', ''], 'orig' => "x,,x@example.com,\n"],
         ];
-        $_SESSION['import_failures'] = $failures;
+        Session::getInstance()->forPlugin('usermanager')->set('import_failures', $failures);
 
         try {
             $this->assertSame($failures, (new QuietUsermanager())->getImportFailures());
         } finally {
-            unset($_SESSION['import_failures']);
+            Session::getInstance()->forPlugin('usermanager')->set('import_failures', null);
         }
     }
 

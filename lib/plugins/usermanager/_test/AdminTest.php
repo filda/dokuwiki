@@ -5,6 +5,7 @@ namespace dokuwiki\plugin\usermanager\test;
 use admin_plugin_usermanager;
 use auth_plugin_authplain;
 use dokuwiki\Input\Input;
+use dokuwiki\Session;
 use dokuwiki\test\mock\AuthRecordingPlugin;
 use dokuwiki\test\mock\MessageCollector;
 use DokuWikiTest;
@@ -865,11 +866,11 @@ class AdminTest extends DokuWikiTest
             $failures[$line] = ['error' => "error $line", 'user' => ["u$line", 'pass', "Name <$line>", "m$line",
                 'g1,g2']];
         }
-        $_SESSION['import_failures'] = $failures;
+        Session::getInstance()->forPlugin('usermanager')->set('import_failures', $failures);
         try {
             $html = $this->html($this->request());
         } finally {
-            unset($_SESSION['import_failures']);
+            Session::getInstance()->forPlugin('usermanager')->set('import_failures', null);
         }
 
         $this->assertStringContainsString(

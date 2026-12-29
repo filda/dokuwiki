@@ -20,10 +20,11 @@ class SessionDeprecationHandlerTest extends \DokuWikiTest
         parent::setUp();
         $this->handler = new SessionDeprecationHandler();
         $this->setInaccessibleProperty($this->handler, 'stored', session_encode());
-        @unlink(Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile());
+        $logfile = Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile();
+        if (file_exists($logfile)) unlink($logfile);
     }
 
-    public function testDirectWriteIsLogged()
+    public function testDirectWriteIsLogged(): void
     {
         $_SESSION['direct'] = 'value';
         $_SESSION[DOKU_COOKIE]['direct'] = 'value';
@@ -37,11 +38,11 @@ class SessionDeprecationHandlerTest extends \DokuWikiTest
         );
         $this->callInaccessibleMethod($this->handler, 'checkDirectChanges', []);
 
-        $log = file_get_contents(Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile());
+        $log = (string)file_get_contents(Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile());
         $this->assertSame(3, substr_count($log, 'A direct write to'));
     }
 
-    public function testWriteWithSessionClassIsNotLogged()
+    public function testWriteWithSessionClassIsNotLogged(): void
     {
         Session::getInstance()->set('test', 'value');
         Session::getInstance()->forPlugin('example')->set('test', 'value');
@@ -51,7 +52,7 @@ class SessionDeprecationHandlerTest extends \DokuWikiTest
         $this->assertFileDoesNotExist(Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile());
     }
 
-    public function testDirectChangeAfterSessionClassWriteIsLogged()
+    public function testDirectChangeAfterSessionClassWriteIsLogged(): void
     {
         Session::getInstance()->set('test', 'value');
         $_SESSION[DOKU_COOKIE]['test'] = 'changed';
@@ -59,7 +60,7 @@ class SessionDeprecationHandlerTest extends \DokuWikiTest
         $this->expectLogMessage("A direct write to \$_SESSION[DOKU_COOKIE]['test']", Logger::LOG_DEPRECATED);
         $this->callInaccessibleMethod($this->handler, 'checkDirectChanges', []);
 
-        $log = file_get_contents(Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile());
+        $log = (string)file_get_contents(Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile());
         $this->assertSame(1, substr_count($log, 'A direct write to'));
     }
 }
