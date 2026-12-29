@@ -83,79 +83,79 @@ $ignoreErrors[] = [
 	'message' => '#^If condition is always false\\.$#',
 	'identifier' => 'if.alwaysFalse',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method PageCLI\\:\\:clearLock\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\PageCommand\\:\\:clearLock\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method PageCLI\\:\\:commandCheckout\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\PageCommand\\:\\:commandCheckout\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method PageCLI\\:\\:commandCommit\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\PageCommand\\:\\:commandCommit\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method PageCLI\\:\\:deleteLock\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\PageCommand\\:\\:deleteLock\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method PageCLI\\:\\:obtainLock\\(\\) has no return type specified\\.$#',
+	'message' => '#^Method dokuwiki\\\\Cli\\\\PageCommand\\:\\:obtainLock\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$haystack of function stristr expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$text of function saveWikiText expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$message of method PageCLI\\:\\:commandCommit\\(\\) expects string, array\\<string\\>\\|bool\\|string given\\.$#',
+	'message' => '#^Parameter \\#3 \\$message of method dokuwiki\\\\Cli\\\\PageCommand\\:\\:commandCommit\\(\\) expects string, array\\<string\\>\\|bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#4 \\$minor of method PageCLI\\:\\:commandCommit\\(\\) expects bool, array\\<string\\>\\|bool\\|string given\\.$#',
+	'message' => '#^Parameter \\#4 \\$minor of method dokuwiki\\\\Cli\\\\PageCommand\\:\\:commandCommit\\(\\) expects bool, array\\<string\\>\\|bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property PageCLI\\:\\:\\$force has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Cli\\\\PageCommand\\:\\:\\$force has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Property PageCLI\\:\\:\\$username has no type specified\\.$#',
+	'message' => '#^Property dokuwiki\\\\Cli\\\\PageCommand\\:\\:\\$username has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/../bin/dwpage.php',
+	'path' => __DIR__ . '/../inc/Cli/PageCommand.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method GitToolCLI\\:\\:cmdClone\\(\\) has no return type specified\\.$#',
