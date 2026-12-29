@@ -48,21 +48,34 @@ class CommonTest extends DokuWikiTest
     }
 
     /**
-     * Separate process, because the session ID can only be set before any output
+     * The security token of a user whose browser sends the given session cookie
+     */
+    private function tokenFor(string $sessionId, string $user): string
+    {
+        // PHP keeps the ID of a closed session and ignores the cookie, only destroying the session forgets it
+        if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+        session_destroy();
+
+        $_COOKIE[(string)session_name()] = $sessionId;
+        session_start();
+        $this->assertSame($sessionId, session_id());
+
+        $_SERVER['REMOTE_USER'] = $user;
+        $token = getSecurityToken();
+        session_destroy();
+        return $token;
+    }
+
+    /**
+     * Separate process, because a session can only start before any output
      */
     #[RunInSeparateProcess]
     public function testSecurityTokenKeepsSessionAndUserApart(): void
     {
-        session_write_close();
+        $token = $this->tokenFor('session1', '2jane');
 
-        session_id('session1');
-        $_SERVER['REMOTE_USER'] = '2jane';
-        $token = getSecurityToken();
         $this->assertNotSame('', $token);
-
-        session_id('session12');
-        $_SERVER['REMOTE_USER'] = 'jane';
-        $this->assertNotSame($token, getSecurityToken());
+        $this->assertNotSame($token, $this->tokenFor('session12', 'jane'));
     }
 
     public function testBasicinfoForManagers(): void
