@@ -4451,6 +4451,7 @@
 <violation file="inc/Utf8/Asian.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="d1d90fcf29825e4caa1f7464181894cffa0330d4"/>
 <violation file="inc/auth.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="294a1e228b478055c9f196d93baab8cfcb7c803d"/>
 <violation file="inc/auth.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="f08ec946e27c27c49cf30f9f33a6ff1dde4e64aa"/>
+<violation file="inc/auth.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="21f7112623e85f787f4d2a7401ec8d5fd3667562"/>
 <violation file="inc/changelog.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="06eb6889556068aeae3885d085fcb470d6f735aa"/>
 <violation file="inc/changelog.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="2cca2ae59d8284b43da4836b4aa80626e1bac51b"/>
 <violation file="inc/changelog.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="58974a433ff6186711a77655721313c63c00d570"/>
@@ -4768,6 +4769,5 @@
 <violation file="lib/plugins/usermanager/_test/plugin_usermanager_csv_import_test.php" sniff="PSR12.Operators.OperatorSpacing.NoSpaceBefore" signature="0523ce401ab97b85e5b555483937dbecb9a31f5a"/>
 <violation file="lib/plugins/usermanager/_test/plugin_usermanager_csv_import_test.php" sniff="PSR12.Operators.OperatorSpacing.NoSpaceBefore" signature="28f49ab678a53deb4c6f30e28304210d38b6f37d"/>
 <violation file="lib/plugins/usermanager/_test/plugin_usermanager_csv_import_test.php" sniff="PSR12.Operators.OperatorSpacing.NoSpaceBefore" signature="4e9f1bae19b4d73089b8aaa091b18c26d229b83e"/>
-<violation file="inc/Extension/AuthPlugin.php" sniff="Generic.PHP.NoSilencedErrors.Forbidden" signature="e601383c01f45beb2f3c183247a977bdb1c90860"/>
 </phpcs-baseline>
 

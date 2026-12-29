@@ -4,6 +4,7 @@ namespace dokuwiki\test\Auth;
 
 use dokuwiki\Auth\UserDataCache;
 use dokuwiki\test\mock\AuthUserDataPlugin;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for the cache of the user data
@@ -70,7 +71,7 @@ class UserDataCacheTest extends \DokuWikiTest
         return getCacheName('userdata:' . $name, '.userdata');
     }
 
-    public function testFirstLevelHit()
+    public function testFirstLevelHit(): void
     {
         $cache = UserDataCache::getInstance();
         $this->assertSame('Andi', $cache->getUserData('andi')['name']);
@@ -78,7 +79,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(1, $this->auth->calls);
     }
 
-    public function testSecondLevelHit()
+    public function testSecondLevelHit(): void
     {
         UserDataCache::getInstance()->getUserData('andi');
         $this->assertFileExists($this->getFile('andi'));
@@ -88,7 +89,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(1, $this->auth->calls);
     }
 
-    public function testChangedAuthPluginEmptiesFirstLevel()
+    public function testChangedAuthPluginEmptiesFirstLevel(): void
     {
         global $auth;
 
@@ -101,7 +102,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(1, $auth->calls);
     }
 
-    public function testGroupsFlag()
+    public function testGroupsFlag(): void
     {
         $cache = UserDataCache::getInstance();
         $this->assertArrayNotHasKey('grps', $cache->getUserData('andi', false));
@@ -115,7 +116,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(2, $this->auth->calls);
     }
 
-    public function testGroupsFromBackendThatIgnoresTheParameter()
+    public function testGroupsFromBackendThatIgnoresTheParameter(): void
     {
         $this->auth->skipGroups = false;
 
@@ -127,7 +128,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(1, $this->auth->calls);
     }
 
-    public function testGroupsFlagSecondLevel()
+    public function testGroupsFlagSecondLevel(): void
     {
         UserDataCache::getInstance()->getUserData('andi', false);
 
@@ -136,7 +137,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(2, $this->auth->calls);
     }
 
-    public function testUnknownUser()
+    public function testUnknownUser(): void
     {
         $this->assertFalse(UserDataCache::getInstance()->getUserData('nobody'));
         $this->assertFalse(UserDataCache::getInstance()->getUserData('nobody'));
@@ -147,7 +148,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(1, $this->auth->calls);
     }
 
-    public function testNoSecondLevel()
+    public function testNoSecondLevel(): void
     {
         $this->auth->useCache = false;
 
@@ -162,7 +163,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame(2, $this->auth->calls);
     }
 
-    public function testNoAuthPlugin()
+    public function testNoAuthPlugin(): void
     {
         global $auth;
         $auth = null;
@@ -174,7 +175,7 @@ class UserDataCacheTest extends \DokuWikiTest
      *
      * @return array[] login, type of the change, parameters of the change, expected name after the change
      */
-    public function provideUserChanges(): array
+    public static function provideUserChanges(): array
     {
         return [
             'create' => ['new', 'create', ['new', 'secret', 'New', 'new@example.com', ['user']], 'New'],
@@ -183,10 +184,8 @@ class UserDataCacheTest extends \DokuWikiTest
         ];
     }
 
-    /**
-     * @dataProvider provideUserChanges
-     */
-    public function testRemoveAfterUserChange(string $login, string $type, array $params, ?string $name)
+    #[DataProvider('provideUserChanges')]
+    public function testRemoveAfterUserChange(string $login, string $type, array $params, ?string $name): void
     {
         $cache = UserDataCache::getInstance();
         $cache->getUserData($login);
@@ -198,7 +197,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame($name, $data === false ? null : $data['name']);
     }
 
-    public function testRemoveAfterRename()
+    public function testRemoveAfterRename(): void
     {
         $cache = UserDataCache::getInstance();
         $cache->getUserData('andi');
@@ -211,7 +210,7 @@ class UserDataCacheTest extends \DokuWikiTest
         $this->assertSame('Andi', $cache->getUserData('andreas')['name']);
     }
 
-    public function testNoRemoveAfterFailedChange()
+    public function testNoRemoveAfterFailedChange(): void
     {
         $cache = UserDataCache::getInstance();
         $cache->getUserData('andi');

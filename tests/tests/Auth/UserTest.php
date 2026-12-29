@@ -44,7 +44,7 @@ class UserTest extends \DokuWikiTest
         parent::tearDown();
     }
 
-    public function testLoad()
+    public function testLoad(): void
     {
         $user = User::load(' andi ');
         $this->assertSame('andi', $user->getLogin());
@@ -54,19 +54,19 @@ class UserTest extends \DokuWikiTest
         $this->assertSame(1, $user->getData()['x']);
     }
 
-    public function testLoadUnknownUser()
+    public function testLoadUnknownUser(): void
     {
         $this->assertNull(User::load('nobody'));
     }
 
-    public function testLoadWithoutAuthPlugin()
+    public function testLoadWithoutAuthPlugin(): void
     {
         global $auth;
         $auth = null;
         $this->assertNull(User::load('andi'));
     }
 
-    public function testMissingFields()
+    public function testMissingFields(): void
     {
         $this->auth->users['bare'] = [];
         $user = User::load('bare');
@@ -75,7 +75,7 @@ class UserTest extends \DokuWikiTest
         $this->assertSame([], $user->getGroups());
     }
 
-    public function testGroupsLoadedLater()
+    public function testGroupsLoadedLater(): void
     {
         $user = User::load('andi', false);
         $this->assertArrayNotHasKey('grps', $user->getData());
@@ -86,7 +86,7 @@ class UserTest extends \DokuWikiTest
         $this->assertSame(2, $this->auth->calls);
     }
 
-    public function testCleanLogin()
+    public function testCleanLogin(): void
     {
         global $auth;
 
@@ -99,7 +99,7 @@ class UserTest extends \DokuWikiTest
         $this->assertSame('Andi', User::cleanLogin('Andi'));
     }
 
-    public function testCaseInsensitiveBackend()
+    public function testCaseInsensitiveBackend(): void
     {
         $this->auth->caseSensitive = false;
 
@@ -108,7 +108,7 @@ class UserTest extends \DokuWikiTest
         $this->assertSame(1, $this->auth->calls);
     }
 
-    public function testCaseSensitiveBackend()
+    public function testCaseSensitiveBackend(): void
     {
         $this->auth->users['Andi'] = ['name' => 'Other', 'mail' => 'other@example.com', 'grps' => []];
 
@@ -117,7 +117,7 @@ class UserTest extends \DokuWikiTest
         $this->assertSame(2, $this->auth->calls);
     }
 
-    public function testRemoveAfterChangeWithOtherSpelling()
+    public function testRemoveAfterChangeWithOtherSpelling(): void
     {
         $this->auth->caseSensitive = false;
         User::load('andi');

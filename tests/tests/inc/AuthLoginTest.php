@@ -210,6 +210,28 @@ class AuthLoginTest extends DokuWikiTest
         $this->assertSame([], $this->messages);
     }
 
+    public function testSessionFromBeforeAUserChangeRechecksPassword(): void
+    {
+        global $conf;
+        $encrypted = $this->setLoginCookie('jane', 'secret');
+        $_SESSION[DOKU_COOKIE] = ['auth' => [
+            'user' => 'jane',
+            'pass' => $this->sessionPass($encrypted),
+            'buid' => auth_browseruid(),
+            'info' => ['name' => 'From Session'],
+            'time' => time() - 10,
+        ]];
+        $purgeFile = $conf['cachedir'] . '/sessionpurge';
+        touch($purgeFile);
+        $this->authPlugin->users['jane']['pass'] = 'changed';
+
+        try {
+            $this->assertFalse(auth_login('', ''));
+        } finally {
+            unlink($purgeFile);
+        }
+    }
+
     public function testCookieWithoutSessionRechecksPassword(): void
     {
         $this->setLoginCookie('jane', 'secret', true);

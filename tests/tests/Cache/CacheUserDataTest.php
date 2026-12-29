@@ -4,6 +4,7 @@ namespace dokuwiki\test\Cache;
 
 use dokuwiki\Cache\CacheUserData;
 use dokuwiki\test\mock\AuthUserDataPlugin;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for the cache file of the user data
@@ -38,7 +39,7 @@ class CacheUserDataTest extends \DokuWikiTest
         }
     }
 
-    public function testStoreAndRetrieve()
+    public function testStoreAndRetrieve(): void
     {
         $cache = new CacheUserData($this->auth, 'andi');
         $this->assertFalse($cache->useCache());
@@ -49,7 +50,7 @@ class CacheUserDataTest extends \DokuWikiTest
         $this->assertSame($this->known, $cache->retrieveCache());
     }
 
-    public function testFileNameDependsOnPluginAndLogin()
+    public function testFileNameDependsOnPluginAndLogin(): void
     {
         $other = new AuthUserDataPlugin();
         $other->pluginName = 'other';
@@ -65,7 +66,7 @@ class CacheUserDataTest extends \DokuWikiTest
      *
      * @return array[] known user, auth_security_timeout, age of the entry in seconds, expected validity
      */
-    public function provideAges(): array
+    public static function provideAges(): array
     {
         return [
             'known user before timeout' => [true, 900, 890, true],
@@ -76,10 +77,8 @@ class CacheUserDataTest extends \DokuWikiTest
         ];
     }
 
-    /**
-     * @dataProvider provideAges
-     */
-    public function testAge(bool $known, int $timeout, int $age, bool $expected)
+    #[DataProvider('provideAges')]
+    public function testAge(bool $known, int $timeout, int $age, bool $expected): void
     {
         global $conf;
         $conf['auth_security_timeout'] = $timeout;
@@ -91,7 +90,7 @@ class CacheUserDataTest extends \DokuWikiTest
         $this->assertSame($expected, $cache->useCache());
     }
 
-    public function testPurgeParameter()
+    public function testPurgeParameter(): void
     {
         global $INPUT;
 
@@ -103,7 +102,7 @@ class CacheUserDataTest extends \DokuWikiTest
         $INPUT->remove('purge');
     }
 
-    public function testCorruptFile()
+    public function testCorruptFile(): void
     {
         $cache = new CacheUserData($this->auth, 'andi');
         $cache->storeCache($this->known);
@@ -113,7 +112,7 @@ class CacheUserDataTest extends \DokuWikiTest
         $this->assertNull($cache->retrieveCache());
     }
 
-    public function testChangedConfig()
+    public function testChangedConfig(): void
     {
         $cache = new CacheUserData($this->auth, 'andi');
         $cache->storeCache($this->known);
@@ -123,7 +122,7 @@ class CacheUserDataTest extends \DokuWikiTest
         $this->assertFalse($cache->useCache());
     }
 
-    public function testNoCacheWithoutTimeout()
+    public function testNoCacheWithoutTimeout(): void
     {
         global $conf;
         $conf['auth_security_timeout'] = 0;
@@ -134,7 +133,7 @@ class CacheUserDataTest extends \DokuWikiTest
         $this->assertFalse($cache->useCache());
     }
 
-    public function testNoCacheWhenAuthPluginForbidsIt()
+    public function testNoCacheWhenAuthPluginForbidsIt(): void
     {
         (new CacheUserData($this->auth, 'andi'))->storeCache($this->known);
         $this->auth->useCache = false;
@@ -144,7 +143,7 @@ class CacheUserDataTest extends \DokuWikiTest
         $this->assertFalse($cache->storeCache($this->known));
     }
 
-    public function testInvalidUtf8IsNotStored()
+    public function testInvalidUtf8IsNotStored(): void
     {
         $cache = new CacheUserData($this->auth, 'andi');
         $this->assertFalse($cache->storeCache(['data' => ['name' => "J\xfcrgen"], 'hasGroups' => false]));

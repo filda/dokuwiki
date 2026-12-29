@@ -338,6 +338,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Action/Resendpwd.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$login of static method dokuwiki\\\\Auth\\\\User\\:\\:load\\(\\) expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Action/Resendpwd.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$user of function auth_sendPassword expects string, bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -644,6 +650,60 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ajax.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\User\\:\\:__construct\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/User.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\User\\:\\:getData\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/User.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\Auth\\\\User\\:\\:\\$data type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/User.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Unsafe usage of new static\\(\\)\\.$#',
+	'identifier' => 'new.static',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/User.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\UserDataCache\\:\\:getUserData\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/UserDataCache.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\UserDataCache\\:\\:isUsable\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/UserDataCache.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'data\' might not exist on array\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/UserDataCache.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\Auth\\\\UserDataCache\\:\\:\\$memory type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/UserDataCache.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Unsafe usage of new static\\(\\)\\.$#',
+	'identifier' => 'new.static',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/UserDataCache.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Access to deprecated property \\$_event of class dokuwiki\\\\Cache\\\\Cache\\:
 since 2019\\-02\\-02 use the respective getters instead\\!$#',
 	'identifier' => 'property.deprecated',
@@ -889,6 +949,42 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Cache/CacheRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Cache\\\\CacheUserData\\:\\:retrieveCache\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Cache/CacheUserData.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Cache\\\\CacheUserData\\:\\:storeCache\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Cache/CacheUserData.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$entry \\(array\\) of method dokuwiki\\\\Cache\\\\CacheUserData\\:\\:storeCache\\(\\) should be compatible with parameter \\$data \\(string\\) of method dokuwiki\\\\Cache\\\\Cache\\:\\:storeCache\\(\\)$#',
+	'identifier' => 'method.childParameterType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Cache/CacheUserData.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$json of function json_decode expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Cache/CacheUserData.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\Cache\\\\CacheUserData\\:\\:\\$entry type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Cache/CacheUserData.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Return type \\(array\\|null\\) of method dokuwiki\\\\Cache\\\\CacheUserData\\:\\:retrieveCache\\(\\) should be compatible with return type \\(string\\) of method dokuwiki\\\\Cache\\\\Cache\\:\\:retrieveCache\\(\\)$#',
+	'identifier' => 'method.childReturnType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Cache/CacheUserData.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'date\' on array\\|bool\\.$#',
@@ -2735,12 +2831,30 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'params\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Extension/AuthPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'user\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Extension/AuthPlugin.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'time\' on mixed\\.$#',
+	'message' => '#^Cannot access offset 0 on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Extension/AuthPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset 1 on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Extension/AuthPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot cast mixed to string\\.$#',
+	'identifier' => 'cast.string',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Extension/AuthPlugin.php',
 ];
@@ -11476,12 +11590,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'mail\' on array\\|false\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'pass\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -11639,6 +11747,12 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$length of function random_bytes expects int\\<1, max\\>, int given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/auth.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$login of static method dokuwiki\\\\Auth\\\\User\\:\\:load\\(\\) expects string, bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
@@ -12410,12 +12524,6 @@ $ignoreErrors[] = [
 	'message' => '#^Variable \\$id might not be defined\\.$#',
 	'identifier' => 'variable.undefined',
 	'count' => 7,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$info in isset\\(\\) always exists and is not nullable\\.$#',
-	'identifier' => 'isset.variable',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
@@ -21049,12 +21157,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../lib/plugins/usermanager/admin.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'grps\' on array\\|false\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 5,
-	'path' => __DIR__ . '/../lib/plugins/usermanager/cli.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
 	'identifier' => 'instanceof.alwaysTrue',
 	'count' => 1,
@@ -21103,7 +21205,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../lib/plugins/usermanager/cli.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Offset \'grps\' might not exist on array\\{\\}\\|array\\{grps\\: mixed\\}\\.$#',
+	'message' => '#^Offset \'grps\' might not exist on array\\{\\}\\|array\\{grps\\: array\\<string\\>\\}\\.$#',
 	'identifier' => 'offsetAccess.notFound',
 	'count' => 2,
 	'path' => __DIR__ . '/../lib/plugins/usermanager/cli.php',
@@ -21427,6 +21529,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/core/DokuWikiTest.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Offset \'cachedir\' does not exist on array\\{gzip_output\\: int\\}\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/core/DokuWikiTest.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Offset \'compression\' does not exist on array\\{gzip_output\\: int\\}\\.$#',
 	'identifier' => 'offsetAccess.notFound',
 	'count' => 2,
@@ -21739,6 +21847,36 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/mock/AuthDeletePlugin.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\test\\\\mock\\\\AuthUserDataPlugin\\:\\:createUser\\(\\) has parameter \\$grps with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/mock/AuthUserDataPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\test\\\\mock\\\\AuthUserDataPlugin\\:\\:deleteUsers\\(\\) has parameter \\$users with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/mock/AuthUserDataPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\test\\\\mock\\\\AuthUserDataPlugin\\:\\:getUserData\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/mock/AuthUserDataPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\test\\\\mock\\\\AuthUserDataPlugin\\:\\:modifyUser\\(\\) has parameter \\$changes with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/mock/AuthUserDataPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\test\\\\mock\\\\AuthUserDataPlugin\\:\\:\\$users type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/mock/AuthUserDataPlugin.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Property dokuwiki\\\\test\\\\mock\\\\MailerMock\\:\\:\\$mails has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
@@ -21878,6 +22016,114 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/Action/ActionTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertSame\\(\\) with \'Andi\' and \'Andi\' will always evaluate to true\\.$#',
+	'identifier' => 'method.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'grps\' on array\\|false\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 6,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'name\' on array\\|false\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'name\' on false\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\test\\\\Auth\\\\UserDataCacheTest\\:\\:provideUserChanges\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\test\\\\Auth\\\\UserDataCacheTest\\:\\:testRemoveAfterUserChange\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$array of method PHPUnit\\\\Framework\\\\Assert\\:\\:assertArrayNotHasKey\\(\\) expects array\\<mixed\\>\\|ArrayAccess\\<\\*, \\*\\>, array\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserDataCacheTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Auth/UserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method getData\\(\\) on dokuwiki\\\\Auth\\\\User\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 3,
+	'path' => __DIR__ . '/tests/Auth/UserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method getFullName\\(\\) on dokuwiki\\\\Auth\\\\User\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 6,
+	'path' => __DIR__ . '/tests/Auth/UserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method getGroups\\(\\) on dokuwiki\\\\Auth\\\\User\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 3,
+	'path' => __DIR__ . '/tests/Auth/UserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method getLogin\\(\\) on dokuwiki\\\\Auth\\\\User\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 2,
+	'path' => __DIR__ . '/tests/Auth/UserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method getMail\\(\\) on dokuwiki\\\\Auth\\\\User\\|null\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 2,
+	'path' => __DIR__ . '/tests/Auth/UserTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Cache/CacheUserDataTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\test\\\\Cache\\\\CacheUserDataTest\\:\\:provideAges\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Cache/CacheUserDataTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\test\\\\Cache\\\\CacheUserDataTest\\:\\:\\$known type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Cache/CacheUserDataTest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property dokuwiki\\\\test\\\\Cache\\\\CacheUserDataTest\\:\\:\\$unknown type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/tests/Cache/CacheUserDataTest.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'sizechange\' on array\\|bool\\.$#',

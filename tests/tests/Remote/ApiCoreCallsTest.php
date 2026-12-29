@@ -580,7 +580,7 @@ class ApiCoreCallsTest extends DokuWikiTest
             }
         };
 
-        // allowed without admin rights, the groups are not looked up
-        $this->assertSame(AUTH_READ, $this->api->call('core.aclCheck', ['page' => 'wiki:syntax', 'user' => 'JANE']));
+        // allowed without admin rights, the groups are looked up with the cleaned name
+        $this->assertSame(AUTH_DELETE, $this->api->call('core.aclCheck', ['page' => 'wiki:syntax', 'user' => 'JANE']));
     }
 }
