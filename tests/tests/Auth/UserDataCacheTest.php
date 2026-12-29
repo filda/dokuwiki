@@ -71,6 +71,20 @@ class UserDataCacheTest extends \DokuWikiTest
         return getCacheName('userdata:' . $name, '.userdata');
     }
 
+    public function testPasswordHashIsNotKept(): void
+    {
+        $data = $this->auth->users['andi'];
+        $this->auth->users['andi'] = ['pass' => 'secrethash'] + $data;
+
+        $this->assertSame($data, UserDataCache::getInstance()->getUserData('andi'));
+        $this->assertFileExists($this->getFile('andi'));
+        $this->assertStringNotContainsString('secrethash', (string)file_get_contents($this->getFile('andi')));
+
+        $this->newRequest();
+        $this->assertSame($data, UserDataCache::getInstance()->getUserData('andi'));
+        $this->assertSame(1, $this->auth->calls);
+    }
+
     public function testFirstLevelHit(): void
     {
         $cache = UserDataCache::getInstance();
