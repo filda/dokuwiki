@@ -4216,6 +4216,36 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Form/ValueElement.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/HTTP/CachedFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\HTTP\\\\CachedFile\\:\\:send\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/CachedFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\HTTP\\\\CachedFile\\:\\:store\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/CachedFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$timestamp of static method dokuwiki\\\\HTTP\\\\ConditionalRequest\\:\\:send\\(\\) expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/CachedFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\HTTP\\\\ConditionalRequest\\:\\:send\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/ConditionalRequest.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'data\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -4256,6 +4286,42 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/HTTP/DokuHTTPClient.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/FileServer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\HTTP\\\\FileServer\\:\\:send\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/FileServer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$haystack of function str_starts_with expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/HTTP/FileServer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function ltrim expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/FileServer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function strlen expects string, int\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/HTTP/FileServer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function substr expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/HTTP/FileServer.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \'Content\\-Type\\: \' and mixed results in an error\\.$#',
@@ -4574,6 +4640,54 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/HTTP/Headers.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\HTTP\\\\RangeRequest\\:\\:send\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/RangeRequest.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\HTTP\\\\Response\\:\\:status\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/Response.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function http_cached\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/httputils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function http_cached_finish\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/httputils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function http_conditionalRequest\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/httputils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function http_rangeRequest\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/httputils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function http_sendfile\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/httputils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function http_status\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/httputils.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Info\\:\\:parseVersionString\\(\\) return type has no value type specified in iterable type array\\.$#',
@@ -13829,84 +13943,6 @@ $ignoreErrors[] = [
 	'identifier' => 'isset.variable',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_REL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function http_cached\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function http_cached_finish\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function http_conditionalRequest\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function http_rangeRequest\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function http_sendfile\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function http_status\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$haystack of function str_starts_with expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function ltrim expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function strlen expects string, int\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function substr expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/httputils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$timestamp of function http_conditionalRequest expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/httputils.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Function getBaseURL\\(\\) should return string but returns string\\|null\\.$#',
