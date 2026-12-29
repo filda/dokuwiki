@@ -7,35 +7,58 @@ namespace dokuwiki\HTTP;
  */
 class FileServer
 {
+    protected const LIGHTTPD = 1;
+    protected const APACHE = 2;
+    protected const NGINX = 3;
+
+    /**
+     * @param int $method the setting xsendfile
+     * @param string $root the installation directory
+     * @param string $baseUrl the URL of the installation directory
+     * @param array<string, string> $directories the data directories and their default paths in the installation
+     */
+    public function __construct(
+        protected readonly Response $response,
+        protected readonly int $method,
+        protected readonly string $root,
+        protected readonly string $baseUrl,
+        protected readonly array $directories
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+        return new self(Response::fromRequest(), (int)$conf['xsendfile'], DOKU_INC, DOKU_REL, [
+            $conf['mediadir'] => 'data/media/',
+            $conf['mediaolddir'] => 'data/media_attic/',
+            $conf['cachedir'] => 'data/cache/',
+            $conf['savedir'] => 'data/',
+        ]);
+    }
+
     /**
      * Let the webserver send the given file via x-sendfile method
      *
      * @param string $file absolute path of file to send
-     * @returns  void or exits with previous header() commands executed
+     * @return bool true when the response is complete, false when the file has to be sent by PHP
      * @author Chris Smith <chris@jalakai.co.uk>
-     *
      */
-    public static function send($file)
+    public function send(string $file): bool
     {
-        global $conf;
-
-        //use x-sendfile header to pass the delivery to compatible web servers
-        if ($conf['xsendfile'] == 1) {
-            header("X-LIGHTTPD-send-file: $file");
-            ob_end_clean();
-            exit;
-        }
-        if ($conf['xsendfile'] == 2) {
-            header("X-Sendfile: $file");
-            ob_end_clean();
-            exit;
-        }
-        if ($conf['xsendfile'] == 3) {
+        $header = match ($this->method) {
+            self::LIGHTTPD => "X-LIGHTTPD-send-file: $file",
+            self::APACHE => "X-Sendfile: $file",
             // FS#2388, #2895 nginx needs an internal redirect URL, not a file path.
-            header("X-Accel-Redirect: " . self::accelUrl($file));
-            ob_end_clean();
-            exit;
+            self::NGINX => 'X-Accel-Redirect: ' . $this->accelUrl($file),
+            default => null,
+        };
+        if ($header === null) {
+            return false;
         }
+        $this->response->header($header);
+        $this->response->discardOutput();
+        return true;
     }
 
     /**
@@ -53,42 +76,39 @@ class FileServer
      * @param string $file absolute path of the file to send
      * @return string the relative URL for the X-Accel-Redirect header
      */
-    public static function accelUrl($file)
+    public function accelUrl(string $file): string
     {
-        global $conf;
+        $path = $this->accelPath((string)fullpath($file));
 
-        $file = fullpath($file);
-        // DOKU_INC and savedir may carry uncanonicalized segments (the lib/exe entry points define
-        // DOKU_INC as __DIR__.'/../../', savedir defaults to the relative './data'); canonicalize both
-        // sides so the prefix comparisons against the canonicalized $file actually match
-        $dokuinc = fullpath(DOKU_INC) . '/';
+        // URL-encode each segment (nginx URL-decodes the redirect target before resolving it)
+        return $this->baseUrl . implode('/', array_map(rawurlencode(...), explode('/', $path)));
+    }
 
-        if (str_starts_with($file, $dokuinc)) {
-            // A. files inside the DokuWiki directory: keep their path relative to the root
-            $path = substr($file, strlen($dokuinc));
-        } else {
-            // C. files outside DokuWiki and its data dirs: add prefix (overridden below if a root matches)
-            $path = '_x_accel_redirect/' . ltrim($file, '/');
+    /**
+     * @param string $file canonical path
+     */
+    protected function accelPath(string $file): string
+    {
+        // The installation directory and savedir may carry uncanonicalized segments (the lib/exe entry
+        // points define DOKU_INC as __DIR__.'/../../', savedir defaults to the relative './data');
+        // canonicalize both sides so the prefix comparisons against the canonicalized $file actually match
+        $root = fullpath($this->root) . '/';
+        if (str_starts_with($file, $root)) {
+            return substr($file, strlen($root));
+        }
 
-            // B. files in a relocated data directory: map back to their default URL below data/
-            $roots = [
-                fullpath($conf['mediadir'])    => 'data/media/',
-                fullpath($conf['mediaolddir']) => 'data/media_attic/',
-                fullpath($conf['cachedir'])    => 'data/cache/',
-                fullpath($conf['savedir'])     => 'data/',
-            ];
-            // match the most specific (longest) root first so nested directories win
-            uksort($roots, fn($a, $b) => strlen($b) - strlen($a));
-
-            foreach ($roots as $root => $logical) {
-                if (str_starts_with($file, $root . '/')) {
-                    $path = $logical . substr($file, strlen($root) + 1);
-                    break;
-                }
+        $directories = [];
+        foreach ($this->directories as $directory => $default) {
+            $directories[fullpath($directory) . '/'] = $default;
+        }
+        // match the most specific (longest) directory first so nested directories win
+        uksort($directories, static fn(string $a, string $b) => strlen($b) - strlen($a));
+        foreach ($directories as $directory => $default) {
+            if (str_starts_with($file, $directory)) {
+                return $default . substr($file, strlen($directory));
             }
         }
 
-        // URL-encode each segment (nginx URL-decodes the redirect target before resolving it)
-        return DOKU_REL . implode('/', array_map(rawurlencode(...), explode('/', $path)));
+        return '_x_accel_redirect/' . ltrim($file, '/');
     }
 }

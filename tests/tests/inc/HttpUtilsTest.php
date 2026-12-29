@@ -5,8 +5,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Response helpers in inc/httputils.php
  *
- * Header values can't be read in the CLI SAPI, so the tests check the status code and the output.
- * Paths that exit (304, 416, X-Sendfile, cache hits) are not testable in-process.
+ * Header values and the paths that exit are tested with the classes in dokuwiki\HTTP.
  */
 class HttpUtilsTest extends DokuWikiTest
 {
@@ -138,7 +137,7 @@ class HttpUtilsTest extends DokuWikiTest
             [null, null],
             ['"other etag"', null],
             [null, 'Mon, 01 Jan 2001 00:00:00 GMT'],
-            ['"' . md5($lastModified) . '"', 'Mon, 01 Jan 2001 00:00:00 GMT'],
+            ['"' . hash('sha256', $lastModified) . '"', 'Mon, 01 Jan 2001 00:00:00 GMT'],
         ];
 
         foreach ($cases as [$etag, $since]) {
