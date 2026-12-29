@@ -4540,6 +4540,126 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Input/Post.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot cast mixed to string\\.$#',
+	'identifier' => 'cast.string',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Left side of && is always true\\.$#',
+	'identifier' => 'booleanAnd.leftAlwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\Installer\\:\\:checkData\\(\\) has parameter \\$d with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\Installer\\:\\:storeData\\(\\) has parameter \\$d with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$haystack of function str_contains expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$haystack of function strstr expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$search of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/Installer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\InstallPage\\:\\:langsel\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\InstallPage\\:\\:out\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\InstallPage\\:\\:printErrors\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\InstallPage\\:\\:printForm\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\InstallPage\\:\\:printForm\\(\\) has parameter \\$d with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Install\\\\InstallPage\\:\\:printRetry\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(mixed\\)\\: mixed\\)\\|null, Closure\\(string\\)\\: string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$d of method dokuwiki\\\\Install\\\\InstallPage\\:\\:printForm\\(\\) expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$d of method dokuwiki\\\\Install\\\\Installer\\:\\:checkData\\(\\) expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$d of method dokuwiki\\\\Install\\\\Installer\\:\\:storeData\\(\\) expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Install/InstallPage.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'ip\' on array\\|false\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -17599,110 +17719,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../index.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 2,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot cast mixed to string\\.$#',
-	'identifier' => 'cast.string',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function check_data\\(\\) has parameter \\$d with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function langsel\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function print_errors\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function print_form\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function print_form\\(\\) has parameter \\$d with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function print_retry\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function store_data\\(\\) has parameter \\$d with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Left side of && is always true\\.$#',
 	'identifier' => 'booleanAnd.leftAlwaysTrue',
-	'count' => 2,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(mixed\\)\\: mixed\\)\\|null, Closure\\(string\\)\\: string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$d of function check_data expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$d of function print_form expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$d of function store_data expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$haystack of function str_contains expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$haystack of function strstr expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$search of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../install.php',
 ];
@@ -17710,12 +17728,6 @@ $ignoreErrors[] = [
 	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../install.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$lang might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 7,
 	'path' => __DIR__ . '/../install.php',
 ];
 $ignoreErrors[] = [
