@@ -47,6 +47,24 @@ class CommonTest extends DokuWikiTest
         $this->assertSame($field, $returned);
     }
 
+    /**
+     * Separate process, because the session ID can only be set before any output
+     */
+    #[RunInSeparateProcess]
+    public function testSecurityTokenKeepsSessionAndUserApart(): void
+    {
+        session_write_close();
+
+        session_id('session1');
+        $_SERVER['REMOTE_USER'] = '2jane';
+        $token = getSecurityToken();
+        $this->assertNotSame('', $token);
+
+        session_id('session12');
+        $_SERVER['REMOTE_USER'] = 'jane';
+        $this->assertNotSame($token, getSecurityToken());
+    }
+
     public function testBasicinfoForManagers(): void
     {
         global $conf, $AUTH_ACL;
