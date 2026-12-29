@@ -17,12 +17,12 @@ class SessionTest extends \DokuWikiTest
         Session::getInstance()->set('plugin', null);
     }
 
-    public function testGetInstance()
+    public function testGetInstance(): void
     {
         $this->assertSame(Session::getInstance(), Session::getInstance());
     }
 
-    public function testSetAndGet()
+    public function testSetAndGet(): void
     {
         $session = Session::getInstance();
 
@@ -34,7 +34,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame(['a' => 1], $_SESSION[DOKU_COOKIE]['test']);
     }
 
-    public function testHas()
+    public function testHas(): void
     {
         $session = Session::getInstance();
 
@@ -43,7 +43,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertTrue($session->has('test'));
     }
 
-    public function testSetNullRemovesKey()
+    public function testSetNullRemovesKey(): void
     {
         $session = Session::getInstance();
 
@@ -53,7 +53,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertArrayNotHasKey('test', $_SESSION[DOKU_COOKIE] ?? []);
     }
 
-    public function testForPlugin()
+    public function testForPlugin(): void
     {
         $session = Session::getInstance();
         $foo = $session->forPlugin('foo');
@@ -80,7 +80,7 @@ class SessionTest extends \DokuWikiTest
         );
     }
 
-    public function testSetNullRemovesEmptyParents()
+    public function testSetNullRemovesEmptyParents(): void
     {
         $session = Session::getInstance();
         $foo = $session->forPlugin('foo');
@@ -103,7 +103,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame([], $_SESSION);
     }
 
-    public function testForPluginSharesSessionState()
+    public function testForPluginSharesSessionState(): void
     {
         $session = Session::getInstance();
         $foo = $session->forPlugin('foo');
@@ -117,15 +117,16 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame($session->getWrittenEntries(), $foo->getWrittenEntries());
     }
 
-    public function testPluginGetSession()
+    public function testPluginGetSession(): void
     {
         $plugin = plugin_load('admin', 'usermanager');
+        $this->assertNotNull($plugin);
         $plugin->getSession()->set('key', 'value');
 
         $this->assertSame('value', Session::getInstance()->forPlugin('usermanager')->get('key'));
     }
 
-    public function testSessionSetup()
+    public function testSessionSetup(): void
     {
         $this->assertSame('DokuWiki', session_name());
 
@@ -137,7 +138,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame('Lax', $params['samesite']);
     }
 
-    public function testOpen()
+    public function testOpen(): void
     {
         if (defined('NOSESSION')) $this->markTestSkipped('NOSESSION is defined, there is no PHP session');
 
@@ -149,7 +150,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertFalse($session->open());
     }
 
-    public function testId()
+    public function testId(): void
     {
         $session = Session::getInstance();
 
@@ -158,7 +159,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame($id, $session->id());
     }
 
-    public function testRegenerate()
+    public function testRegenerate(): void
     {
         if (defined('NOSESSION')) $this->markTestSkipped('NOSESSION is defined, there is no PHP session');
 
@@ -171,7 +172,7 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame('value', $session->get('test'));
     }
 
-    public function testGetWrittenEntries()
+    public function testGetWrittenEntries(): void
     {
         $session = Session::getInstance();
         $session->set('test', 1);

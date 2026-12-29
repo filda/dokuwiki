@@ -3,6 +3,7 @@
 use dokuwiki\Cache\CacheRenderer;
 use dokuwiki\Extension\Event;
 use dokuwiki\Search\Indexer;
+use dokuwiki\Session;
 use dokuwiki\test\mock\AuthRecordingPlugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -53,11 +54,11 @@ class CommonTest extends DokuWikiTest
     private function tokenFor(string $sessionId, string $user): string
     {
         // PHP keeps the ID of a closed session and ignores the cookie, only destroying the session forgets it
-        if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+        Session::getInstance()->open();
         session_destroy();
 
         $_COOKIE[(string)session_name()] = $sessionId;
-        session_start();
+        Session::getInstance()->open();
         $this->assertSame($sessionId, session_id());
 
         $_SERVER['REMOTE_USER'] = $user;
