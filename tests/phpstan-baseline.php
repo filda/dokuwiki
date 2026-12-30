@@ -16147,18 +16147,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/parserutils.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_numeric\\(\\) with int will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'current\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -16256,12 +16244,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Function p_save_metadata\\(\\) has parameter \\$meta with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_set_metadata\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/parserutils.php',

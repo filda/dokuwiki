@@ -259,7 +259,7 @@ function p_get_instructions($text, $syntax = null)
  * @param string $id The id of the page the metadata should be returned from
  * @param string $key The key of the metdata value that shall be read (by default everything)
  *                        separate hierarchies by " " like "date created"
- * @param int $render If the page should be rendererd - possible values:
+ * @param int|bool $render If the page should be rendererd - possible values:
  *     METADATA_DONT_RENDER, METADATA_RENDER_USING_SIMPLE_CACHE, METADATA_RENDER_USING_CACHE
  *     METADATA_RENDER_UNLIMITED (also combined with the previous two options),
  *     default: METADATA_RENDER_USING_CACHE
@@ -347,7 +347,7 @@ function p_get_metadata($id, $key = '', $render = METADATA_RENDER_USING_CACHE)
  * @see http://www.dokuwiki.org/devel:metadata#functions_to_get_and_set_metadata
  *
  * @param string $id is the ID of a wiki page
- * @param array $data is an array with key ⇒ value pairs to be set in the metadata
+ * @param mixed $data is an array with key ⇒ value pairs to be set in the metadata
  * @param boolean $render whether or not the page metadata should be generated with the renderer
  * @param boolean $persistent indicates whether or not the particular metadata value will persist through
  *                            the next metadata rendering.
