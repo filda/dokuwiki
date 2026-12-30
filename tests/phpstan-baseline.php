@@ -650,6 +650,162 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ajax.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type array\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset 1 on list\\<string\\>\\|false\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 4,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot use array destructuring on list\\<string\\>\\|false\\.$#',
+	'identifier' => 'offsetAccess.nonArray',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\AclRules\\:\\:getPermission\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\AclRules\\:\\:load\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(mixed\\)\\: mixed\\)\\|null, Closure\\(string\\)\\: string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function getNS expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
+	'identifier' => 'deadCode.unreachable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/AclRules.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function strlen expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/BrowserId.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function substr expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/BrowserId.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, float\\|int\\<0, max\\> given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/BrowserId.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @throws with type dokuwiki\\\\Auth\\\\Exception is not subtype of Throwable$#',
+	'identifier' => 'throws.notThrowable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Cipher.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\CookieSalt\\:\\:get\\(\\) should return string but returns string\\|true\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/CookieSalt.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @throws with type dokuwiki\\\\Auth\\\\Exception is not subtype of Throwable$#',
+	'identifier' => 'throws.notThrowable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/CookieSalt.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\Membership\\:\\:isManager\\(\\) has parameter \\$groups with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Membership.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\Membership\\:\\:isMember\\(\\) has parameter \\$groups with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Membership.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\NameEncoder\\:\\:encodeMatch\\(\\) has parameter \\$matches with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/NameEncoder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\.\\=" between mixed and \'\'\\|\'b\'\\|\'c\'\\|\'d\'\\|\'f\'\\|\'g\'\\|\'h\'\\|\'j\'\\|\'k\'\\|\'l\'\\|\'m\'\\|\'n\'\\|\'p\'\\|\'r\'\\|\'s\'\\|\'t\'\\|\'v\'\\|\'w\'\\|\'z\' results in an error\\.$#',
+	'identifier' => 'assignOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/PasswordGenerator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'password\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Auth/PasswordGenerator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\PasswordGenerator\\:\\:generate\\(\\) should return string but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/PasswordGenerator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @throws with type dokuwiki\\\\Auth\\\\Exception is not subtype of Throwable$#',
+	'identifier' => 'throws.notThrowable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/PasswordGenerator.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\PasswordHash\\:\\:create\\(\\) should return string but returns false\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/PasswordHash.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @throws with type dokuwiki\\\\Auth\\\\Exception is not subtype of Throwable$#',
+	'identifier' => 'throws.notThrowable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/PasswordHash.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Strict comparison using \\=\\=\\= between string and null will always evaluate to false\\.$#',
+	'identifier' => 'identical.alwaysFalse',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/PasswordHash.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Auth\\\\User\\:\\:__construct\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -11992,24 +12148,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/actions.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type array\\|false supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\.\\=" between mixed and \'\'\\|\'b\'\\|\'c\'\\|\'d\'\\|\'f\'\\|\'g\'\\|\'h\'\\|\'j\'\\|\'k\'\\|\'l\'\\|\'m\'\\|\'n\'\\|\'p\'\\|\'r\'\\|\'s\'\\|\'t\'\\|\'v\'\\|\'w\'\\|\'z\' results in an error\\.$#',
-	'identifier' => 'assignOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
 	'identifier' => 'function.alreadyNarrowedType',
 	'count' => 1,
@@ -12034,12 +12172,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'password\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'time\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -12048,18 +12180,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'user\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset 1 on list\\<string\\>\\|false\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 4,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot use array destructuring on list\\<string\\>\\|false\\.$#',
-	'identifier' => 'offsetAccess.nonArray',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
@@ -12084,18 +12204,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function auth_aclcheck_cb\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function auth_cookiesalt\\(\\) should return string but returns string\\|true\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function auth_cryptPassword\\(\\) should return string but returns false\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
@@ -12148,12 +12256,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function auth_pwgen\\(\\) should return string but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function updateprofile\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -12166,19 +12268,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(mixed\\)\\: mixed\\)\\|null, Closure\\(string\\)\\: string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$foruser of function auth_pwgen expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$id of function getNS expects string, string\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
@@ -12196,27 +12286,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function strlen expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function substr expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$user of function auth_sendPassword expects string, bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
@@ -12244,26 +12316,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, float\\|int\\<0, max\\> given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Right side of && is always true\\.$#',
 	'identifier' => 'booleanAnd.rightAlwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\=\\=\\= between string and null will always evaluate to false\\.$#',
-	'identifier' => 'identical.alwaysFalse',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
-	'identifier' => 'deadCode.unreachable',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];

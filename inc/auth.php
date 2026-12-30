@@ -10,22 +10,25 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\Ip;
-use dokuwiki\ErrorHandler;
-use dokuwiki\JWT;
-use dokuwiki\Logger;
-use dokuwiki\MailUtils;
-use dokuwiki\Utf8\PhpString;
+use dokuwiki\Auth\AclRules;
+use dokuwiki\Auth\BrowserId;
+use dokuwiki\Auth\Cipher;
+use dokuwiki\Auth\CookieSalt;
+use dokuwiki\Auth\Membership;
+use dokuwiki\Auth\NameEncoder;
+use dokuwiki\Auth\PasswordGenerator;
+use dokuwiki\Auth\PasswordHash;
 use dokuwiki\Auth\User;
 use dokuwiki\Extension\AuthPlugin;
 use dokuwiki\Extension\Event;
 use dokuwiki\Extension\PluginController;
-use dokuwiki\PassHash;
+use dokuwiki\Ip;
+use dokuwiki\JWT;
+use dokuwiki\Logger;
+use dokuwiki\MailUtils;
 use dokuwiki\Session;
 use dokuwiki\Subscriptions\RegistrationSubscriptionSender;
 use phpseclib3\Crypt\AES;
-use phpseclib3\Crypt\Common\SymmetricKey;
-use phpseclib3\Exception\BadDecryptionException;
 
 /**
  * Initialize the auth system.
@@ -139,46 +142,7 @@ function auth_setup()
  */
 function auth_loadACL()
 {
-    global $config_cascade;
-    global $USERINFO;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    if (!is_readable($config_cascade['acl']['default'])) return [];
-
-    $acl = file($config_cascade['acl']['default']);
-
-    $out = [];
-    foreach ($acl as $line) {
-        $line = trim($line);
-        if (empty($line) || ($line[0] == '#')) continue; // skip blank lines & comments
-        [$id, $rest] = preg_split('/[ \t]+/', $line, 2);
-
-        // substitute user wildcard first (its 1:1)
-        if (strstr($line, '%USER%')) {
-            // if user is not logged in, this ACL line is meaningless - skip it
-            if (!$INPUT->server->has('REMOTE_USER')) continue;
-
-            $id   = str_replace('%USER%', cleanID($INPUT->server->str('REMOTE_USER')), $id);
-            $rest = str_replace('%USER%', auth_nameencode($INPUT->server->str('REMOTE_USER')), $rest);
-        }
-
-        // substitute group wildcard (its 1:m)
-        if (strstr($line, '%GROUP%')) {
-            // if user is not logged in, grps is empty, no output will be added (i.e. skipped)
-            if (isset($USERINFO['grps'])) {
-                foreach ((array) $USERINFO['grps'] as $grp) {
-                    $nid   = str_replace('%GROUP%', cleanID($grp), $id);
-                    $nrest = str_replace('%GROUP%', '@' . auth_nameencode($grp), $rest);
-                    $out[] = "$nid\t$nrest";
-                }
-            }
-        } else {
-            $out[] = "$id\t$rest";
-        }
-    }
-
-    return $out;
+    return AclRules::load();
 }
 
 /**
@@ -378,19 +342,7 @@ function auth_login($user, $pass, $sticky = false, $silent = false)
  */
 function auth_browseruid()
 {
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    $ip = clientIP(true);
-    // convert IP string to packed binary representation
-    $pip = inet_pton($ip);
-
-    $uid = implode("\n", [
-        $INPUT->server->str('HTTP_USER_AGENT'),
-        $INPUT->server->str('HTTP_ACCEPT_LANGUAGE'),
-        substr($pip, 0, strlen($pip) / 2), // use half of the IP address (works for both IPv4 and IPv6)
-    ]);
-    return hash('sha256', $uid);
+    return BrowserId::get();
 }
 
 /**
@@ -410,23 +362,7 @@ function auth_browseruid()
  */
 function auth_cookiesalt($addsession = false, $secure = false)
 {
-    if (defined('SIMPLE_TEST')) {
-        return 'test';
-    }
-    global $conf;
-    $file = $conf['metadir'] . '/_htcookiesalt';
-    if ($secure || !file_exists($file)) {
-        $file = $conf['metadir'] . '/_htcookiesalt2';
-    }
-    $salt = io_readFile($file);
-    if (empty($salt)) {
-        $salt = bin2hex(auth_randombytes(64));
-        io_saveFile($file, $salt);
-    }
-    if ($addsession) {
-        $salt .= Session::getInstance()->id();
-    }
-    return $salt;
+    return CookieSalt::get($addsession, $secure);
 }
 
 /**
@@ -471,18 +407,7 @@ function auth_random($min, $max)
  */
 function auth_encrypt($data, $secret)
 {
-    $iv     = auth_randombytes(16);
-    $cipher = new AES('cbc');
-    $cipher->setPassword($secret, 'pbkdf2', 'sha1', 'phpseclib');
-    $cipher->setIV($iv);
-
-    /*
-    this uses the encrypted IV as IV as suggested in
-    http://csrc.nist.gov/publications/nistpubs/800-38a/sp800-38a.pdf, Appendix C
-    for unique but necessarily random IVs. The resulting ciphertext is
-    compatible to ciphertext that was created using a "normal" IV.
-    */
-    return $cipher->encrypt($iv . $data);
+    return Cipher::encrypt($data, $secret);
 }
 
 /**
@@ -496,17 +421,7 @@ function auth_encrypt($data, $secret)
  */
 function auth_decrypt($ciphertext, $secret)
 {
-    $iv     = substr($ciphertext, 0, 16);
-    $cipher = new AES('cbc');
-    $cipher->setPassword($secret, 'pbkdf2', 'sha1', 'phpseclib');
-    $cipher->setIV($iv);
-
-    try {
-        return $cipher->decrypt(substr($ciphertext, 16));
-    } catch (BadDecryptionException $e) {
-        ErrorHandler::logException($e);
-        return null;
-    }
+    return Cipher::decrypt($ciphertext, $secret);
 }
 
 /**
@@ -578,46 +493,7 @@ function auth_logoff($keepbc = false)
  */
 function auth_ismanager($user = null, $groups = null, $adminonly = false, $recache = false)
 {
-    global $conf;
-    global $USERINFO;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-
-    if (!$auth instanceof AuthPlugin) return false;
-    if (is_null($user)) {
-        if (!$INPUT->server->has('REMOTE_USER')) {
-            return false;
-        }
-        $user = $INPUT->server->str('REMOTE_USER');
-    }
-    if (is_null($groups)) {
-        // checking the logged in user, or another one?
-        if ($USERINFO && $user === $INPUT->server->str('REMOTE_USER')) {
-            $groups =  (array) $USERINFO['grps'];
-        } else {
-            $groups = User::load($user)?->getGroups() ?? [];
-        }
-    }
-
-    // prefer cached result
-    static $cache = [];
-    $cachekey = serialize([$user, $adminonly, $groups]);
-    if (!isset($cache[$cachekey]) || $recache) {
-        // check superuser match
-        $ok = auth_isMember($conf['superuser'], $user, $groups);
-
-        // check managers
-        if (!$ok && !$adminonly) {
-            $ok = auth_isMember($conf['manager'], $user, $groups);
-        }
-
-        $cache[$cachekey] = $ok;
-    }
-
-    return $cache[$cachekey];
+    return Membership::isManager($user, $groups, $adminonly, $recache);
 }
 
 /**
@@ -653,45 +529,7 @@ function auth_isadmin($user = null, $groups = null, $recache = false)
  */
 function auth_isMember($memberlist, $user, array $groups)
 {
-    /* @var AuthPlugin $auth */
-    global $auth;
-    if (!$auth instanceof AuthPlugin) return false;
-
-    // numeric names may arrive as integers when they were used as array keys
-    // (PHP coerces numeric keys); cast to string so the strict comparisons
-    // below match again without weakening them
-    $user   = (string) $user;
-    $groups = array_map(strval(...), $groups);
-
-    // clean user and groups
-    if (!$auth->isCaseSensitive()) {
-        $user   = PhpString::strtolower($user);
-        $groups = array_map(PhpString::strtolower(...), $groups);
-    }
-    $user   = $auth->cleanUser($user);
-    $groups = array_map($auth->cleanGroup(...), $groups);
-
-    // extract the memberlist
-    $members = explode(',', $memberlist);
-    $members = array_map(trim(...), $members);
-    $members = array_unique($members);
-    $members = array_filter($members);
-
-    // compare cleaned values
-    foreach ($members as $member) {
-        if ($member == '@ALL') return true;
-        if (!$auth->isCaseSensitive()) $member = PhpString::strtolower($member);
-        if ($member[0] == '@') {
-            $member = $auth->cleanGroup(substr($member, 1));
-            if (in_array($member, $groups, true)) return true;
-        } else {
-            $member = $auth->cleanUser($member);
-            if ($member === $user) return true;
-        }
-    }
-
-    // still here? not a member!
-    return false;
+    return Membership::isMember($memberlist, $user, $groups);
 }
 
 /**
@@ -764,116 +602,7 @@ function auth_aclcheck($id, $user, $groups)
  */
 function auth_aclcheck_cb($data)
 {
-    $id     =& $data['id'];
-    $user   =& $data['user'];
-    $groups =& $data['groups'];
-
-    global $conf;
-    global $AUTH_ACL;
-    /* @var AuthPlugin $auth */
-    global $auth;
-
-    // if no ACL is used always return upload rights
-    if (!$conf['useacl']) return AUTH_UPLOAD;
-    if (!$auth instanceof AuthPlugin) return AUTH_NONE;
-    if (!is_array($AUTH_ACL)) return AUTH_NONE;
-
-    //make sure groups is an array
-    if (!is_array($groups)) $groups = [];
-
-    //if user is superuser or in superusergroup return 255 (acl_admin)
-    if (auth_isadmin($user, $groups)) {
-        return AUTH_ADMIN;
-    }
-
-    if (!$auth->isCaseSensitive()) {
-        $user   = PhpString::strtolower($user);
-        $groups = array_map(PhpString::strtolower(...), $groups);
-    }
-    $user   = auth_nameencode($auth->cleanUser($user));
-    $groups = array_map($auth->cleanGroup(...), $groups);
-
-    //prepend groups with @ and nameencode
-    foreach ($groups as &$group) {
-        $group = '@' . auth_nameencode($group);
-    }
-
-    $ns   = getNS($id);
-    $perm = -1;
-
-    //add ALL group
-    $groups[] = '@ALL';
-
-    //add User
-    if ($user) $groups[] = $user;
-
-    //check exact match first
-    $matches = preg_grep('/^' . preg_quote($id, '/') . '[ \t]+([^ \t]+)[ \t]+/', $AUTH_ACL);
-    if (count($matches)) {
-        foreach ($matches as $match) {
-            $match = preg_replace('/#.*$/', '', $match); //ignore comments
-            $acl   = preg_split('/[ \t]+/', $match);
-            if (!$auth->isCaseSensitive() && $acl[1] !== '@ALL') {
-                $acl[1] = PhpString::strtolower($acl[1]);
-            }
-            if (!in_array($acl[1], $groups, true)) {
-                continue;
-            }
-            if ($acl[2] > AUTH_DELETE) $acl[2] = AUTH_DELETE; //no admins in the ACL!
-            if ($acl[2] > $perm) {
-                $perm = $acl[2];
-            }
-        }
-        if ($perm > -1) {
-            //we had a match - return it
-            return (int) $perm;
-        }
-    }
-
-    //still here? do the namespace checks
-    if ($ns) {
-        $path = $ns . ':*';
-    } else {
-        $path = '*'; //root document
-    }
-
-    do {
-        $matches = preg_grep('/^' . preg_quote($path, '/') . '[ \t]+([^ \t]+)[ \t]+/', $AUTH_ACL);
-        if (count($matches)) {
-            foreach ($matches as $match) {
-                $match = preg_replace('/#.*$/', '', $match); //ignore comments
-                $acl   = preg_split('/[ \t]+/', $match);
-                if (!$auth->isCaseSensitive() && $acl[1] !== '@ALL') {
-                    $acl[1] = PhpString::strtolower($acl[1]);
-                }
-                if (!in_array($acl[1], $groups, true)) {
-                    continue;
-                }
-                if ($acl[2] > AUTH_DELETE) $acl[2] = AUTH_DELETE; //no admins in the ACL!
-                if ($acl[2] > $perm) {
-                    $perm = $acl[2];
-                }
-            }
-            //we had a match - return it
-            if ($perm != -1) {
-                return (int) $perm;
-            }
-        }
-        //get next higher namespace
-        $ns = getNS($ns);
-
-        if ($path != '*') {
-            $path = $ns . ':*';
-            if ($path == ':*') $path = '*';
-        } else {
-            //we did this already
-            //looks like there is something wrong with the ACL
-            //break here
-            msg('No ACL setup yet! Denying access to everyone.');
-            return AUTH_NONE;
-        }
-    } while (1); //this should never loop endless
-    return AUTH_NONE;
+    return AclRules::getPermission($data);
 }
 
 /**
@@ -895,31 +624,7 @@ function auth_aclcheck_cb($data)
  */
 function auth_nameencode($name, $skip_group = false)
 {
-    global $cache_authname;
-    $cache =& $cache_authname;
-    $name  = (string) $name;
-
-    // never encode wildcard FS#1955
-    if ($name == '%USER%') return $name;
-    if ($name == '%GROUP%') return $name;
-
-    if (!isset($cache[$name][$skip_group])) {
-        if ($skip_group && $name[0] == '@') {
-            $cache[$name][$skip_group] = '@' . preg_replace_callback(
-                '/([\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f])/',
-                auth_nameencode_callback(...),
-                substr($name, 1)
-            );
-        } else {
-            $cache[$name][$skip_group] = preg_replace_callback(
-                '/([\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f])/',
-                auth_nameencode_callback(...),
-                $name
-            );
-        }
-    }
-
-    return $cache[$name][$skip_group];
+    return NameEncoder::encode($name, $skip_group);
 }
 
 /**
@@ -930,7 +635,7 @@ function auth_nameencode($name, $skip_group = false)
  */
 function auth_nameencode_callback($matches)
 {
-    return '%' . dechex(ord(substr($matches[1], -1)));
+    return NameEncoder::encodeMatch($matches);
 }
 
 /**
@@ -950,30 +655,7 @@ function auth_nameencode_callback($matches)
  */
 function auth_pwgen($foruser = '')
 {
-    $data = [
-        'password' => '',
-        'foruser'  => $foruser
-    ];
-
-    $evt = new Event('AUTH_PASSWORD_GENERATE', $data);
-    if ($evt->advise_before(true)) {
-        $c = 'bcdfghjklmnprstvwz'; //consonants except hard to speak ones
-        $v = 'aeiou'; //vowels
-        $a = $c . $v; //both
-        $s = '!$%&?+*~#-_:.;,'; // specials
-
-        //use thre syllables...
-        for ($i = 0; $i < 3; $i++) {
-            $data['password'] .= $c[auth_random(0, strlen($c) - 1)];
-            $data['password'] .= $v[auth_random(0, strlen($v) - 1)];
-            $data['password'] .= $a[auth_random(0, strlen($a) - 1)];
-        }
-        //... and add a nice number and special
-        $data['password'] .= $s[auth_random(0, strlen($s) - 1)] . auth_random(10, 99);
-    }
-    $evt->advise_after();
-
-    return $data['password'];
+    return PasswordGenerator::generate($foruser);
 }
 
 /**
@@ -1355,23 +1037,7 @@ function act_resendpwd()
  */
 function auth_cryptPassword($clear, $method = '', $salt = null)
 {
-    global $conf;
-
-    if ($clear === null) {
-        return DOKU_UNUSABLE_PASSWORD;
-    }
-
-    if (empty($method)) $method = $conf['passcrypt'];
-
-    $pass = new PassHash();
-    $call = 'hash_' . $method;
-
-    if (!method_exists($pass, $call)) {
-        msg("Unsupported crypt method $method", -1);
-        return false;
-    }
-
-    return $pass->$call($clear, $salt);
+    return PasswordHash::create($clear, $method, $salt);
 }
 
 /**
@@ -1386,12 +1052,7 @@ function auth_cryptPassword($clear, $method = '', $salt = null)
  */
 function auth_verifyPassword($clear, $crypt)
 {
-    if ($crypt === DOKU_UNUSABLE_PASSWORD) {
-        return false;
-    }
-
-    $pass = new PassHash();
-    return $pass->verify_hash($clear, $crypt);
+    return PasswordHash::verify($clear, $crypt);
 }
 
 /**
