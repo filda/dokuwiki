@@ -2,62 +2,81 @@
 
 namespace dokuwiki\Rendering;
 
+use Closure;
 use Doku_Renderer;
-use dokuwiki\Extension\PluginController;
 
 /**
  * Creates the renderer of an output format
+ *
+ * @author Christopher Smith <chris@jalakai.co.uk>
  */
 class RendererFactory
 {
     /**
-     * Figure out the correct renderer class to use for $mode,
-     * instantiate and return it
-     *
-     * @param string $mode Mode of the renderer to get
-     * @return null|Doku_Renderer The renderer
-     *
-     * @author Christopher Smith <chris@jalakai.co.uk>
+     * @param Closure(string): ?object $loadPlugin Returns the renderer plugin with the given name
      */
-    public static function create($mode)
+    public function __construct(private readonly Closure $loadPlugin)
     {
-        /** @var PluginController $plugin_controller */
-        global $conf, $plugin_controller;
+    }
 
-        $rname = empty($conf['renderer_' . $mode]) ? $mode : $conf['renderer_' . $mode];
-        $rclass = "Doku_Renderer_$rname";
+    public static function fromPlugins(): self
+    {
+        global $plugin_controller;
+        $controller = $plugin_controller;
 
-        // if requested earlier or a bundled renderer
-        if (class_exists($rclass)) {
-            return new $rclass();
+        return new self(static fn(string $name): ?object => $controller->load('renderer', $name));
+    }
+
+    /**
+     * @param string $mode Output format
+     * @param string $name Configured renderer, a plugin or a bundled one
+     */
+    public function create(string $mode, string $name): ?Doku_Renderer
+    {
+        return $this->createBundled($name)
+            ?? $this->createPlugin($mode, $name)
+            ?? $this->createFallback($mode, $name);
+    }
+
+    private function createBundled(string $name): ?Doku_Renderer
+    {
+        $class = 'Doku_Renderer_' . $name;
+        $renderer = class_exists($class) ? new $class() : null;
+        return $renderer instanceof Doku_Renderer ? $renderer : null;
+    }
+
+    private function createPlugin(string $mode, string $name): ?Doku_Renderer
+    {
+        $renderer = ($this->loadPlugin)($name);
+        if (!$renderer instanceof Doku_Renderer) {
+            return null;
+        }
+        return $mode !== 'xhtml' || $renderer->getFormat() === 'xhtml' ? $renderer : null;
+    }
+
+    /**
+     * The configuration is wrong, use the bundled renderer of the format
+     */
+    private function createFallback(string $mode, string $name): ?Doku_Renderer
+    {
+        $renderer = $this->createBundled($mode);
+        if ($renderer === null) {
+            msg("No renderer '$name' found for mode '$mode'", -1);
+            return null;
         }
 
-        // not bundled, see if its an enabled renderer plugin & when $mode is 'xhtml', the renderer can supply that format.
-        /** @var Doku_Renderer $Renderer */
-        $Renderer = $plugin_controller->load('renderer', $rname);
-        if ($Renderer && is_a($Renderer, 'Doku_Renderer') && ($mode != 'xhtml' || $mode == $Renderer->getFormat())) {
-            return $Renderer;
-        }
+        // viewers should see renderered output, so restrict the warning to admins only
+        $hint = $mode === 'xhtml' ? " and the 'renderer_xhtml' config setting" : '';
+        msg(
+            "No renderer '$name' found for mode '$mode', check your plugins$hint."
+            . '<br/>Attempting to fallback to the bundled renderer.',
+            -1,
+            '',
+            '',
+            MSG_ADMINS_ONLY
+        );
 
-        // there is a configuration error!
-        // not bundled, not a valid enabled plugin, use $mode to try to fallback to a bundled renderer
-        $rclass = "Doku_Renderer_$mode";
-        if (class_exists($rclass)) {
-            // viewers should see renderered output, so restrict the warning to admins only
-            $msg = "No renderer '$rname' found for mode '$mode', check your plugins";
-            if ($mode == 'xhtml') {
-                $msg .= " and the 'renderer_xhtml' config setting";
-            }
-            $msg .= ".<br/>Attempting to fallback to the bundled renderer.";
-            msg($msg, -1, '', '', MSG_ADMINS_ONLY);
-
-            $Renderer = new $rclass();
-            $Renderer->nocache();     // fallback only (and may include admin alerts), don't cache
-            return $Renderer;
-        }
-
-        // fallback failed, alert the world
-        msg("No renderer '$rname' found for mode '$mode'", -1);
-        return null;
+        $renderer->nocache(); // the output may include admin alerts
+        return $renderer;
     }
 }

@@ -75,7 +75,7 @@ define('METADATA_RENDER_UNLIMITED', 4);
  */
 function p_wiki_xhtml($id, $rev = '', $excuse = true, $date_at = '')
 {
-    return PageOutput::getPage($id, $rev, $excuse, $date_at);
+    return PageOutput::fromConfig()->getPage((string)$id, $rev ?: '', (bool)$excuse, $date_at ?: '');
 }
 
 /**
@@ -88,7 +88,7 @@ function p_wiki_xhtml($id, $rev = '', $excuse = true, $date_at = '')
  */
 function p_locale_xhtml($id)
 {
-    return PageOutput::getLocale($id);
+    return PageOutput::fromConfig()->getLocale((string)$id);
 }
 
 /**
@@ -108,7 +108,7 @@ function p_locale_xhtml($id)
  */
 function p_cached_output($file, $format = 'xhtml', $id = '', $syntax = null)
 {
-    return PageOutput::getFile($file, $format, $id, $syntax);
+    return PageOutput::fromConfig()->getFile((string)$file, (string)$format, (string)$id, $syntax);
 }
 
 /**
@@ -127,7 +127,10 @@ function p_cached_output($file, $format = 'xhtml', $id = '', $syntax = null)
  */
 function p_cached_instructions($file, $cacheonly = false, $id = '', $syntax = null)
 {
-    return InstructionCache::get($file, $cacheonly, $id, $syntax);
+    static $cache = null;
+    $cache ??= new InstructionCache(!defined('DOKU_UNITTEST'));
+
+    return $cache->get((string)$file, (bool)$cacheonly, (string)$id, $syntax);
 }
 
 /**
@@ -149,7 +152,9 @@ function p_cached_instructions($file, $cacheonly = false, $id = '', $syntax = nu
  */
 function p_get_instructions($text, $syntax = null)
 {
-    return InstructionParser::parse($text, $syntax);
+    global $conf;
+
+    return (new InstructionParser($syntax ?? $conf['syntax']))->parse((string)$text);
 }
 
 /**
@@ -169,7 +174,14 @@ function p_get_instructions($text, $syntax = null)
  */
 function p_get_metadata($id, $key = '', $render = METADATA_RENDER_USING_CACHE)
 {
-    return PageMetadata::get($id, $key, $render);
+    static $metadata = null;
+    $metadata ??= new PageMetadata(P_GET_METADATA_RENDER_LIMIT, !defined('DOKU_UNITTEST'));
+
+    if (!is_numeric($render)) {
+        $render = $render ? METADATA_RENDER_USING_SIMPLE_CACHE : METADATA_DONT_RENDER;
+    }
+
+    return $metadata->get((string)$id, (string)$key, (int)$render);
 }
 
 /**
@@ -189,7 +201,11 @@ function p_get_metadata($id, $key = '', $render = METADATA_RENDER_USING_CACHE)
  */
 function p_set_metadata($id, $data, $render = false, $persistent = true)
 {
-    return PageMetadata::set($id, $data, $render, $persistent);
+    if (!is_array($data)) {
+        return false;
+    }
+
+    return (new PageMetadata(P_GET_METADATA_RENDER_LIMIT))->set((string)$id, $data, (bool)$render, (bool)$persistent);
 }
 
 /**
@@ -203,7 +219,7 @@ function p_set_metadata($id, $data, $render = false, $persistent = true)
  */
 function p_purge_metadata($id)
 {
-    return PageMetadata::purge($id);
+    return (new PageMetadata(P_GET_METADATA_RENDER_LIMIT))->purge((string)$id);
 }
 
 /**
@@ -220,7 +236,18 @@ function p_purge_metadata($id)
  */
 function p_read_metadata($id, $cache = false)
 {
-    return MetadataStore::read($id, $cache);
+    global $cache_metadata;
+
+    $id = (string)$id;
+    if (isset($cache_metadata[$id])) {
+        return $cache_metadata[$id];
+    }
+
+    $meta = (new MetadataStore())->read($id);
+    if ($cache) {
+        $cache_metadata[$id] = $meta;
+    }
+    return $meta;
 }
 
 /**
@@ -233,7 +260,18 @@ function p_read_metadata($id, $cache = false)
  */
 function p_save_metadata($id, $meta)
 {
-    return MetadataStore::save($id, $meta);
+    // sync cached copies, including $INFO metadata
+    global $cache_metadata, $INFO;
+
+    $id = (string)$id;
+    if (isset($cache_metadata[$id])) {
+        $cache_metadata[$id] = $meta;
+    }
+    if (isset($INFO['id']) && $id == $INFO['id']) {
+        $INFO['meta'] = $meta['current'];
+    }
+
+    return (new MetadataStore())->save($id, $meta);
 }
 
 /**
@@ -247,7 +285,7 @@ function p_save_metadata($id, $meta)
  */
 function p_render_metadata($id, $orig)
 {
-    return MetadataRenderer::render($id, $orig);
+    return (new MetadataRenderer())->render((string)$id, is_array($orig) ? $orig : []);
 }
 
 /**
@@ -266,7 +304,17 @@ function p_render_metadata($id, $orig)
  */
 function p_render($mode, $instructions, &$info, $date_at = '')
 {
-    return InstructionRenderer::render($mode, $instructions, $info, $date_at);
+    if (!is_array($instructions)) {
+        return '';
+    }
+    $renderer = p_get_renderer($mode);
+    if ($renderer === null) {
+        return null;
+    }
+
+    $output = (new InstructionRenderer($renderer))->render((string)$mode, $instructions, $date_at ?: '');
+    $info = $renderer->info;
+    return $output;
 }
 
 /**
@@ -280,7 +328,10 @@ function p_render($mode, $instructions, &$info, $date_at = '')
  */
 function p_get_renderer($mode)
 {
-    return RendererFactory::create($mode);
+    global $conf;
+
+    $name = empty($conf['renderer_' . $mode]) ? $mode : $conf['renderer_' . $mode];
+    return RendererFactory::fromPlugins()->create((string)$mode, (string)$name);
 }
 
 /**
@@ -300,7 +351,7 @@ function p_get_renderer($mode)
  */
 function p_get_first_heading($id, $render = METADATA_RENDER_USING_SIMPLE_CACHE)
 {
-    return PageMetadata::getFirstHeading($id, $render);
+    return p_get_metadata(cleanID($id), 'title', $render);
 }
 
 /**
@@ -316,5 +367,5 @@ function p_get_first_heading($id, $render = METADATA_RENDER_USING_SIMPLE_CACHE)
  */
 function p_xhtml_cached_geshi($code, $language, $wrapper = 'pre', ?array $options = null)
 {
-    return CodeHighlighter::highlight($code, $language, $wrapper, $options);
+    return CodeHighlighter::fromConfig()->highlight((string)$code, (string)$language, (string)$wrapper, $options);
 }

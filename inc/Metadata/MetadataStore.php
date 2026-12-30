@@ -4,57 +4,31 @@ namespace dokuwiki\Metadata;
 
 /**
  * Reads and writes the metadata files
+ *
+ * @author Christopher Smith <chris@jalakai.co.uk>
  */
 class MetadataStore
 {
     /**
-     * read the metadata from source/cache for $id
-     * (internal use only - called by p_get_metadata & p_set_metadata)
-     *
-     * @param string $id absolute wiki page id
-     * @param bool $cache whether or not to cache metadata in memory
-     *                             (only use for metadata likely to be accessed several times)
-     *
-     * @return   array             metadata
-     * @author   Christopher Smith <chris@jalakai.co.uk>
-     *
+     * @param string $id Absolute wiki page ID
+     * @return array<mixed> Empty metadata when the file is missing or damaged
      */
-    public static function read($id, $cache = false)
+    public function read(string $id): array
     {
-        global $cache_metadata;
-
-        if (isset($cache_metadata[(string)$id])) return $cache_metadata[(string)$id];
-
         $file = metaFN($id, '.meta');
-        $meta = file_exists($file) ?
-            unserialize(io_readFile($file, false), ['allowed_classes' => false]) :
-            ['current' => [], 'persistent' => []];
+        $meta = file_exists($file)
+            ? unserialize((string)io_readFile($file, false), ['allowed_classes' => false])
+            : null;
 
-        if ($cache) {
-            $cache_metadata[(string)$id] = $meta;
-        }
-
-        return $meta;
+        return is_array($meta) ? $meta : ['current' => [], 'persistent' => []];
     }
 
     /**
-     * This is the backend function to save a metadata array to a file
-     *
-     * @param string $id absolute wiki page id
-     * @param array $meta metadata
-     *
-     * @return   bool              success / fail
+     * @param string               $id   Absolute wiki page ID
+     * @param array<mixed> $meta
      */
-    public static function save($id, $meta)
+    public function save(string $id, array $meta): bool
     {
-        // sync cached copies, including $INFO metadata
-        global $cache_metadata, $INFO;
-
-        if (isset($cache_metadata[$id])) $cache_metadata[$id] = $meta;
-        if (!empty($INFO) && isset($INFO['id']) && ($id == $INFO['id'])) {
-            $INFO['meta'] = $meta['current'];
-        }
-
         return io_saveFile(metaFN($id, '.meta'), serialize($meta));
     }
 }

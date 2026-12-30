@@ -4,25 +4,21 @@ namespace dokuwiki\Metadata;
 
 use Doku_Renderer_metadata;
 use dokuwiki\Extension\Event;
-use dokuwiki\Rendering\InstructionCache;
 
 /**
  * Renders the metadata of a page
+ *
+ * @author Esther Brunner <esther@kaffeehaus.ch>
  */
 class MetadataRenderer
 {
     /**
-     * renders the metadata of a page
-     *
-     * @param string $id page id
-     * @param array $orig the original metadata
-     * @return array|null array('current'=> array,'persistent'=> array);
-     * @author Esther Brunner <esther@kaffeehaus.ch>
-     *
+     * @param string               $id   Page ID
+     * @param array<mixed> $orig The original metadata
+     * @return array<mixed>|null The new metadata, null when it could not be rendered
      */
-    public static function render($id, $orig)
+    public function render(string $id, array $orig): ?array
     {
-        // make sure the correct ID is in global ID
         global $ID, $METADATA_RENDERERS;
 
         // avoid recursive rendering processes for the same id
@@ -30,42 +26,55 @@ class MetadataRenderer
             return $orig;
         }
 
-        // store the original metadata in the global $METADATA_RENDERERS so p_set_metadata can use it
+        // p_set_metadata() changes the metadata here while the page is rendered
         $METADATA_RENDERERS[$id] =& $orig;
-
         $keep = $ID;
         $ID = $id;
 
-        // add an extra key for the event - to tell event handlers the page whose metadata this is
-        $orig['page'] = $id;
-        $evt = new Event('PARSER_METADATA_RENDER', $orig);
-        if ($evt->advise_before()) {
-            // get instructions
-            $instructions = InstructionCache::get(wikiFN($id), false, $id);
-            if (is_null($instructions)) {
-                $ID = $keep;
-                unset($METADATA_RENDERERS[$id]);
-                return null; // something went wrong with the instructions
-            }
-
-            // set up the renderer
-            $renderer = new Doku_Renderer_metadata();
-            $renderer->meta =& $orig['current'];
-            $renderer->persistent =& $orig['persistent'];
-
-            // loop through the instructions
-            foreach ($instructions as $instruction) {
-                // execute the callback against the renderer
-                call_user_func_array([&$renderer, $instruction[0]], (array)$instruction[1]);
-            }
-
-            $evt->result = ['current' => &$renderer->meta, 'persistent' => &$renderer->persistent];
+        try {
+            return $this->renderWithEvent($id, $orig);
+        } finally {
+            $ID = $keep;
+            unset($METADATA_RENDERERS[$id]);
         }
-        $evt->advise_after();
+    }
 
-        // clean up
-        $ID = $keep;
-        unset($METADATA_RENDERERS[$id]);
-        return $evt->result;
+    /**
+     * @param array<mixed> $orig
+     * @return array<mixed>|null
+     */
+    private function renderWithEvent(string $id, array &$orig): ?array
+    {
+        // tells event handlers the page whose metadata this is
+        $orig['page'] = $id;
+        $event = new Event('PARSER_METADATA_RENDER', $orig);
+        if ($event->advise_before()) {
+            $instructions = p_cached_instructions(wikiFN($id), false, $id);
+            if ($instructions === null) {
+                return null;
+            }
+            $event->result = $this->renderInstructions($instructions, $orig);
+        }
+        $event->advise_after();
+
+        return is_array($event->result) ? $event->result : null;
+    }
+
+    /**
+     * @param array<array{string, mixed}> $instructions
+     * @param array<mixed> $orig The renderer changes it in place
+     * @return array<mixed>
+     */
+    private function renderInstructions(array $instructions, array &$orig): array
+    {
+        $renderer = new Doku_Renderer_metadata();
+        $renderer->meta =& $orig['current'];
+        $renderer->persistent =& $orig['persistent'];
+
+        foreach ($instructions as [$method, $arguments]) {
+            $renderer->$method(...array_values((array)$arguments));
+        }
+
+        return ['current' => &$renderer->meta, 'persistent' => &$renderer->persistent];
     }
 }

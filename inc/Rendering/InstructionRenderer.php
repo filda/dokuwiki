@@ -2,60 +2,45 @@
 
 namespace dokuwiki\Rendering;
 
+use Doku_Renderer;
 use dokuwiki\Extension\Event;
 
 /**
  * Renders a list of instructions
+ *
+ * @author Harry Fuecks <hfuecks@gmail.com>
+ * @author Andreas Gohr <andi@splitbrain.org>
  */
 class InstructionRenderer
 {
-    /**
-     * Renders a list of instruction to the specified output mode
-     *
-     * In the $info array is information from the renderer returned
-     *
-     * @param string $mode
-     * @param array|null|false $instructions
-     * @param array $info returns render info like enabled toc and cache
-     * @param string $date_at
-     * @return null|string rendered output
-     * @author Andreas Gohr <andi@splitbrain.org>
-     *
-     * @author Harry Fuecks <hfuecks@gmail.com>
-     */
-    public static function render($mode, $instructions, &$info, $date_at = '')
+    public function __construct(private readonly Doku_Renderer $renderer)
     {
-        if (is_null($instructions)) return '';
-        if ($instructions === false) return '';
+    }
 
-        $Renderer = RendererFactory::create($mode);
-        if (is_null($Renderer)) return null;
-
-        $Renderer->reset();
-
-        if ($date_at) {
-            $Renderer->date_at = $date_at;
+    /**
+     * @param string       $mode         Output format
+     * @param array<array{string, mixed}> $instructions
+     * @param int|string   $dateAt       Link to the revisions valid at this time
+     */
+    public function render(string $mode, array $instructions, int|string $dateAt = ''): string
+    {
+        $this->renderer->reset();
+        if ($dateAt) {
+            $this->renderer->date_at = $dateAt;
         }
+        $this->renderer->smileys = getSmileys();
+        $this->renderer->entities = getEntities();
+        $this->renderer->acronyms = getAcronyms();
+        $this->renderer->interwiki = getInterwiki();
 
-        $Renderer->smileys = getSmileys();
-        $Renderer->entities = getEntities();
-        $Renderer->acronyms = getAcronyms();
-        $Renderer->interwiki = getInterwiki();
-
-        // Loop through the instructions
-        foreach ($instructions as $instruction) {
-            // Execute the callback against the Renderer
-            if (method_exists($Renderer, $instruction[0])) {
-                call_user_func_array([&$Renderer, $instruction[0]], $instruction[1] ?: []);
+        foreach ($instructions as [$method, $arguments]) {
+            if (method_exists($this->renderer, $method)) {
+                $this->renderer->$method(...array_values((array)($arguments ?: [])));
             }
         }
 
-        //set info array
-        $info = $Renderer->info;
-
-        // Post process and return the output
-        $data = [$mode, & $Renderer->doc];
+        $data = [$mode, &$this->renderer->doc];
         Event::createAndTrigger('RENDERER_CONTENT_POSTPROCESS', $data);
-        return $Renderer->doc;
+        return $this->renderer->doc;
     }
 }

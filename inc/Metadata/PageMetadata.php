@@ -6,227 +6,191 @@ use dokuwiki\Cache\CacheRenderer;
 
 /**
  * Reads and changes the metadata of pages
+ *
+ * The object remembers which pages it rendered, use the same one during the whole request.
+ *
+ * @author Esther Brunner <esther@kaffeehaus.ch>
+ * @author Michael Hamann <michael@content-space.de>
+ * @author Michael Klier <chi@chimeric.de>
  */
 class PageMetadata
 {
+    /** Keys whose value must be an array, the passed subkeys are merged */
+    private const PROTECTED_KEYS = ['description', 'date', 'contributor'];
+
+    /** @var array<array-key, true> Pages that were already rendered */
+    private array $rendered = [];
+
+    private bool $isRendering = false;
+
     /**
-     * returns the metadata of a page
-     *
-     * @param string $id The id of the page the metadata should be returned from
-     * @param string $key The key of the metdata value that shall be read (by default everything)
-     *                        separate hierarchies by " " like "date created"
-     * @param int|bool $render If the page should be rendererd - possible values:
-     *     METADATA_DONT_RENDER, METADATA_RENDER_USING_SIMPLE_CACHE, METADATA_RENDER_USING_CACHE
-     *     METADATA_RENDER_UNLIMITED (also combined with the previous two options),
-     *     default: METADATA_RENDER_USING_CACHE
-     * @return mixed The requested metadata fields
-     *
-     * @author Esther Brunner <esther@kaffeehaus.ch>
-     * @author Michael Hamann <michael@content-space.de>
+     * @param int  $renderLimit      How many pages may be rendered during one request
+     * @param bool $rememberRendered Render each page only once and count it for the limit
      */
-    public static function get($id, $key = '', $render = METADATA_RENDER_USING_CACHE)
+    public function __construct(private readonly int $renderLimit, private readonly bool $rememberRendered = true)
     {
-        global $ID;
-        static $render_count = 0;
-        // track pages that have already been rendered in order to avoid rendering the same page
-        // again
-        static $rendered_pages = [];
-
-        // cache the current page
-        // Benchmarking shows the current page's metadata is generally the only page metadata
-        // accessed several times. This may catch a few other pages, but that shouldn't be an issue.
-        $cache = ($ID == $id);
-        $meta = MetadataStore::read($id, $cache);
-
-        if (!is_numeric($render)) {
-            if ($render) {
-                $render = METADATA_RENDER_USING_SIMPLE_CACHE;
-            } else {
-                $render = METADATA_DONT_RENDER;
-            }
-        }
-
-        // prevent recursive calls in the cache
-        static $recursion = false;
-        if (!$recursion && $render != METADATA_DONT_RENDER && !isset($rendered_pages[$id]) && page_exists($id)) {
-            $recursion = true;
-
-            $cachefile = new CacheRenderer($id, wikiFN($id), 'metadata');
-
-            $do_render = false;
-            if ($render & METADATA_RENDER_UNLIMITED || $render_count < P_GET_METADATA_RENDER_LIMIT) {
-                if ($render & METADATA_RENDER_USING_SIMPLE_CACHE) {
-                    $pagefn = wikiFN($id);
-                    $metafn = metaFN($id, '.meta');
-                    if (!file_exists($metafn) || @filemtime($pagefn) > @filemtime($cachefile->cache)) {
-                        $do_render = true;
-                    }
-                } elseif (!$cachefile->useCache()) {
-                    $do_render = true;
-                }
-            }
-            if ($do_render) {
-                if (!defined('DOKU_UNITTEST')) {
-                    ++$render_count;
-                    $rendered_pages[$id] = true;
-                }
-                $old_meta = $meta;
-                $meta = MetadataRenderer::render($id, $meta);
-                // only update the file when the metadata has been changed
-                if ($meta == $old_meta || MetadataStore::save($id, $meta)) {
-                    // store a timestamp in order to make sure that the cachefile is touched
-                    // this timestamp is also stored when the meta data is still the same
-                    $cachefile->storeCache(time());
-                } else {
-                    msg('Unable to save metadata file. Hint: disk full; file permissions; safe_mode setting.', -1);
-                }
-            }
-
-            $recursion = false;
-        }
-
-        $val = $meta['current'] ?? null;
-
-        // filter by $key
-        foreach (preg_split('/\s+/', $key, 2, PREG_SPLIT_NO_EMPTY) as $cur_key) {
-            if (!isset($val[$cur_key])) {
-                return null;
-            }
-            $val = $val[$cur_key];
-        }
-        return $val;
     }
 
     /**
-     * sets metadata elements of a page
-     *
-     * @see http://www.dokuwiki.org/devel:metadata#functions_to_get_and_set_metadata
-     *
-     * @param string $id is the ID of a wiki page
-     * @param mixed $data is an array with key ⇒ value pairs to be set in the metadata
-     * @param boolean $render whether or not the page metadata should be generated with the renderer
-     * @param boolean $persistent indicates whether or not the particular metadata value will persist through
-     *                            the next metadata rendering.
-     * @return boolean true on success
-     *
-     * @author Esther Brunner <esther@kaffeehaus.ch>
-     * @author Michael Hamann <michael@content-space.de>
+     * @param string $id     Page ID
+     * @param string $key    Key of the value, separate hierarchies by " " like "date created", empty for everything
+     * @param int    $render METADATA_* flags
      */
-    public static function set($id, $data, $render = false, $persistent = true)
+    public function get(string $id, string $key, int $render): mixed
     {
-        if (!is_array($data)) return false;
+        $meta = $this->read($id);
 
-        global $ID, $METADATA_RENDERERS;
-
-        // if there is currently a renderer change the data in the renderer instead
-        if (isset($METADATA_RENDERERS[$id])) {
-            $orig =& $METADATA_RENDERERS[$id];
-            $meta = $orig;
-        } else {
-            // cache the current page
-            $cache = ($ID == $id);
-            $orig = MetadataStore::read($id, $cache);
-
-            // render metadata first?
-            $meta = $render ? MetadataRenderer::render($id, $orig) : $orig;
-        }
-
-        // now add the passed metadata
-        $protected = ['description', 'date', 'contributor'];
-        foreach ($data as $key => $value) {
-            // be careful with sub-arrays of $meta['relation']
-            if ($key == 'relation') {
-                foreach ($value as $subkey => $subvalue) {
-                    if (isset($meta['current'][$key][$subkey]) && is_array($meta['current'][$key][$subkey])) {
-                        $meta['current'][$key][$subkey] = array_replace($meta['current'][$key][$subkey], (array)$subvalue);
-                    } else {
-                        $meta['current'][$key][$subkey] = $subvalue;
-                    }
-                    if ($persistent) {
-                        if (isset($meta['persistent'][$key][$subkey]) && is_array($meta['persistent'][$key][$subkey])) {
-                            $meta['persistent'][$key][$subkey] = array_replace(
-                                $meta['persistent'][$key][$subkey],
-                                (array)$subvalue
-                            );
-                        } else {
-                            $meta['persistent'][$key][$subkey] = $subvalue;
-                        }
-                    }
-                }
-
-                // be careful with some senisitive arrays of $meta
-            } elseif (in_array($key, $protected, true)) {
-                // these keys, must have subkeys - a legitimate value must be an array
-                if (is_array($value)) {
-                    $meta['current'][$key] = empty($meta['current'][$key]) ?
-                        $value :
-                        array_replace((array)$meta['current'][$key], $value);
-
-                    if ($persistent) {
-                        $meta['persistent'][$key] = empty($meta['persistent'][$key]) ?
-                            $value :
-                            array_replace((array)$meta['persistent'][$key], $value);
-                    }
-                }
-
-                // no special treatment for the rest
-            } else {
-                $meta['current'][$key] = $value;
-                if ($persistent) $meta['persistent'][$key] = $value;
+        // rendering reads metadata again
+        if (!$this->isRendering && $render !== METADATA_DONT_RENDER) {
+            $this->isRendering = true;
+            try {
+                $meta = $this->update($id, $meta, $render);
+            } finally {
+                $this->isRendering = false;
             }
         }
 
-        // save only if metadata changed
-        if ($meta == $orig) return true;
+        $value = $meta['current'] ?? null;
+        foreach (preg_split('/\s+/', $key, 2, PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
+            if (!is_array($value) || !isset($value[$part])) {
+                return null;
+            }
+            $value = $value[$part];
+        }
+        return $value;
+    }
 
-        if (isset($METADATA_RENDERERS[$id])) {
-            // set both keys individually as the renderer has references to the individual keys
+    /**
+     * @param string               $id         Page ID
+     * @param array<mixed> $data       Values to set
+     * @param bool                 $render     Render the metadata first
+     * @param bool                 $persistent Keep the values when the metadata is rendered again
+     */
+    public function set(string $id, array $data, bool $render = false, bool $persistent = true): bool
+    {
+        global $METADATA_RENDERERS;
+
+        // if there is currently a renderer change the data in the renderer instead
+        $isInRenderer = isset($METADATA_RENDERERS[$id]);
+        $orig = $isInRenderer ? $METADATA_RENDERERS[$id] : $this->read($id);
+        $meta = $orig;
+        if ($render && !$isInRenderer) {
+            $meta = p_render_metadata($id, $orig) ?? $orig;
+        }
+
+        foreach ($persistent ? ['current', 'persistent'] : ['current'] as $section) {
+            $meta[$section] = $this->merge($meta[$section] ?? [], $data);
+        }
+
+        // the renderer has references to both keys, then $orig is changed as well
+        if ($meta == $orig) {
+            return true;
+        }
+        if ($isInRenderer) {
             $METADATA_RENDERERS[$id]['current'] = $meta['current'];
             $METADATA_RENDERERS[$id]['persistent'] = $meta['persistent'];
             return true;
         }
-        return MetadataStore::save($id, $meta);
+        return p_save_metadata($id, $meta);
     }
 
     /**
-     * Purges the non-persistant part of the meta data
-     * used on page deletion
-     *
-     * @param string $id page id
-     * @return bool  success / fail
-     * @author Michael Klier <chi@chimeric.de>
-     *
+     * Empty all values that are not persistent, used when a page is deleted
      */
-    public static function purge($id)
+    public function purge(string $id): bool
     {
-        $meta = MetadataStore::read($id);
-        foreach ($meta['current'] as $key => $value) {
-            if (isset($meta[$key]) && is_array($meta[$key])) {
-                $meta['current'][$key] = [];
-            } else {
-                $meta['current'][$key] = '';
+        $meta = p_read_metadata($id);
+        $meta['current'] = array_fill_keys(array_keys($meta['current'] ?? []), '');
+        return p_save_metadata($id, $meta);
+    }
+
+    /**
+     * The metadata of the current page is requested several times, only this one is kept in memory
+     *
+     * @return array<mixed>
+     */
+    private function read(string $id): array
+    {
+        global $ID;
+        return p_read_metadata($id, $ID == $id);
+    }
+
+    /**
+     * Render the metadata again if it is outdated
+     *
+     * @param array<mixed> $meta
+     * @return array<mixed>
+     */
+    private function update(string $id, array $meta, int $render): array
+    {
+        if (isset($this->rendered[$id]) || !page_exists($id)) {
+            return $meta;
+        }
+
+        $cache = new CacheRenderer($id, wikiFN($id), 'metadata');
+        $isAllowed = ($render & METADATA_RENDER_UNLIMITED) || count($this->rendered) < $this->renderLimit;
+        if (!$isAllowed || !$this->isOutdated($id, $cache, $render)) {
+            return $meta;
+        }
+        if ($this->rememberRendered) {
+            $this->rendered[$id] = true;
+        }
+
+        $rendered = p_render_metadata($id, $meta) ?? $meta;
+        // the time is stored even if nothing changed, so that the cache file is touched
+        if ($rendered == $meta || p_save_metadata($id, $rendered)) {
+            $cache->storeCache((string)time());
+        } else {
+            msg('Unable to save metadata file. Hint: disk full; file permissions; safe_mode setting.', -1);
+        }
+        return $rendered;
+    }
+
+    private function isOutdated(string $id, CacheRenderer $cache, int $render): bool
+    {
+        if (!($render & METADATA_RENDER_USING_SIMPLE_CACHE)) {
+            return !$cache->useCache();
+        }
+        return !file_exists(metaFN($id, '.meta'))
+            || !file_exists($cache->cache)
+            || filemtime(wikiFN($id)) > filemtime($cache->cache);
+    }
+
+    /**
+     * @param array<mixed> $current
+     * @param array<mixed> $data
+     * @return array<mixed>
+     */
+    private function merge(array $current, array $data): array
+    {
+        foreach ($data as $key => $value) {
+            $isProtected = in_array($key, self::PROTECTED_KEYS, true);
+            if ($key !== 'relation' && !$isProtected) {
+                $current[$key] = $value;
+            } elseif (is_array($value) && $isProtected) {
+                $current[$key] = empty($current[$key]) ? $value : array_replace((array)$current[$key], $value);
+            } elseif (is_array($value) && $value !== []) {
+                $current[$key] = $this->mergeRelation(
+                    is_array($current[$key] ?? null) ? $current[$key] : [],
+                    $value
+                );
             }
         }
-        return MetadataStore::save($id, $meta);
+        return $current;
     }
 
     /**
-     * Gets the first heading from a file
-     *
-     * @param string $id dokuwiki page id
-     * @param int|bool $render rerender if first heading not known
-     *                             default: METADATA_RENDER_USING_SIMPLE_CACHE
-     *                             Possible values: METADATA_DONT_RENDER,
-     *                                              METADATA_RENDER_USING_SIMPLE_CACHE,
-     *                                              METADATA_RENDER_USING_CACHE,
-     *                                              METADATA_RENDER_UNLIMITED
-     * @return string|null The first heading
-     *
-     * @author Andreas Gohr <andi@splitbrain.org>
-     * @author Michael Hamann <michael@content-space.de>
+     * @param array<mixed> $current
+     * @param array<mixed> $relation
+     * @return array<mixed>
      */
-    public static function getFirstHeading($id, $render = METADATA_RENDER_USING_SIMPLE_CACHE)
+    private function mergeRelation(array $current, array $relation): array
     {
-        return self::get(cleanID($id), 'title', $render);
+        foreach ($relation as $key => $value) {
+            $current[$key] = is_array($current[$key] ?? null)
+                ? array_replace($current[$key], (array)$value)
+                : $value;
+        }
+        return $current;
     }
 }
