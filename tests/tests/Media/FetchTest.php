@@ -5,6 +5,7 @@ namespace dokuwiki\test\Media;
 use dokuwiki\Extension\Event;
 use dokuwiki\Input\Input;
 use dokuwiki\Media\Fetch;
+use dokuwiki\test\mock\ResponseRecorder;
 use DokuWikiTest;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -145,6 +146,55 @@ class FetchTest extends DokuWikiTest
         $this->assertSame(-1, $data['cache']);
         $this->assertSame(200, $data['status']);
         $this->assertTrue($data['ispublic']);
+        $this->assertSame(
+            [
+                'default-src' => "'none'",
+                'style-src' => "'unsafe-inline'",
+                'media-src' => "'self'",
+                'object-src' => "'self'",
+                'font-src' => "'self' data:",
+                'form-action' => "'none'",
+                'frame-ancestors' => "'self'",
+            ],
+            $data['csp']
+        );
+    }
+
+    public function testEventsAreFinished(): void
+    {
+        global $EVENT_HANDLER;
+        $finished = [];
+        foreach (['FETCH_MEDIA_STATUS', 'MEDIA_RESIZE', 'MEDIA_SENDFILE'] as $name) {
+            $EVENT_HANDLER->register_hook(
+                $name,
+                'AFTER',
+                null,
+                static function (Event $event) use (&$finished): void {
+                    $finished[] = $event->name;
+                }
+            );
+        }
+        $this->fetch(['media' => self::IMAGE]);
+
+        $this->assertSame(['FETCH_MEDIA_STATUS', 'MEDIA_RESIZE', 'MEDIA_SENDFILE'], $finished);
+    }
+
+    public function testUnknownTypeIsDownloaded(): void
+    {
+        global $EVENT_HANDLER;
+        $download = null;
+        $EVENT_HANDLER->register_hook(
+            'FETCH_MEDIA_STATUS',
+            'BEFORE',
+            null,
+            static function (Event $event) use (&$download): void {
+                self::assertIsArray($event->data);
+                $download = $event->data['download'];
+            }
+        );
+        $this->fetch(['media' => 'wiki:file.unknowntype']);
+
+        $this->assertTrue($download);
     }
 
     public function testPluginChangesTheStatus(): void
@@ -180,6 +230,101 @@ class FetchTest extends DokuWikiTest
         $this->assertSame('unknown', $EXT);
         $this->assertSame('application/octet-stream', $MIME);
         $this->assertSame(0, $CACHE);
+    }
+
+    /**
+     * @param array<string, string|string[]> $csp
+     * @return array<string, string>
+     */
+    private function headers(
+        int $cache = 60,
+        bool $public = false,
+        bool $download = false,
+        ?string $orig = null,
+        array $csp = []
+    ): array {
+        $response = new ResponseRecorder();
+        ob_start();
+        Fetch::sendFile(mediaFN(self::IMAGE), 'image/png', $download, $cache, $public, $orig, $csp, $response);
+        $this->assertSame($this->image(self::IMAGE), ob_get_clean());
+
+        $headers = [];
+        foreach ($response->headers as $header) {
+            [$name, $value] = explode(':', $header, 2);
+            $headers[$name] = trim($value);
+        }
+        return $headers;
+    }
+
+    private function assertExpiresIn(int $seconds, string $expires): void
+    {
+        $this->assertMatchesRegularExpression('/^\w{3}, \d\d \w{3} \d{4} \d\d:\d\d:\d\d GMT$/', $expires);
+        $this->assertEqualsWithDelta(time() + $seconds, strtotime($expires), 5);
+    }
+
+    public function testHeaders(): void
+    {
+        $headers = $this->headers();
+
+        $this->assertSame(
+            ['Content-Type', 'Expires', 'Cache-Control', 'Content-Disposition'],
+            array_keys($headers)
+        );
+        $this->assertSame('image/png', $headers['Content-Type']);
+        $this->assertSame('private, no-transform, max-age=60', $headers['Cache-Control']);
+        $this->assertExpiresIn(60, $headers['Expires']);
+        $this->assertSame('inline; filename="dokuwiki-128.png";', $headers['Content-Disposition']);
+    }
+
+    public function testPublicFileIsCachedByProxies(): void
+    {
+        $headers = $this->headers(public: true);
+
+        $this->assertSame('public, proxy-revalidate, no-transform, max-age=60', $headers['Cache-Control']);
+        $this->assertExpiresIn(60, $headers['Expires']);
+    }
+
+    public function testNoCache(): void
+    {
+        $headers = $this->headers(cache: 0, public: true);
+
+        $this->assertSame('no-cache, no-transform', $headers['Cache-Control']);
+        $this->assertSame('Thu, 01 Jan 1970 00:00:00 GMT', $headers['Expires']);
+    }
+
+    public function testDefaultCacheTimeIsAtLeastOneHour(): void
+    {
+        global $conf;
+        $conf['cachetime'] = 60;
+        $headers = $this->headers(cache: -1);
+        $this->assertSame('private, no-transform, max-age=3600', $headers['Cache-Control']);
+        $this->assertExpiresIn(3600, $headers['Expires']);
+    }
+
+    public function testDefaultCacheTimeIsConfigured(): void
+    {
+        global $conf;
+        $conf['cachetime'] = 7200;
+
+        $this->assertSame('private, no-transform, max-age=7200', $this->headers(cache: -1)['Cache-Control']);
+    }
+
+    public function testDownloadWithTheOriginalName(): void
+    {
+        $this->assertSame(
+            'attachment; filename="original.png";',
+            $this->headers(download: true, orig: '/media/wiki/original.png')['Content-Disposition']
+        );
+    }
+
+    public function testContentSecurityPolicy(): void
+    {
+        $csp = ['default-src' => "'none'", 'font-src' => ["'self'", 'data:', "'self'"], 'sandbox' => ''];
+
+        $this->assertSame(
+            "default-src 'none'; font-src 'self' data:; sandbox;",
+            $this->headers(csp: $csp)['Content-Security-Policy']
+        );
     }
 
     public function testUnreadableFile(): void

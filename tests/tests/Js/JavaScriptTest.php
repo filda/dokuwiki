@@ -2,6 +2,7 @@
 
 namespace dokuwiki\test\Js;
 
+use dokuwiki\Cache\Cache;
 use dokuwiki\Extension\Event;
 use dokuwiki\Js\JavaScript;
 use DokuWikiTest;
@@ -88,6 +89,64 @@ class JavaScriptTest extends DokuWikiTest
         io_mkdir_p("$this->dir/$directory");
         $code = '<?php $lang["js"] = array_merge($lang["js"] ?? [], ' . var_export($strings, true) . ');';
         file_put_contents("$this->dir/$directory/lang.php", $code);
+    }
+
+    public function testScriptList(): void
+    {
+        global $EVENT_HANDLER;
+        $files = [];
+        $EVENT_HANDLER->register_hook(
+            'JS_SCRIPT_LIST',
+            'BEFORE',
+            null,
+            static function (Event $event) use (&$files): void {
+                /** @var string[] $data */
+                $data = $event->data;
+                $files = $data;
+                $event->data = [];
+            }
+        );
+        $this->userScript('user();', 'a.js');
+        $this->userScript('user();', 'b.js');
+        $this->getJs();
+
+        $core = array_filter($files, static fn($file) => str_starts_with($file, DOKU_INC . 'lib/scripts/'));
+        $this->assertSame([], array_filter($core, static fn($file) => !file_exists($file)));
+        $this->assertContains(DOKU_INC . 'lib/scripts/jquery/jquery.cookie.js', $core);
+        $this->assertContains(DOKU_INC . 'inc/lang/en/jquery.ui.datepicker.js', $files);
+        $this->assertSame(
+            [
+                DOKU_INC . 'lib/tpl/dokuwiki/script.js',
+                ...array_map(static fn($plugin) => DOKU_PLUGIN . "$plugin/script.js", plugin_list()),
+                "$this->dir/a.js",
+                "$this->dir/b.js",
+            ],
+            array_slice($files, count($core) + 1)
+        );
+        $this->assertContains(DOKU_PLUGIN . 'extension/script.js', $files);
+        $this->assertContains(DOKU_PLUGIN . 'safefnrecode/script.js', $files);
+    }
+
+    public function testCacheDependsOnFiles(): void
+    {
+        global $EVENT_HANDLER;
+        $dependencies = [];
+        $EVENT_HANDLER->register_hook(
+            'JS_CACHE_USE',
+            'BEFORE',
+            null,
+            function (Event $event) use (&$dependencies): void {
+                $this->assertInstanceOf(Cache::class, $event->data);
+                $dependencies = $event->data->depends['files'];
+            }
+        );
+        $this->userScript('user();');
+        $this->getUserJs();
+
+        $this->assertSame(
+            ["$this->dir/user.js", ...getConfigFiles('main'), DOKU_INC . 'inc/Js/JavaScript.php'],
+            $dependencies
+        );
     }
 
     public function testContainsAllKindsOfScripts(): void
