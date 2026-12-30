@@ -12064,48 +12064,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/actions.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'buid\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'info\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'pass\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'time\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'user\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_REL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function auth_aclcheck\\(\\) has parameter \\$groups with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -12178,12 +12136,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Negated boolean expression is always false\\.$#',
-	'identifier' => 'booleanNot.alwaysFalse',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$foruser of function auth_pwgen expects string, bool\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -12208,32 +12160,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$pass of function auth_login expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#3 \\$groups of function auth_aclcheck expects array\\|null, mixed given\\.$#',
 	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/auth.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Right side of && is always true\\.$#',
-	'identifier' => 'booleanAnd.rightAlwaysTrue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
@@ -20789,6 +20717,120 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/ActionName.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'buid\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'info\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'pass\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'time\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'user\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\Login\\:\\:logoff\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$pass of static method dokuwiki\\\\Auth\\\\Login\\:\\:login\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\LoginCookie\\:\\:get\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/LoginCookie.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/LoginCookie.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Auth\\\\Profile\\:\\:update\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Profile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Profile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Right side of && is always true\\.$#',
+	'identifier' => 'booleanAnd.rightAlwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Profile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Negated boolean expression is always false\\.$#',
+	'identifier' => 'booleanNot.alwaysFalse',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @var for variable \\$auth contains unknown class dokuwiki\\\\Auth\\\\DokuWiki_Auth_Plugin\\.$#',
+	'identifier' => 'class.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\mock\\\\AuthDeletePlugin\\:\\:__construct\\(\\) has parameter \\$canDeleteUser with no type specified\\.$#',
