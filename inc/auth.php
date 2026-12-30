@@ -10,6 +10,7 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
+use dokuwiki\Auth\AclFile;
 use dokuwiki\Auth\AclRules;
 use dokuwiki\Auth\BrowserId;
 use dokuwiki\Auth\Cipher;
@@ -22,13 +23,13 @@ use dokuwiki\Auth\User;
 use dokuwiki\Extension\AuthPlugin;
 use dokuwiki\Extension\Event;
 use dokuwiki\Extension\PluginController;
+use dokuwiki\Input\Input;
 use dokuwiki\Ip;
 use dokuwiki\JWT;
 use dokuwiki\Logger;
 use dokuwiki\MailUtils;
 use dokuwiki\Session;
 use dokuwiki\Subscriptions\RegistrationSubscriptionSender;
-use phpseclib3\Crypt\AES;
 
 /**
  * Initialize the auth system.
@@ -142,7 +143,11 @@ function auth_setup()
  */
 function auth_loadACL()
 {
-    return AclRules::load();
+    /** @var Input $INPUT */
+    global $config_cascade, $USERINFO, $INPUT;
+
+    $user = $INPUT->server->has('REMOTE_USER') ? $INPUT->server->str('REMOTE_USER') : null;
+    return (new AclFile($config_cascade['acl']['default']))->getRules($user, (array)($USERINFO['grps'] ?? []));
 }
 
 /**
@@ -342,7 +347,14 @@ function auth_login($user, $pass, $sticky = false, $silent = false)
  */
 function auth_browseruid()
 {
-    return BrowserId::get();
+    /** @var Input $INPUT */
+    global $INPUT;
+
+    return (new BrowserId(
+        $INPUT->server->str('HTTP_USER_AGENT'),
+        $INPUT->server->str('HTTP_ACCEPT_LANGUAGE'),
+        clientIP(true)
+    ))->get();
 }
 
 /**
@@ -362,7 +374,13 @@ function auth_browseruid()
  */
 function auth_cookiesalt($addsession = false, $secure = false)
 {
-    return CookieSalt::get($addsession, $secure);
+    global $conf;
+
+    if (defined('SIMPLE_TEST')) {
+        return 'test';
+    }
+    $salt = (new CookieSalt($conf['metadir']))->get((bool)$secure);
+    return $addsession ? $salt . Session::getInstance()->id() : $salt;
 }
 
 /**
@@ -407,7 +425,7 @@ function auth_random($min, $max)
  */
 function auth_encrypt($data, $secret)
 {
-    return Cipher::encrypt($data, $secret);
+    return (new Cipher((string)$secret))->encrypt((string)$data);
 }
 
 /**
@@ -421,7 +439,7 @@ function auth_encrypt($data, $secret)
  */
 function auth_decrypt($ciphertext, $secret)
 {
-    return Cipher::decrypt($ciphertext, $secret);
+    return (new Cipher((string)$secret))->decrypt((string)$ciphertext);
 }
 
 /**
@@ -493,7 +511,30 @@ function auth_logoff($keepbc = false)
  */
 function auth_ismanager($user = null, $groups = null, $adminonly = false, $recache = false)
 {
-    return Membership::isManager($user, $groups, $adminonly, $recache);
+    /** @var Input $INPUT */
+    global $conf, $USERINFO, $auth, $INPUT;
+    static $cache = [];
+
+    if (!$auth instanceof AuthPlugin) {
+        return false;
+    }
+    if (is_null($user)) {
+        if (!$INPUT->server->has('REMOTE_USER')) {
+            return false;
+        }
+        $user = $INPUT->server->str('REMOTE_USER');
+    }
+    if (is_null($groups)) {
+        $isCurrentUser = $USERINFO && $user === $INPUT->server->str('REMOTE_USER');
+        $groups = $isCurrentUser ? (array)$USERINFO['grps'] : (User::load($user)?->getGroups() ?? []);
+    }
+
+    $key = serialize([$user, $adminonly, $groups]);
+    if (!isset($cache[$key]) || $recache) {
+        $cache[$key] = auth_isMember($conf['superuser'], $user, $groups)
+            || (!$adminonly && auth_isMember($conf['manager'], $user, $groups));
+    }
+    return $cache[$key];
 }
 
 /**
@@ -529,7 +570,10 @@ function auth_isadmin($user = null, $groups = null, $recache = false)
  */
 function auth_isMember($memberlist, $user, array $groups)
 {
-    return Membership::isMember($memberlist, $user, $groups);
+    global $auth;
+
+    return $auth instanceof AuthPlugin
+        && (new Membership($auth))->isMember((string)$memberlist, (string)$user, $groups);
 }
 
 /**
@@ -597,12 +641,26 @@ function auth_aclcheck($id, $user, $groups)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param  array $data event data
+ * @param array{id: string, user: string|null, groups: array<string|int>|null} $data event data
  * @return int   permission level
  */
 function auth_aclcheck_cb($data)
 {
-    return AclRules::getPermission($data);
+    /** @var string[]|null $AUTH_ACL */
+    global $conf, $AUTH_ACL, $auth;
+
+    if (!$conf['useacl']) {
+        return AUTH_UPLOAD;
+    }
+    if (!$auth instanceof AuthPlugin || !is_array($AUTH_ACL)) {
+        return AUTH_NONE;
+    }
+
+    $groups = is_array($data['groups']) ? $data['groups'] : [];
+    if (auth_isadmin($data['user'], $groups)) {
+        return AUTH_ADMIN;
+    }
+    return (new AclRules($auth, $AUTH_ACL))->getPermission((string)$data['id'], (string)$data['user'], $groups);
 }
 
 /**
@@ -624,7 +682,10 @@ function auth_aclcheck_cb($data)
  */
 function auth_nameencode($name, $skip_group = false)
 {
-    return NameEncoder::encode($name, $skip_group);
+    global $cache_authname;
+
+    $name = (string)$name;
+    return $cache_authname[$name][(int)$skip_group] ??= NameEncoder::encode($name, (bool)$skip_group);
 }
 
 /**
@@ -655,7 +716,7 @@ function auth_nameencode_callback($matches)
  */
 function auth_pwgen($foruser = '')
 {
-    return PasswordGenerator::generate($foruser);
+    return PasswordGenerator::generate((string)$foruser);
 }
 
 /**
@@ -1037,7 +1098,9 @@ function act_resendpwd()
  */
 function auth_cryptPassword($clear, $method = '', $salt = null)
 {
-    return PasswordHash::create($clear, $method, $salt);
+    global $conf;
+
+    return PasswordHash::create($clear, $method ?: $conf['passcrypt'], $salt);
 }
 
 /**
@@ -1052,7 +1115,7 @@ function auth_cryptPassword($clear, $method = '', $salt = null)
  */
 function auth_verifyPassword($clear, $crypt)
 {
-    return PasswordHash::verify($clear, $crypt);
+    return PasswordHash::verify((string)$clear, (string)$crypt);
 }
 
 /**

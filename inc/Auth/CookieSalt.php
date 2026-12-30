@@ -2,45 +2,32 @@
 
 namespace dokuwiki\Auth;
 
-use dokuwiki\Session;
-
 /**
  * The secret that encrypts the password in the login cookie
  */
 class CookieSalt
 {
-    /**
-     * Creates a random key to encrypt the password in cookies
-     *
-     * This function tries to read the password for encrypting
-     * cookies from $conf['metadir'].'/_htcookiesalt'
-     * if no such file is found a random key is created and
-     * and stored in this file.
-     *
-     * @param bool $addsession if true, the sessionid is added to the salt
-     * @param bool $secure if security is more important than keeping the old value
-     * @return  string
-     * @throws Exception
-     *
-     * @author  Andreas Gohr <andi@splitbrain.org>
-     */
-    public static function get($addsession = false, $secure = false)
+    public function __construct(private readonly string $metaDir)
     {
-        if (defined('SIMPLE_TEST')) {
-            return 'test';
-        }
-        global $conf;
-        $file = $conf['metadir'] . '/_htcookiesalt';
+    }
+
+    /**
+     * Read the secret, a missing one is created
+     *
+     * @param bool $secure true to ignore the short secret of older versions in _htcookiesalt
+     * @return string
+     */
+    public function get(bool $secure = false): string
+    {
+        $file = $this->metaDir . '/_htcookiesalt';
         if ($secure || !file_exists($file)) {
-            $file = $conf['metadir'] . '/_htcookiesalt2';
+            $file = $this->metaDir . '/_htcookiesalt2';
         }
-        $salt = io_readFile($file);
-        if (empty($salt)) {
-            $salt = bin2hex(auth_randombytes(64));
+
+        $salt = (string)io_readFile($file);
+        if ($salt === '') {
+            $salt = bin2hex(random_bytes(64));
             io_saveFile($file, $salt);
-        }
-        if ($addsession) {
-            $salt .= Session::getInstance()->id();
         }
         return $salt;
     }

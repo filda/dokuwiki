@@ -8,26 +8,20 @@ use phpseclib3\Exception\BadDecryptionException;
 
 /**
  * Encrypts and decrypts texts with a secret
+ *
+ * The cipher is AES in the mode CBC, the key is derived from the secret with pbkdf2.
  */
 class Cipher
 {
-    /**
-     * Encrypt data using the given secret using AES
-     *
-     * The mode is CBC with a random initialization vector, the key is derived
-     * using pbkdf2.
-     *
-     * @param string $data The data that shall be encrypted
-     * @param string $secret The secret/password that shall be used
-     * @return string The ciphertext
-     * @throws Exception
-     */
-    public static function encrypt($data, $secret)
+    private const BLOCK_SIZE = 16;
+
+    public function __construct(private readonly string $secret)
     {
-        $iv     = auth_randombytes(16);
-        $cipher = new AES('cbc');
-        $cipher->setPassword($secret, 'pbkdf2', 'sha1', 'phpseclib');
-        $cipher->setIV($iv);
+    }
+
+    public function encrypt(string $data): string
+    {
+        $iv = random_bytes(self::BLOCK_SIZE);
 
         /*
         this uses the encrypted IV as IV as suggested in
@@ -35,30 +29,33 @@ class Cipher
         for unique but necessarily random IVs. The resulting ciphertext is
         compatible to ciphertext that was created using a "normal" IV.
         */
-        return $cipher->encrypt($iv . $data);
+        return $this->getCipher($iv)->encrypt($iv . $data);
     }
 
     /**
-     * Decrypt the given AES ciphertext
-     *
-     * The mode is CBC, the key is derived using pbkdf2
-     *
-     * @param string $ciphertext The encrypted data
-     * @param string $secret     The secret/password that shall be used
-     * @return string|null The decrypted data
+     * @return string|null null when the text is damaged or the secret is wrong
      */
-    public static function decrypt($ciphertext, $secret)
+    public function decrypt(string $ciphertext): ?string
     {
-        $iv     = substr($ciphertext, 0, 16);
-        $cipher = new AES('cbc');
-        $cipher->setPassword($secret, 'pbkdf2', 'sha1', 'phpseclib');
-        $cipher->setIV($iv);
+        $length = strlen($ciphertext);
+        if ($length < 2 * self::BLOCK_SIZE || $length % self::BLOCK_SIZE !== 0) {
+            return null;
+        }
 
         try {
-            return $cipher->decrypt(substr($ciphertext, 16));
+            return $this->getCipher(substr($ciphertext, 0, self::BLOCK_SIZE))
+                ->decrypt(substr($ciphertext, self::BLOCK_SIZE));
         } catch (BadDecryptionException $e) {
             ErrorHandler::logException($e);
             return null;
         }
+    }
+
+    private function getCipher(string $iv): AES
+    {
+        $cipher = new AES('cbc');
+        $cipher->setPassword($this->secret, 'pbkdf2', 'sha1', 'phpseclib');
+        $cipher->setIV($iv);
+        return $cipher;
     }
 }

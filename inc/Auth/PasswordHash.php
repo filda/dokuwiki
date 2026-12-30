@@ -10,58 +10,36 @@ use dokuwiki\PassHash;
 class PasswordHash
 {
     /**
-     * Encrypts a password using the given method and salt
+     * Hash a password
      *
-     * If the selected method needs a salt and none was given, a random one
-     * is chosen.
-     *
-     * You can pass null as the password to create an unusable hash.
-     *
-     * @author  Andreas Gohr <andi@splitbrain.org>
-     *
-     * @param string $clear The clear text password
-     * @param string $method The hashing method
-     * @param string $salt A salt, null for random
-     * @return  string  The crypted password
+     * @param string|null $password null for a hash that no password matches
+     * @param string $method one of the methods of PassHash without hash_
+     * @param string|null $salt null for a random one
+     * @return string|false false for an unknown method
      */
-    public static function create($clear, $method = '', $salt = null)
+    public static function create(?string $password, string $method, ?string $salt = null): string|false
     {
-        global $conf;
-
-        if ($clear === null) {
+        if ($password === null) {
             return DOKU_UNUSABLE_PASSWORD;
         }
 
-        if (empty($method)) $method = $conf['passcrypt'];
-
-        $pass = new PassHash();
+        $passHash = new PassHash();
         $call = 'hash_' . $method;
-
-        if (!method_exists($pass, $call)) {
+        if (!method_exists($passHash, $call)) {
             msg("Unsupported crypt method $method", -1);
             return false;
         }
 
-        return $pass->$call($clear, $salt);
+        /** @var string $hash */
+        $hash = $passHash->$call($password, $salt);
+        return $hash;
     }
 
     /**
-     * Verifies a cleartext password against a crypted hash
-     *
-     * @param string $clear The clear text password
-     * @param string $crypt The hash to compare with
-     * @return bool true if both match
-     * @throws Exception
-     *
-     * @author Andreas Gohr <andi@splitbrain.org>
+     * Check a password against its hash
      */
-    public static function verify($clear, $crypt)
+    public static function verify(string $password, string $hash): bool
     {
-        if ($crypt === DOKU_UNUSABLE_PASSWORD) {
-            return false;
-        }
-
-        $pass = new PassHash();
-        return $pass->verify_hash($clear, $crypt);
+        return $hash !== DOKU_UNUSABLE_PASSWORD && (new PassHash())->verify_hash($password, $hash);
     }
 }
