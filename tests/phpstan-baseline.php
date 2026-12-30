@@ -20797,18 +20797,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/ActionName.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to an undefined method dokuwiki\\\\Extension\\\\PluginInterface\\:\\:isAccessibleByCurrentUser\\(\\)\\.$#',
-	'identifier' => 'method.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Extension/RequestedAdminPlugin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var has invalid value \\(\\$admin_plugin AdminPlugin\\)\\: Unexpected token "\\$admin_plugin", expected type at offset 9 on line 1$#',
-	'identifier' => 'phpDoc.parseError',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Extension/RequestedAdminPlugin.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\mock\\\\AuthDeletePlugin\\:\\:__construct\\(\\) has parameter \\$canDeleteUser with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
 	'count' => 1,

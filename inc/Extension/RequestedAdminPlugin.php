@@ -2,35 +2,40 @@
 
 namespace dokuwiki\Extension;
 
+use dokuwiki\Input\Input;
+
 /**
  * The admin plugin chosen in the request
  */
 class RequestedAdminPlugin
 {
+    public function __construct(
+        private readonly PluginController $plugins,
+        private readonly Input $input
+    ) {
+    }
+
     /**
      * Return the currently operating admin plugin or null
      * if not on an admin plugin page
      *
      * @return AdminPlugin|false|null false when no plugin was requested, null when it cannot be used
      */
-    public static function get()
+    public function get()
     {
-        static $admin_plugin = false;
-        global $ACT,$INPUT,$INFO;
+        $admin_plugin = false;
 
-        if ($admin_plugin === false) {
-            if (($ACT == 'admin') && ($page = $INPUT->str('page', '', true)) != '') {
-                $pluginlist = plugin_list('admin');
-                if (in_array($page, $pluginlist)) {
-                    // attempt to load the plugin
-                    /** @var $admin_plugin AdminPlugin */
-                    $admin_plugin = plugin_load('admin', $page);
-                    // verify
-                    if ($admin_plugin && !$admin_plugin->isAccessibleByCurrentUser()) {
-                        $admin_plugin = null;
-                        $INPUT->remove('page');
-                        msg('For admins only', -1);
-                    }
+        if (($page = $this->input->str('page', '', true)) != '') {
+            $pluginlist = $this->plugins->getList('admin');
+            if (in_array($page, $pluginlist)) {
+                // attempt to load the plugin
+                /** @var AdminPlugin|null $admin_plugin */
+                $admin_plugin = $this->plugins->load('admin', $page);
+                // verify
+                if ($admin_plugin && !$admin_plugin->isAccessibleByCurrentUser()) {
+                    $admin_plugin = null;
+                    $this->input->remove('page');
+                    msg('For admins only', -1);
                 }
             }
         }

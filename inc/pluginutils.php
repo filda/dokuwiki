@@ -116,5 +116,13 @@ function plugin_getcascade()
  */
 function plugin_getRequestAdminPlugin()
 {
-    return RequestedAdminPlugin::get();
+    /** @var PluginController $plugin_controller */
+    global $ACT, $INPUT, $plugin_controller;
+    static $plugin = false;
+
+    if ($plugin === false && $ACT == 'admin') {
+        $plugin = (new RequestedAdminPlugin($plugin_controller, $INPUT))->get();
+    }
+
+    return $plugin;
 }
