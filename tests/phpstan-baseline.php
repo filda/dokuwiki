@@ -6466,6 +6466,162 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/pageutils.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'current\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'persistent\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Metadata\\\\MetadataRenderer\\:\\:render\\(\\) has parameter \\$orig with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Metadata\\\\MetadataRenderer\\:\\:render\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Metadata\\\\MetadataRenderer\\:\\:render\\(\\) should return array\\|null but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$callback of function call_user_func_array expects callable\\(\\)\\: mixed, array\\{Doku_Renderer_metadata, mixed\\} given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property Doku_Renderer_metadata\\:\\:\\$meta \\(array\\) does not accept mixed\\.$#',
+	'identifier' => 'assign.propertyType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Property Doku_Renderer_metadata\\:\\:\\$persistent \\(array\\) does not accept mixed\\.$#',
+	'identifier' => 'assign.propertyType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Metadata\\\\MetadataStore\\:\\:read\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataStore.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Metadata\\\\MetadataStore\\:\\:read\\(\\) should return array but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataStore.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Metadata\\\\MetadataStore\\:\\:save\\(\\) has parameter \\$meta with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataStore.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of function unserialize expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/MetadataStore.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/PageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/PageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Metadata\\\\PageMetadata\\:\\:getFirstHeading\\(\\) should return string\\|null but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/PageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\Cache\\\\Cache\\:\\:storeCache\\(\\) expects string, int\\<1, max\\> given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/PageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$meta of static method dokuwiki\\\\Metadata\\\\MetadataStore\\:\\:save\\(\\) expects array, array\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Metadata/PageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_cached_instructions\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_get_instructions\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_read_metadata\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_render\\(\\) has parameter \\$info with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_render\\(\\) has parameter \\$instructions with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_render_metadata\\(\\) has parameter \\$orig with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_render_metadata\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_save_metadata\\(\\) has parameter \\$meta with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function p_xhtml_cached_geshi\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/parserutils.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Loose comparison using \\!\\= between dokuwiki\\\\Extension\\\\SyntaxPlugin and null will always evaluate to true\\.$#',
 	'identifier' => 'notEqual.alwaysTrue',
 	'count' => 1,
@@ -9320,6 +9476,114 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Remote/XmlRpcServer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\CodeHighlighter\\:\\:highlight\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/CodeHighlighter.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\CodeHighlighter\\:\\:highlight\\(\\) should return string but returns bool\\|string\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/CodeHighlighter.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$source of class GeSHi constructor expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/CodeHighlighter.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\InstructionCache\\:\\:get\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/InstructionCache.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\InstructionParser\\:\\:parse\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/InstructionParser.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$doc of method dokuwiki\\\\Parsing\\\\Parser\\:\\:parse\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/InstructionParser.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\InstructionRenderer\\:\\:render\\(\\) has parameter \\$info with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/InstructionRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\InstructionRenderer\\:\\:render\\(\\) has parameter \\$instructions with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/InstructionRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$callback of function call_user_func_array expects callable\\(\\)\\: mixed, array\\{Doku_Renderer, mixed\\} given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/InstructionRenderer.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'html\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Rendering/PageOutput.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'id\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/PageOutput.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\PageOutput\\:\\:getLocale\\(\\) should return string\\|null but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/PageOutput.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\Cache\\\\Cache\\:\\:storeCache\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/PageOutput.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function localeFN expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/PageOutput.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to an undefined method object\\:\\:nocache\\(\\)\\.$#',
+	'identifier' => 'method.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/RendererFactory.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_a\\(\\) with Doku_Renderer and \'Doku_Renderer\' will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/RendererFactory.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Left side of && is always true\\.$#',
+	'identifier' => 'booleanAnd.leftAlwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Rendering/RendererFactory.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Rendering\\\\RendererFactory\\:\\:create\\(\\) should return Doku_Renderer\\|null but returns object\\.$#',
+	'identifier' => 'return.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Rendering/RendererFactory.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
@@ -16121,216 +16385,6 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/parser/xhtmlsummary.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to an undefined method object\\:\\:nocache\\(\\)\\.$#',
-	'identifier' => 'method.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_a\\(\\) with Doku_Renderer and \'Doku_Renderer\' will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'current\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'html\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'id\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'persistent\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_cached_instructions\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_get_first_heading\\(\\) should return string\\|null but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_get_instructions\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_get_renderer\\(\\) should return Doku_Renderer\\|null but returns object\\.$#',
-	'identifier' => 'return.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_locale_xhtml\\(\\) should return string\\|null but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_read_metadata\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_read_metadata\\(\\) should return array but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_render\\(\\) has parameter \\$info with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_render\\(\\) has parameter \\$instructions with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_render_metadata\\(\\) has parameter \\$orig with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_render_metadata\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_render_metadata\\(\\) should return array\\|null but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_save_metadata\\(\\) has parameter \\$meta with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_xhtml_cached_geshi\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function p_xhtml_cached_geshi\\(\\) should return string but returns bool\\|string\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Left side of && is always true\\.$#',
-	'identifier' => 'booleanAnd.leftAlwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$callback of function call_user_func_array expects callable\\(\\)\\: mixed, array\\{Doku_Renderer, mixed\\} given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$callback of function call_user_func_array expects callable\\(\\)\\: mixed, array\\{Doku_Renderer_metadata, mixed\\} given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of function unserialize expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\Cache\\\\Cache\\:\\:storeCache\\(\\) expects string, int\\<1, max\\> given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\Cache\\\\Cache\\:\\:storeCache\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$doc of method dokuwiki\\\\Parsing\\\\Parser\\:\\:parse\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$id of function localeFN expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$source of class GeSHi constructor expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$meta of function p_save_metadata expects array, array\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property Doku_Renderer_metadata\\:\\:\\$meta \\(array\\) does not accept mixed\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property Doku_Renderer_metadata\\:\\:\\$persistent \\(array\\) does not accept mixed\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/parserutils.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Call to an undefined method dokuwiki\\\\Extension\\\\PluginInterface\\:\\:isAccessibleByCurrentUser\\(\\)\\.$#',

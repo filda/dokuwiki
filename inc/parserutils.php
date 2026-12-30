@@ -8,14 +8,16 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\Cache\CacheInstructions;
-use dokuwiki\Cache\CacheRenderer;
-use dokuwiki\ChangeLog\PageChangeLog;
-use dokuwiki\Extension\PluginController;
-use dokuwiki\Extension\Event;
-use dokuwiki\Parsing\Handler;
+use dokuwiki\Metadata\MetadataRenderer;
+use dokuwiki\Metadata\MetadataStore;
+use dokuwiki\Metadata\PageMetadata;
 use dokuwiki\Parsing\ModeRegistry;
-use dokuwiki\Parsing\Parser;
+use dokuwiki\Rendering\CodeHighlighter;
+use dokuwiki\Rendering\InstructionCache;
+use dokuwiki\Rendering\InstructionParser;
+use dokuwiki\Rendering\InstructionRenderer;
+use dokuwiki\Rendering\PageOutput;
+use dokuwiki\Rendering\RendererFactory;
 
 /**
  * How many pages shall be rendered for getting metadata during one request
@@ -73,37 +75,7 @@ define('METADATA_RENDER_UNLIMITED', 4);
  */
 function p_wiki_xhtml($id, $rev = '', $excuse = true, $date_at = '')
 {
-    $file = wikiFN($id, $rev);
-    $ret = '';
-
-    //ensure $id is in global $ID (needed for parsing)
-    global $ID;
-    $keep = $ID;
-    $ID = $id;
-
-    if ($rev || $date_at) {
-        if (file_exists($file)) {
-            //no caching on old revisions
-            $ret = p_render('xhtml', p_get_instructions(io_readWikiPage($file, $id, $rev)), $info, $date_at);
-        } elseif ($excuse) {
-            $ret = p_locale_xhtml('norev');
-        }
-    } elseif (file_exists($file)) {
-        $ret = p_cached_output($file, 'xhtml', $id);
-    } elseif ($excuse) {
-        //check if the page once existed
-        $changelog = new PageChangeLog($id);
-        if ($changelog->hasRevisions()) {
-            $ret = p_locale_xhtml('onceexisted');
-        } else {
-            $ret = p_locale_xhtml('newpage');
-        }
-    }
-
-    //restore ID (just in case)
-    $ID = $keep;
-
-    return $ret;
+    return PageOutput::getPage($id, $rev, $excuse, $date_at);
 }
 
 /**
@@ -116,18 +88,7 @@ function p_wiki_xhtml($id, $rev = '', $excuse = true, $date_at = '')
  */
 function p_locale_xhtml($id)
 {
-    //fetch parsed locale
-    $data = ['id' => $id, 'html' => ''];
-
-    $event = new Event('PARSER_LOCALE_XHTML', $data);
-    if ($event->advise_before()) {
-        // locale files are core assets authored in DokuWiki syntax; render
-        // them as 'dw' regardless of the configured wiki syntax preference
-        $data['html'] = p_cached_output(localeFN($data['id']), 'xhtml', '', 'dw');
-    }
-    $event->advise_after();
-
-    return $data['html'];
+    return PageOutput::getLocale($id);
 }
 
 /**
@@ -147,30 +108,7 @@ function p_locale_xhtml($id)
  */
 function p_cached_output($file, $format = 'xhtml', $id = '', $syntax = null)
 {
-    global $conf;
-
-    $cache = new CacheRenderer($id, $file, $format, $syntax);
-    if ($cache->useCache()) {
-        $parsed = $cache->retrieveCache(false);
-        if ($conf['allowdebug'] && $format == 'xhtml') {
-            $parsed .= "\n<!-- cachefile {$cache->cache} used -->\n";
-        }
-    } else {
-        $parsed = p_render($format, p_cached_instructions($file, false, $id, $syntax), $info);
-
-        if (!empty($info['cache']) && $cache->storeCache($parsed)) { // storeCache() attempts to save cachefile
-            if ($conf['allowdebug'] && $format == 'xhtml') {
-                $parsed .= "\n<!-- no cachefile used, but created {$cache->cache} -->\n";
-            }
-        } else {
-            $cache->removeCache(); //try to delete cachefile
-            if ($conf['allowdebug'] && $format == 'xhtml') {
-                $parsed .= "\n<!-- no cachefile used, caching forbidden -->\n";
-            }
-        }
-    }
-
-    return $parsed;
+    return PageOutput::getFile($file, $format, $id, $syntax);
 }
 
 /**
@@ -189,31 +127,7 @@ function p_cached_output($file, $format = 'xhtml', $id = '', $syntax = null)
  */
 function p_cached_instructions($file, $cacheonly = false, $id = '', $syntax = null)
 {
-    static $run = null;
-    if (is_null($run)) $run = [];
-
-    // The in-request memo and the on-disk cache are both keyed on $syntax so
-    // the same file rendered under two syntaxes in one request (e.g. a plugin
-    // forcing 'dw' on a doc whose configured syntax is 'md') does not collide.
-    $runKey = $file . '|' . ($syntax ?? '');
-
-    $cache = new CacheInstructions($id, $file, $syntax);
-    if ($cacheonly || $cache->useCache() || (isset($run[$runKey]) && !defined('DOKU_UNITTEST'))) {
-        return $cache->retrieveCache();
-    }
-
-    if (file_exists($file)) {
-        // no cache - do some work
-        $ins = p_get_instructions(io_readWikiPage($file, $id), $syntax);
-        if ($cache->storeCache($ins)) {
-            $run[$runKey] = true; // we won't rebuild these instructions in the same run again
-        } else {
-            msg('Unable to save cache file. Hint: disk full; file permissions; safe_mode setting.', -1);
-        }
-        return $ins;
-    }
-
-    return null;
+    return InstructionCache::get($file, $cacheonly, $id, $syntax);
 }
 
 /**
@@ -235,22 +149,7 @@ function p_cached_instructions($file, $cacheonly = false, $id = '', $syntax = nu
  */
 function p_get_instructions($text, $syntax = null)
 {
-    global $conf;
-
-    $registry = new ModeRegistry($syntax ?? $conf['syntax']);
-
-    // Create the parser and handler
-    $Handler = new Handler($registry);
-    $Parser = new Parser($Handler, $registry);
-
-    //add modes to parser
-    foreach ($registry->getModes() as $mode) {
-        $Parser->addMode($mode['mode'], $mode['obj']);
-    }
-
-    // Do the parsing
-    Event::createAndTrigger('PARSER_WIKITEXT_PREPROCESS', $text);
-    return $Parser->parse($text);
+    return InstructionParser::parse($text, $syntax);
 }
 
 /**
@@ -270,75 +169,7 @@ function p_get_instructions($text, $syntax = null)
  */
 function p_get_metadata($id, $key = '', $render = METADATA_RENDER_USING_CACHE)
 {
-    global $ID;
-    static $render_count = 0;
-    // track pages that have already been rendered in order to avoid rendering the same page
-    // again
-    static $rendered_pages = [];
-
-    // cache the current page
-    // Benchmarking shows the current page's metadata is generally the only page metadata
-    // accessed several times. This may catch a few other pages, but that shouldn't be an issue.
-    $cache = ($ID == $id);
-    $meta = p_read_metadata($id, $cache);
-
-    if (!is_numeric($render)) {
-        if ($render) {
-            $render = METADATA_RENDER_USING_SIMPLE_CACHE;
-        } else {
-            $render = METADATA_DONT_RENDER;
-        }
-    }
-
-    // prevent recursive calls in the cache
-    static $recursion = false;
-    if (!$recursion && $render != METADATA_DONT_RENDER && !isset($rendered_pages[$id]) && page_exists($id)) {
-        $recursion = true;
-
-        $cachefile = new CacheRenderer($id, wikiFN($id), 'metadata');
-
-        $do_render = false;
-        if ($render & METADATA_RENDER_UNLIMITED || $render_count < P_GET_METADATA_RENDER_LIMIT) {
-            if ($render & METADATA_RENDER_USING_SIMPLE_CACHE) {
-                $pagefn = wikiFN($id);
-                $metafn = metaFN($id, '.meta');
-                if (!file_exists($metafn) || @filemtime($pagefn) > @filemtime($cachefile->cache)) {
-                    $do_render = true;
-                }
-            } elseif (!$cachefile->useCache()) {
-                $do_render = true;
-            }
-        }
-        if ($do_render) {
-            if (!defined('DOKU_UNITTEST')) {
-                ++$render_count;
-                $rendered_pages[$id] = true;
-            }
-            $old_meta = $meta;
-            $meta = p_render_metadata($id, $meta);
-            // only update the file when the metadata has been changed
-            if ($meta == $old_meta || p_save_metadata($id, $meta)) {
-                // store a timestamp in order to make sure that the cachefile is touched
-                // this timestamp is also stored when the meta data is still the same
-                $cachefile->storeCache(time());
-            } else {
-                msg('Unable to save metadata file. Hint: disk full; file permissions; safe_mode setting.', -1);
-            }
-        }
-
-        $recursion = false;
-    }
-
-    $val = $meta['current'] ?? null;
-
-    // filter by $key
-    foreach (preg_split('/\s+/', $key, 2, PREG_SPLIT_NO_EMPTY) as $cur_key) {
-        if (!isset($val[$cur_key])) {
-            return null;
-        }
-        $val = $val[$cur_key];
-    }
-    return $val;
+    return PageMetadata::get($id, $key, $render);
 }
 
 /**
@@ -358,78 +189,7 @@ function p_get_metadata($id, $key = '', $render = METADATA_RENDER_USING_CACHE)
  */
 function p_set_metadata($id, $data, $render = false, $persistent = true)
 {
-    if (!is_array($data)) return false;
-
-    global $ID, $METADATA_RENDERERS;
-
-    // if there is currently a renderer change the data in the renderer instead
-    if (isset($METADATA_RENDERERS[$id])) {
-        $orig =& $METADATA_RENDERERS[$id];
-        $meta = $orig;
-    } else {
-        // cache the current page
-        $cache = ($ID == $id);
-        $orig = p_read_metadata($id, $cache);
-
-        // render metadata first?
-        $meta = $render ? p_render_metadata($id, $orig) : $orig;
-    }
-
-    // now add the passed metadata
-    $protected = ['description', 'date', 'contributor'];
-    foreach ($data as $key => $value) {
-        // be careful with sub-arrays of $meta['relation']
-        if ($key == 'relation') {
-            foreach ($value as $subkey => $subvalue) {
-                if (isset($meta['current'][$key][$subkey]) && is_array($meta['current'][$key][$subkey])) {
-                    $meta['current'][$key][$subkey] = array_replace($meta['current'][$key][$subkey], (array)$subvalue);
-                } else {
-                    $meta['current'][$key][$subkey] = $subvalue;
-                }
-                if ($persistent) {
-                    if (isset($meta['persistent'][$key][$subkey]) && is_array($meta['persistent'][$key][$subkey])) {
-                        $meta['persistent'][$key][$subkey] = array_replace(
-                            $meta['persistent'][$key][$subkey],
-                            (array)$subvalue
-                        );
-                    } else {
-                        $meta['persistent'][$key][$subkey] = $subvalue;
-                    }
-                }
-            }
-
-            // be careful with some senisitive arrays of $meta
-        } elseif (in_array($key, $protected, true)) {
-            // these keys, must have subkeys - a legitimate value must be an array
-            if (is_array($value)) {
-                $meta['current'][$key] = empty($meta['current'][$key]) ?
-                    $value :
-                    array_replace((array)$meta['current'][$key], $value);
-
-                if ($persistent) {
-                    $meta['persistent'][$key] = empty($meta['persistent'][$key]) ?
-                        $value :
-                        array_replace((array)$meta['persistent'][$key], $value);
-                }
-            }
-
-            // no special treatment for the rest
-        } else {
-            $meta['current'][$key] = $value;
-            if ($persistent) $meta['persistent'][$key] = $value;
-        }
-    }
-
-    // save only if metadata changed
-    if ($meta == $orig) return true;
-
-    if (isset($METADATA_RENDERERS[$id])) {
-        // set both keys individually as the renderer has references to the individual keys
-        $METADATA_RENDERERS[$id]['current'] = $meta['current'];
-        $METADATA_RENDERERS[$id]['persistent'] = $meta['persistent'];
-        return true;
-    }
-    return p_save_metadata($id, $meta);
+    return PageMetadata::set($id, $data, $render, $persistent);
 }
 
 /**
@@ -443,15 +203,7 @@ function p_set_metadata($id, $data, $render = false, $persistent = true)
  */
 function p_purge_metadata($id)
 {
-    $meta = p_read_metadata($id);
-    foreach ($meta['current'] as $key => $value) {
-        if (isset($meta[$key]) && is_array($meta[$key])) {
-            $meta['current'][$key] = [];
-        } else {
-            $meta['current'][$key] = '';
-        }
-    }
-    return p_save_metadata($id, $meta);
+    return PageMetadata::purge($id);
 }
 
 /**
@@ -468,20 +220,7 @@ function p_purge_metadata($id)
  */
 function p_read_metadata($id, $cache = false)
 {
-    global $cache_metadata;
-
-    if (isset($cache_metadata[(string)$id])) return $cache_metadata[(string)$id];
-
-    $file = metaFN($id, '.meta');
-    $meta = file_exists($file) ?
-        unserialize(io_readFile($file, false), ['allowed_classes' => false]) :
-        ['current' => [], 'persistent' => []];
-
-    if ($cache) {
-        $cache_metadata[(string)$id] = $meta;
-    }
-
-    return $meta;
+    return MetadataStore::read($id, $cache);
 }
 
 /**
@@ -494,15 +233,7 @@ function p_read_metadata($id, $cache = false)
  */
 function p_save_metadata($id, $meta)
 {
-    // sync cached copies, including $INFO metadata
-    global $cache_metadata, $INFO;
-
-    if (isset($cache_metadata[$id])) $cache_metadata[$id] = $meta;
-    if (!empty($INFO) && isset($INFO['id']) && ($id == $INFO['id'])) {
-        $INFO['meta'] = $meta['current'];
-    }
-
-    return io_saveFile(metaFN($id, '.meta'), serialize($meta));
+    return MetadataStore::save($id, $meta);
 }
 
 /**
@@ -516,51 +247,7 @@ function p_save_metadata($id, $meta)
  */
 function p_render_metadata($id, $orig)
 {
-    // make sure the correct ID is in global ID
-    global $ID, $METADATA_RENDERERS;
-
-    // avoid recursive rendering processes for the same id
-    if (isset($METADATA_RENDERERS[$id])) {
-        return $orig;
-    }
-
-    // store the original metadata in the global $METADATA_RENDERERS so p_set_metadata can use it
-    $METADATA_RENDERERS[$id] =& $orig;
-
-    $keep = $ID;
-    $ID = $id;
-
-    // add an extra key for the event - to tell event handlers the page whose metadata this is
-    $orig['page'] = $id;
-    $evt = new Event('PARSER_METADATA_RENDER', $orig);
-    if ($evt->advise_before()) {
-        // get instructions
-        $instructions = p_cached_instructions(wikiFN($id), false, $id);
-        if (is_null($instructions)) {
-            $ID = $keep;
-            unset($METADATA_RENDERERS[$id]);
-            return null; // something went wrong with the instructions
-        }
-
-        // set up the renderer
-        $renderer = new Doku_Renderer_metadata();
-        $renderer->meta =& $orig['current'];
-        $renderer->persistent =& $orig['persistent'];
-
-        // loop through the instructions
-        foreach ($instructions as $instruction) {
-            // execute the callback against the renderer
-            call_user_func_array([&$renderer, $instruction[0]], (array)$instruction[1]);
-        }
-
-        $evt->result = ['current' => &$renderer->meta, 'persistent' => &$renderer->persistent];
-    }
-    $evt->advise_after();
-
-    // clean up
-    $ID = $keep;
-    unset($METADATA_RENDERERS[$id]);
-    return $evt->result;
+    return MetadataRenderer::render($id, $orig);
 }
 
 /**
@@ -579,38 +266,7 @@ function p_render_metadata($id, $orig)
  */
 function p_render($mode, $instructions, &$info, $date_at = '')
 {
-    if (is_null($instructions)) return '';
-    if ($instructions === false) return '';
-
-    $Renderer = p_get_renderer($mode);
-    if (is_null($Renderer)) return null;
-
-    $Renderer->reset();
-
-    if ($date_at) {
-        $Renderer->date_at = $date_at;
-    }
-
-    $Renderer->smileys = getSmileys();
-    $Renderer->entities = getEntities();
-    $Renderer->acronyms = getAcronyms();
-    $Renderer->interwiki = getInterwiki();
-
-    // Loop through the instructions
-    foreach ($instructions as $instruction) {
-        // Execute the callback against the Renderer
-        if (method_exists($Renderer, $instruction[0])) {
-            call_user_func_array([&$Renderer, $instruction[0]], $instruction[1] ?: []);
-        }
-    }
-
-    //set info array
-    $info = $Renderer->info;
-
-    // Post process and return the output
-    $data = [$mode, & $Renderer->doc];
-    Event::createAndTrigger('RENDERER_CONTENT_POSTPROCESS', $data);
-    return $Renderer->doc;
+    return InstructionRenderer::render($mode, $instructions, $info, $date_at);
 }
 
 /**
@@ -624,44 +280,7 @@ function p_render($mode, $instructions, &$info, $date_at = '')
  */
 function p_get_renderer($mode)
 {
-    /** @var PluginController $plugin_controller */
-    global $conf, $plugin_controller;
-
-    $rname = empty($conf['renderer_' . $mode]) ? $mode : $conf['renderer_' . $mode];
-    $rclass = "Doku_Renderer_$rname";
-
-    // if requested earlier or a bundled renderer
-    if (class_exists($rclass)) {
-        return new $rclass();
-    }
-
-    // not bundled, see if its an enabled renderer plugin & when $mode is 'xhtml', the renderer can supply that format.
-    /** @var Doku_Renderer $Renderer */
-    $Renderer = $plugin_controller->load('renderer', $rname);
-    if ($Renderer && is_a($Renderer, 'Doku_Renderer') && ($mode != 'xhtml' || $mode == $Renderer->getFormat())) {
-        return $Renderer;
-    }
-
-    // there is a configuration error!
-    // not bundled, not a valid enabled plugin, use $mode to try to fallback to a bundled renderer
-    $rclass = "Doku_Renderer_$mode";
-    if (class_exists($rclass)) {
-        // viewers should see renderered output, so restrict the warning to admins only
-        $msg = "No renderer '$rname' found for mode '$mode', check your plugins";
-        if ($mode == 'xhtml') {
-            $msg .= " and the 'renderer_xhtml' config setting";
-        }
-        $msg .= ".<br/>Attempting to fallback to the bundled renderer.";
-        msg($msg, -1, '', '', MSG_ADMINS_ONLY);
-
-        $Renderer = new $rclass();
-        $Renderer->nocache();     // fallback only (and may include admin alerts), don't cache
-        return $Renderer;
-    }
-
-    // fallback failed, alert the world
-    msg("No renderer '$rname' found for mode '$mode'", -1);
-    return null;
+    return RendererFactory::create($mode);
 }
 
 /**
@@ -681,7 +300,7 @@ function p_get_renderer($mode)
  */
 function p_get_first_heading($id, $render = METADATA_RENDER_USING_SIMPLE_CACHE)
 {
-    return p_get_metadata(cleanID($id), 'title', $render);
+    return PageMetadata::getFirstHeading($id, $render);
 }
 
 /**
@@ -697,44 +316,5 @@ function p_get_first_heading($id, $render = METADATA_RENDER_USING_SIMPLE_CACHE)
  */
 function p_xhtml_cached_geshi($code, $language, $wrapper = 'pre', ?array $options = null)
 {
-    global $conf, $config_cascade, $INPUT;
-    $language = strtolower($language);
-
-    // remove any leading or trailing blank lines
-    $code = preg_replace('/^\s*?\n|\s*?\n$/', '', $code);
-
-    $optionsmd5 = md5(serialize($options));
-    $cache = getCacheName($language . $code . $optionsmd5, ".code");
-    $ctime = @filemtime($cache);
-    if (
-        $ctime && !$INPUT->bool('purge') &&
-        $ctime > filemtime(DOKU_INC . 'vendor/composer/installed.json') &&  // libraries changed
-        $ctime > filemtime(reset($config_cascade['main']['default']))
-    ) { // dokuwiki changed
-        $highlighted_code = io_readFile($cache, false);
-    } else {
-        $geshi = new GeSHi($code, $language);
-        $geshi->set_encoding('utf-8');
-        $geshi->enable_classes();
-        $geshi->set_header_type(GESHI_HEADER_PRE);
-        $geshi->set_link_target($conf['target']['extern']);
-        if ($options !== null) {
-            foreach ($options as $function => $params) {
-                if (is_callable([$geshi, $function])) {
-                    $geshi->$function($params);
-                }
-            }
-        }
-
-        // remove GeSHi's wrapper element (we'll replace it with our own later)
-        // we need to use a GeSHi wrapper to avoid <BR> throughout the highlighted text
-        $highlighted_code = trim(preg_replace('!^<pre[^>]*>|</pre>$!', '', $geshi->parse_code()), "\n\r");
-        io_saveFile($cache, $highlighted_code);
-    }
-
-    // add a wrapper element if required
-    if ($wrapper) {
-        return "<$wrapper class=\"code $language\">$highlighted_code</$wrapper>";
-    }
-    return $highlighted_code;
+    return CodeHighlighter::highlight($code, $language, $wrapper, $options);
 }
