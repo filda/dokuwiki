@@ -50,7 +50,7 @@ function act_sendheaders($headers)
  *
  * @author Andreas Gohr <andi@splitbrain.org>
  *
- * @param array|string $act
+ * @param mixed $act
  * @return string
  */
 function act_clean($act)

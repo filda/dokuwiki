@@ -111,7 +111,7 @@ function plugin_getcascade()
  * Return the currently operating admin plugin or null
  * if not on an admin plugin page
  *
- * @return Doku_Plugin_Admin
+ * @return AdminPlugin|false|null false when no plugin was requested, null when it cannot be used
  */
 function plugin_getRequestAdminPlugin()
 {

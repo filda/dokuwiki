@@ -146,12 +146,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Action/AbstractAction.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^If condition is always true\\.$#',
-	'identifier' => 'if.alwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Action/Admin.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Action\\\\Admin\\:\\:tplContent\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -12052,12 +12046,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Utf8/Unicode.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function act_clean\\(\\) has parameter \\$act with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/actions.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function act_clean\\(\\) should return string but returns string\\|null\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
@@ -12082,8 +12070,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/actions.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\=\\=\\= between \\(int\\|string\\) and null will always evaluate to false\\.$#',
-	'identifier' => 'identical.alwaysFalse',
+	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/actions.php',
 ];
@@ -16123,12 +16111,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/pluginutils.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function plugin_getRequestAdminPlugin\\(\\) has invalid return type Doku_Plugin_Admin\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pluginutils.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function plugin_getcascade\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -16450,12 +16432,6 @@ $ignoreErrors[] = [
 	'message' => '#^Function tpl_toolsevent\\(\\) has parameter \\$items with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^If condition is always true\\.$#',
-	'identifier' => 'if.alwaysTrue',
-	'count' => 2,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
