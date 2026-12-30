@@ -19729,12 +19729,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../lib/plugins/logviewer/admin.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$length of function fread expects int\\<1, max\\>, int\\<0, 1048576\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../lib/plugins/logviewer/admin.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Property admin_plugin_logviewer\\:\\:\\$date has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
@@ -32610,124 +32604,16 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/inc/io_deletefromfile_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
-	'identifier' => 'method.alreadyNarrowedType',
-	'count' => 2,
-	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_BZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_getSizeFile_test\\:\\:test_bzfiles\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_getSizeFile_test\\:\\:test_ext_bz2\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_getSizeFile_test\\:\\:test_ext_zlib\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_getSizeFile_test\\:\\:test_gzfiles\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method io_getSizeFile_test\\:\\:test_plain\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/inc/io_getSizeFile_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
-	'identifier' => 'method.alreadyNarrowedType',
-	'count' => 2,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_BZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_readfile_test\\:\\:test_bzfiles\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_readfile_test\\:\\:test_ext_bz2\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_readfile_test\\:\\:test_ext_zlib\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_readfile_test\\:\\:test_gzfiles\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method io_readfile_test\\:\\:test_plain\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
-	'identifier' => 'deadCode.unreachable',
-	'count' => 2,
-	'path' => __DIR__ . '/tests/inc/io_readfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
-	'identifier' => 'method.alreadyNarrowedType',
-	'count' => 2,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_BZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method io_replaceinfile_test\\:\\:_write\\(\\) has no return type specified\\.$#',
@@ -32743,12 +32629,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method io_replaceinfile_test\\:\\:test_badparam\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_replaceinfile_test\\:\\:test_bzwrite\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
@@ -32772,24 +32652,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method io_replaceinfile_test\\:\\:test_ext_bz2\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_replaceinfile_test\\:\\:test_ext_zlib\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_replaceinfile_test\\:\\:test_gzwrite\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method io_replaceinfile_test\\:\\:test_replace\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -32799,12 +32661,6 @@ $ignoreErrors[] = [
 	'message' => '#^Property io_replaceinfile_test\\:\\:\\$contents has no type specified\\.$#',
 	'identifier' => 'missingType.property',
 	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
-	'identifier' => 'deadCode.unreachable',
-	'count' => 2,
 	'path' => __DIR__ . '/tests/inc/io_replaceinfile_test.php',
 ];
 $ignoreErrors[] = [
@@ -32868,24 +32724,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/inc/io_rmdir_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
-	'identifier' => 'method.alreadyNarrowedType',
-	'count' => 2,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_BZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_HAS_GZIP not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method io_savefile_test\\:\\:_write\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -32898,39 +32736,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method io_savefile_test\\:\\:test_bzwrite\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_savefile_test\\:\\:test_ext_bz2\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_savefile_test\\:\\:test_ext_zlib\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method io_savefile_test\\:\\:test_gzwrite\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method io_savefile_test\\:\\:test_write\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
-	'identifier' => 'deadCode.unreachable',
-	'count' => 2,
 	'path' => __DIR__ . '/tests/inc/io_savefile_test.php',
 ];
 $ignoreErrors[] = [
@@ -33738,12 +33546,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/inc/sectionid_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
-	'identifier' => 'method.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/sort_with_collator_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method sort_with_collator_test\\:\\:provideSortedCharList\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -33780,12 +33582,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/inc/sort_with_collator_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method sort_with_collator_test\\:\\:testIntlExtensionAvailability\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/sort_with_collator_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method sort_with_collator_test\\:\\:testKSort\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -33810,12 +33606,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/tests/inc/sort_with_collator_test.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with true will always evaluate to true\\.$#',
-	'identifier' => 'method.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/sort_without_collator_test.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method sort_without_collator_test\\:\\:provideSortedCharList\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -33824,12 +33614,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Method sort_without_collator_test\\:\\:provideWordPairs\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/tests/inc/sort_without_collator_test.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method sort_without_collator_test\\:\\:testIntlExtensionAvailability\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/tests/inc/sort_without_collator_test.php',
 ];

@@ -31,10 +31,9 @@ class LocalHttpServer
 
         // no auto_prepend_file, the Docker image's would point DOKU_TMP_DATA to the dev wiki
         $command = [PHP_BINARY, '-d', 'auto_prepend_file=', '-S', $address, $router];
-        $null = DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null';
         $process = proc_open(
             $command,
-            [['pipe', 'r'], ['file', $null, 'w'], ['file', $null, 'w']],
+            [['pipe', 'r'], ['null'], ['null']],
             $pipes,
             null,
             $env === [] ? null : $env + getenv()

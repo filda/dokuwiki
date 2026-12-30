@@ -1,6 +1,5 @@
 <?php
 
-use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Small;
 
 // small: test_edgecase2 (replacement line == search line) must not time out
@@ -8,28 +7,6 @@ use PHPUnit\Framework\Attributes\Small;
 class io_replaceinfile_test extends DokuWikiTest {
 
     protected $contents = "The\012Delete\012Delete\012Delete01\012Delete02\012Delete\012DeleteX\012Test\012";
-
-    /*
-     * dependency for tests needing zlib extension to pass
-     */
-    public function test_ext_zlib() {
-        if (!DOKU_HAS_GZIP) {
-            $this->markTestSkipped('skipping all zlib tests.  Need zlib extension');
-            return;
-        }
-        $this->assertTrue(true);
-    }
-
-    /*
-     * dependency for tests needing zlib extension to pass
-     */
-    public function test_ext_bz2() {
-        if (!DOKU_HAS_BZIP) {
-            $this->markTestSkipped('skipping all bzip2 tests.  Need bz2 extension');
-            return;
-        }
-        $this->assertTrue(true);
-    }
 
     function _write($file){
 
@@ -53,14 +30,14 @@ class io_replaceinfile_test extends DokuWikiTest {
     }
 
 
-    #[Depends('test_ext_zlib')]
-    function test_gzwrite(){
-        $this->_write(TMP_DIR.'/test.txt.gz');
+    public function testGzWrite(): void
+    {
+        $this->_write(TMP_DIR . '/test.txt.gz');
     }
 
-    #[Depends('test_ext_bz2')]
-    function test_bzwrite(){
-        $this->_write(TMP_DIR.'/test.txt.bz2');
+    public function testBzWrite(): void
+    {
+        $this->_write(TMP_DIR . '/test.txt.bz2');
     }
 
     /**

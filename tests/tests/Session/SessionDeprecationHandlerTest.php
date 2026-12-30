@@ -18,6 +18,7 @@ class SessionDeprecationHandlerTest extends \DokuWikiTest
     public function setUp(): void
     {
         parent::setUp();
+        Session::getInstance()->open();
         $this->handler = new SessionDeprecationHandler();
         $this->setInaccessibleProperty($this->handler, 'stored', session_encode());
         $logfile = Logger::getInstance(Logger::LOG_DEPRECATED)->getLogfile();

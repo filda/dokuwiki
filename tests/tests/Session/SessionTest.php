@@ -13,6 +13,7 @@ class SessionTest extends \DokuWikiTest
     public function setUp(): void
     {
         parent::setUp();
+        Session::getInstance()->open();
         Session::getInstance()->set('test', null);
         Session::getInstance()->set('plugin', null);
     }
