@@ -139,7 +139,7 @@ class admin_plugin_logviewer extends AdminPlugin
     protected function getLogLines($logfilePath)
     {
         global $lang;
-        $size = filesize($logfilePath);
+        $size = (int)filesize($logfilePath);
         $fp = fopen($logfilePath, 'r');
 
         if (!$fp) throw new Exception($lang['log_file_failed_to_open']);
@@ -152,7 +152,7 @@ class admin_plugin_logviewer extends AdminPlugin
                 fseek($fp, -$toread, SEEK_END);
             }
 
-            $logData = fread($fp, $toread);
+            $logData = stream_get_contents($fp, $toread);
             if (!$logData) throw new Exception($lang['log_file_failed_to_read']);
 
             $lines = explode("\n", $logData);

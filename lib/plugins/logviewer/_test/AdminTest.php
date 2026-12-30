@@ -4,6 +4,7 @@ namespace dokuwiki\plugin\logviewer\test;
 
 use dokuwiki\Input\Input;
 use dokuwiki\Logger;
+use dokuwiki\test\mock\MessageCollector;
 use DokuWikiTest;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -14,6 +15,8 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('plugins')]
 class AdminTest extends DokuWikiTest
 {
+    use MessageCollector;
+
     public function setUp(): void
     {
         parent::setUp();
@@ -99,6 +102,18 @@ class AdminTest extends DokuWikiTest
         $html = $this->html(['facility' => Logger::LOG_ERROR, 'date' => '2001-01-01']);
 
         $this->assertStringContainsString('There are no log entries', $html);
+        $this->assertStringNotContainsString('<dl>', $html);
+    }
+
+    public function testEmptyLog(): void
+    {
+        global $lang;
+        $this->collectMessages();
+        $this->writeLog(Logger::LOG_DEBUG, '2026-01-02', '');
+
+        $html = $this->html(['facility' => Logger::LOG_DEBUG, 'date' => '2026-01-02']);
+
+        $this->assertSame([$lang['log_file_failed_to_read']], $this->messages);
         $this->assertStringNotContainsString('<dl>', $html);
     }
 
