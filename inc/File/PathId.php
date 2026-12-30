@@ -11,19 +11,16 @@ class PathId
      * translates a document path to an ID
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
-     * @todo    move to pageutils
      *
-     * @param string $path
-     * @param bool $keeptxt
-     *
-     * @return string
+     * @param string $path path below the data directory
+     * @param bool $keepTxt keep the extension .txt
      */
-    public static function fromPath($path, $keeptxt = false)
+    public static function fromPath(string $path, bool $keepTxt = false): string
     {
-        $id = utf8_decodeFN($path);
-        $id = str_replace('/', ':', $id);
-        if (!$keeptxt) $id = preg_replace('#\.txt$#', '', $id);
-        $id = trim($id, ':');
-        return $id;
+        $id = str_replace('/', ':', utf8_decodeFN($path));
+        if (!$keepTxt) {
+            $id = (string)preg_replace('#\.txt$#', '', $id);
+        }
+        return trim($id, ':');
     }
 }

@@ -23,16 +23,17 @@ use dokuwiki\Utf8\Sort;
  * @param   array    &$data The results of the search are stored here
  * @param   string    $base Where to start the search
  * @param   callable  $func Callback (function name or array with object,method)
- * @param   array     $opts option array will be given to the Callback
+ * @param   mixed     $opts option array will be given to the Callback
  * @param   string    $dir  Current directory beyond $base
  * @param   int       $lvl  Recursion Level
  * @param   mixed     $sort 'natural' to use natural order sorting (default);
  *                          'date' to sort by filemtime; leave empty to skip sorting.
+ * @return  void
  * @author  Andreas Gohr <andi@splitbrain.org>
  */
 function search(&$data, $base, $func, $opts, $dir = '', $lvl = 1, $sort = 'natural')
 {
-    DirectoryWalker::walk($data, $base, $func, $opts, $dir, $lvl, $sort);
+    (new DirectoryWalker((string)$base, $func, $opts, $sort))->walk($data, (string)$dir, (int)$lvl);
 }
 
 /**
@@ -63,18 +64,18 @@ function search(&$data, $base, $func, $opts, $dir = '', $lvl = 1, $sort = 'natur
  *
  * @author Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_qsearch(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return PageCollector::startsWith($data, $base, $file, $type, $lvl, $opts);
+    return PageCollector::fromConfig()->startsWith($data, $base, $file, $type, $lvl, (array)$opts);
 }
 
 /**
@@ -84,18 +85,18 @@ function search_qsearch(&$data, $base, $file, $type, $lvl, $opts)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_index(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return PageCollector::index($data, $base, $file, $type, $lvl, $opts);
+    return PageCollector::fromConfig()->index($data, $base, $file, $type, $lvl, (array)$opts);
 }
 
 /**
@@ -103,18 +104,18 @@ function search_index(&$data, $base, $file, $type, $lvl, $opts)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_namespaces(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return PageCollector::namespaces($data, $base, $file, $type, $lvl, $opts);
+    return PageCollector::fromConfig()->namespaces($data, $base, $file, $type, $lvl);
 }
 
 /**
@@ -127,18 +128,18 @@ function search_namespaces(&$data, $base, $file, $type, $lvl, $opts)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_media(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return MediaCollector::media($data, $base, $file, $type, $lvl, $opts);
+    return MediaCollector::fromConfig()->media($data, $base, $file, $type, $lvl, (array)$opts);
 }
 
 /**
@@ -151,38 +152,37 @@ function search_media(&$data, $base, $file, $type, $lvl, $opts)
  *
  * @todo This is a temporary copy of search_media returning a list of MediaFile intances
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_mediafiles(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return MediaCollector::mediaFiles($data, $base, $file, $type, $lvl, $opts);
+    return MediaCollector::fromConfig()->mediaFiles($data, $base, $file, $type, $lvl, (array)$opts);
 }
-
 
 /**
  * This function just lists documents (for RSS namespace export)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_list(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return PageCollector::listNamespace($data, $base, $file, $type, $lvl, $opts);
+    return PageCollector::fromConfig()->listNamespace($data, $base, $file, $type);
 }
 
 /**
@@ -192,18 +192,18 @@ function search_list(&$data, $base, $file, $type, $lvl, $opts)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_pagename(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return PageCollector::nameContains($data, $base, $file, $type, $lvl, $opts);
+    return PageCollector::fromConfig()->nameContains($data, $base, $file, $type, $lvl, (array)$opts);
 }
 
 /**
@@ -215,18 +215,18 @@ function search_pagename(&$data, $base, $file, $type, $lvl, $opts)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $data
+ * @param mixed[] $data
  * @param string $base
  * @param string $file
  * @param string $type
  * @param integer $lvl
- * @param array $opts
+ * @param array<string, scalar|null>|null $opts
  *
  * @return bool
  */
 function search_allpages(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return PageCollector::allPages($data, $base, $file, $type, $lvl, $opts);
+    return PageCollector::fromConfig()->allPages($data, $base, $file, $type, $lvl, (array)$opts);
 }
 
 /* ------------- helper functions below -------------- */
@@ -239,8 +239,8 @@ function search_allpages(&$data, $base, $file, $type, $lvl, $opts)
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
  *
- * @param array $a
- * @param array $b
+ * @param array{id: string, count: int} $a
+ * @param array{id: string, count: int} $b
  *
  * @return int
  */
@@ -259,7 +259,6 @@ function sort_search_fulltext($a, $b)
  * translates a document path to an ID
  *
  * @author  Andreas Gohr <andi@splitbrain.org>
- * @todo    move to pageutils
  *
  * @param string $path
  * @param bool $keeptxt
@@ -268,9 +267,8 @@ function sort_search_fulltext($a, $b)
  */
 function pathID($path, $keeptxt = false)
 {
-    return PathId::fromPath($path, $keeptxt);
+    return PathId::fromPath((string)$path, (bool)$keeptxt);
 }
-
 
 /**
  * This is a very universal callback for the search() function, replacing
@@ -298,12 +296,12 @@ function pathID($path, $keeptxt = false)
  * showhidden bool    show hidden files(e.g. by hidepages config) too        (default: false)
  * firsthead  bool    return first heading for pages                         (default: false)
  *
- * @param array &$data  - Reference to the result data structure
+ * @param mixed[] &$data  - Reference to the result data structure
  * @param string $base  - Base usually $conf['datadir']
  * @param string $file  - current file or directory relative to $base
  * @param string $type  - Type either 'd' for directory or 'f' for file
  * @param int    $lvl   - Current recursion depht
- * @param array  $opts  - option array as given to search()
+ * @param array<string, scalar|null>|null $opts  - option array as given to search()
  * @return bool if this directory should be traversed (true) or not (false)
  *              return value is ignored for files
  *
@@ -311,7 +309,7 @@ function pathID($path, $keeptxt = false)
  */
 function search_universal(&$data, $base, $file, $type, $lvl, $opts)
 {
-    return PageCollector::universal($data, $base, $file, $type, $lvl, $opts);
+    return PageCollector::fromConfig()->universal($data, $base, $file, $type, $lvl, (array)$opts);
 }
 
 //Setup VIM: ex: et ts=4 :
