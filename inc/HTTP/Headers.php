@@ -13,8 +13,9 @@ class Headers
      * Expects an associative array with individual policies and their values
      *
      * @param array $policy
+     * @param Response|null $response the current response when not given
      */
-    public static function contentSecurityPolicy($policy)
+    public static function contentSecurityPolicy($policy, ?Response $response = null)
     {
         foreach ($policy as $key => $values) {
             // if the value is not an array, we also accept newline terminated strings
@@ -34,6 +35,6 @@ class Headers
             }
         }
 
-        header($cspheader);
+        ($response ?? Response::fromRequest())->header($cspheader);
     }
 }

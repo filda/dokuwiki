@@ -4,6 +4,7 @@ namespace dokuwiki\Media;
 
 use dokuwiki\Extension\Event;
 use dokuwiki\HTTP\Headers;
+use dokuwiki\HTTP\Response;
 use dokuwiki\Utf8\PhpString;
 
 /**
@@ -292,6 +293,7 @@ class Fetch
      * @param bool $public is this a public ressource or a private one?
      * @param string|null $orig original file to send - the file name will be used for the Content-Disposition
      * @param array<string, string|string[]> $csp The ContentSecurityPolicy to send
+     * @param Response|null $response the current response when not given
      * @author Andreas Gohr <andi@splitbrain.org>
      * @author Ben Coburn <btcoburn@silicodon.net>
      * @author Gerry Weissbach <dokuwiki@gammaproduction.de>
@@ -304,15 +306,18 @@ class Fetch
         int $cache,
         bool $public = false,
         ?string $orig = null,
-        array $csp = []
+        array $csp = [],
+        ?Response $response = null
     ): void {
         global $conf;
+        $response ??= Response::fromRequest();
+
         // send mime headers
-        header("Content-Type: $mime");
+        $response->header("Content-Type: $mime");
 
         // send security policy if given
         if ($csp !== []) {
-            Headers::contentSecurityPolicy($csp);
+            Headers::contentSecurityPolicy($csp, $response);
         }
 
         // calculate cache times
@@ -331,24 +336,24 @@ class Fetch
         if ($maxage) {
             if ($public) {
                 // cache publically
-                header('Expires: ' . gmdate("D, d M Y H:i:s", $expires) . ' GMT');
-                header('Cache-Control: public, proxy-revalidate, no-transform, max-age=' . $maxage);
+                $response->header('Expires: ' . gmdate("D, d M Y H:i:s", $expires) . ' GMT');
+                $response->header('Cache-Control: public, proxy-revalidate, no-transform, max-age=' . $maxage);
             } else {
                 // cache in browser
-                header('Expires: ' . gmdate("D, d M Y H:i:s", $expires) . ' GMT');
-                header('Cache-Control: private, no-transform, max-age=' . $maxage);
+                $response->header('Expires: ' . gmdate("D, d M Y H:i:s", $expires) . ' GMT');
+                $response->header('Cache-Control: private, no-transform, max-age=' . $maxage);
             }
         } else {
             // no cache at all
-            header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
-            header('Cache-Control: no-cache, no-transform');
+            $response->header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+            $response->header('Cache-Control: no-cache, no-transform');
         }
 
         //send important headers first, script stops here if '304 Not Modified' response
         http_conditionalRequest(file_exists($file) ? (int)filemtime($file) : 0);
 
         //download or display? Use the current $file if $orig is not set.
-        header(
+        $response->header(
             'Content-Disposition: ' . ($dl ? 'attachment' : 'inline') . ';' .
             self::rfc2231Encode('filename', PhpString::basename($orig ?: $file)) . ';'
         );

@@ -71,6 +71,102 @@ class StyleSheetTest extends DokuWikiTest
         return glob($conf['cachedir'] . '/*/*.css') ?: [];
     }
 
+    /**
+     * Only the list of the files, a build with all of them takes much longer
+     *
+     * @param array<string, string> $request
+     * @return array<string, array<string, string>> web locations by file for each media type
+     */
+    private function getFiles(array $request = []): array
+    {
+        global $EVENT_HANDLER;
+        $files = [];
+        $EVENT_HANDLER->register_hook(
+            'CSS_STYLES_INCLUDED',
+            'BEFORE',
+            null,
+            static function (Event $event) use (&$files): void {
+                /** @var array{mediatype: string, files: array<string, string>} $data */
+                $data = $event->data;
+                $files[$data['mediatype']] = $data['files'];
+                $event->preventDefault();
+            }
+        );
+        $this->getCss($request);
+        unset($files['DW_DEFAULT']);
+        return $files;
+    }
+
+    public function testPluginStyles(): void
+    {
+        $files = $this->getFiles();
+        $path = DOKU_PLUGIN . 'acl/';
+        $location = DOKU_BASE . 'lib/plugins/acl/';
+
+        $this->assertSame(['screen', 'all', 'print', 'speech'], array_keys($files));
+        foreach ($files as $mediaType => $locations) {
+            $names = [$mediaType];
+            if ($mediaType === 'screen') {
+                $names[] = 'style';
+            }
+            $expected = [];
+            foreach ($names as $name) {
+                $expected["$path$name.css"] = $location;
+                $expected["$path$name.less"] = $location;
+            }
+            $this->assertSame(
+                $expected,
+                array_filter($locations, static fn($file) => str_starts_with($file, $path), ARRAY_FILTER_USE_KEY)
+            );
+        }
+        $this->assertArrayHasKey(DOKU_PLUGIN . 'usermanager/style.css', $files['screen']);
+    }
+
+    public function testTemplateStyles(): void
+    {
+        $files = $this->getFiles();
+        $template = DOKU_INC . 'lib/tpl/dokuwiki/css/';
+        $location = DOKU_BASE . 'lib/tpl/dokuwiki/';
+
+        $this->assertSame($location, $files['screen'][$template . 'design.less']);
+        $this->assertSame($location, $files['all'][$template . 'mobile.less']);
+        $this->assertSame($location, $files['print'][$template . 'print.css']);
+        $this->assertArrayNotHasKey($template . 'print.css', $files['screen']);
+    }
+
+    public function testJQueryThemeIsForScreensOnly(): void
+    {
+        $theme = DOKU_INC . 'lib/scripts/jquery/jquery-ui-theme/smoothness.css';
+
+        $this->assertSame(
+            ['screen'],
+            array_keys(array_filter($this->getFiles(), static fn($files) => isset($files[$theme])))
+        );
+    }
+
+    public function testStylesAreInOrder(): void
+    {
+        $this->userStyle('.fromuser { color: red; }');
+        $files = array_keys($this->getFiles()['screen']);
+
+        $this->assertSame(DOKU_INC . 'lib/styles/screen.css', $files[0]);
+        $this->assertSame("$this->dir/screen.css", end($files));
+        $this->assertLessThan(
+            array_search(DOKU_INC . 'lib/tpl/dokuwiki/css/design.less', $files, true),
+            array_search(DOKU_PLUGIN . 'acl/style.css', $files, true),
+            'templates override plugins'
+        );
+    }
+
+    public function testStripsSourceMaps(): void
+    {
+        global $conf;
+        $conf['compress'] = 0;
+        $this->userStyle(".fromuser { color: red; }\n/*# sourceMappingURL=user.css.map */");
+
+        $this->assertStringNotContainsString('sourceMappingURL', $this->getCss());
+    }
+
     public function testContainsAllKindsOfStyles(): void
     {
         $this->userStyle('.fromuser { color: __link__; }');
@@ -177,6 +273,7 @@ class StyleSheetTest extends DokuWikiTest
     public function testCacheDependsOnFiles(): void
     {
         global $EVENT_HANDLER;
+        global $conf;
         $dependencies = [];
         $EVENT_HANDLER->register_hook(
             'CSS_CACHE_USE',
@@ -188,10 +285,12 @@ class StyleSheetTest extends DokuWikiTest
             }
         );
         $this->userStyle('.fromuser { color: red; }');
+        $conf['template'] = 'other';
         $this->getCss(['t' => '../dokuwiki']);
 
         $this->assertContains($this->dir . '/screen.css', $dependencies);
         $this->assertContains(DOKU_INC . 'lib/tpl/dokuwiki/style.ini', $dependencies);
+        $this->assertNotContains(DOKU_INC . 'lib/tpl/other/style.ini', $dependencies);
         $this->assertContains(DOKU_INC . 'inc/Css/StyleSheet.php', $dependencies);
         $this->assertContains(DOKU_INC . 'inc/Css/Compressor.php', $dependencies);
         $this->assertNotContains('preview.ini', array_map(basename(...), $dependencies));
