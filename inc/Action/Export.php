@@ -105,13 +105,23 @@ class Export extends AbstractAction
         Event::createAndTrigger('ACTION_EXPORT_POSTPROCESS', $data);
 
         if (!empty($data['output'])) {
-            if (is_array($data['headers'])) foreach ($data['headers'] as $key => $val) {
-                header("$key: $val");
-            }
-            echo $pre . $data['output'] . $post;
-            exit;
+            $this->send(is_array($data['headers']) ? $data['headers'] : [], $pre . $data['output'] . $post);
         }
 
         throw new ActionAbort();
+    }
+
+    /**
+     * Send the export and end the request
+     *
+     * @param array<mixed> $headers values by name
+     */
+    protected function send(array $headers, string $content): void
+    {
+        foreach ($headers as $key => $val) {
+            header("$key: $val");
+        }
+        echo $content;
+        exit;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace dokuwiki\test\Action;
 
+use dokuwiki\Action\Export;
 use dokuwiki\Extension\Event;
 use dokuwiki\Search\Indexer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -149,6 +150,57 @@ class ViewActionsTest extends ActionTestCase
             $this->assertIsString($exported['output']);
             $this->assertStringContainsString($output, $exported['output']);
         }
+    }
+
+    /**
+     * Run the export without ending the request
+     *
+     * @return array{array<mixed>, string} headers and content
+     */
+    private function sentExport(string $act): array
+    {
+        global $ACT;
+        $ACT = $act;
+        $export = new class ($act) extends Export {
+            /** @var array<mixed> */
+            public array $headers = [];
+
+            public string $content = '';
+
+            protected function send(array $headers, string $content): void
+            {
+                $this->headers = $headers;
+                $this->content = $content;
+            }
+        };
+        $this->prepare(['id' => 'wiki:syntax']);
+        $this->newAction($export->preProcess(...));
+        return [$export->headers, $export->content];
+    }
+
+    public function testXhtmlExportIsCompletePage(): void
+    {
+        [$headers, $html] = $this->sentExport('export_xhtml');
+
+        $this->assertSame(['X-Robots-Tag' => 'noindex', 'Content-Type' => 'text/html; charset=utf-8'], $headers);
+        $this->assertStringStartsWith(
+            "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">\n<head>\n" .
+            "  <meta charset=\"utf-8\" />\n  <title>wiki:syntax</title>\n",
+            $html
+        );
+        $body = p_wiki_xhtml('wiki:syntax', '', false);
+        $this->assertStringEndsWith("$body</div>\n</body>\n</html>\n", $html);
+        $this->assertMatchesRegularExpression(
+            '#<meta name="generator".*</head>\n<body>\n<div class="dokuwiki export">\n.*id="dw__toc".*<h1 #s',
+            $html
+        );
+    }
+
+    public function testXhtmlBodyExportHasNoWrapper(): void
+    {
+        [, $html] = $this->sentExport('export_xhtmlbody');
+
+        $this->assertSame(p_wiki_xhtml('wiki:syntax', '', false), $html);
     }
 
     public function testExportOfOldRevision(): void

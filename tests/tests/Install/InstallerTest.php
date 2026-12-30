@@ -106,30 +106,74 @@ class InstallerTest extends InstallerTestCase
 
     public function testPermissions(): void
     {
-        global $lang;
         $this->assertTrue($this->installer()->checkPermissions());
+    }
 
-        rmdir($this->dir . 'data/locks');
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function neededDirectories(): array
+    {
+        $directories = ['conf/'];
+        foreach (
+            ['pages', 'attic', 'media', 'media_attic', 'media_meta', 'meta', 'cache', 'locks', 'index', 'tmp'] as $name
+        ) {
+            $directories[] = "data/$name";
+        }
+        return array_combine($directories, array_map(static fn($directory) => [$directory], $directories));
+    }
+
+    #[DataProvider('neededDirectories')]
+    public function testMissingDirectoryIsReported(string $directory): void
+    {
+        global $lang;
+        rmdir($this->dir . $directory);
         $installer = $this->installer();
 
         $this->assertFalse($installer->checkPermissions());
-        $this->assertSame([sprintf($lang['i_permfail'], '{DOCUMENT_ROOT}/data/locks')], $installer->getErrors());
+        $this->assertSame(
+            [sprintf($lang['i_permfail'], "{DOCUMENT_ROOT}/$directory")],
+            $installer->getErrors()
+        );
     }
 
-    public function testExistingConfiguration(): void
+    public function testMissingDataDirectoryIsReported(): void
     {
         global $lang;
-        file_put_contents($this->dir . 'conf/local.php', '');
-        $this->assertTrue($this->installer()->checkConfigs(), 'an empty file is fine');
+        \TestUtils::rdelete($this->dir . 'data');
+        $installer = $this->installer();
 
-        file_put_contents($this->dir . 'conf/users.auth.php', '# users');
+        $this->assertFalse($installer->checkPermissions());
+        $this->assertCount(11, $installer->getErrors());
+        $this->assertSame(sprintf($lang['i_permfail'], '{DOCUMENT_ROOT}/data'), $installer->getErrors()[0]);
+    }
+
+    #[DataProvider('configurationFiles')]
+    public function testExistingConfigurationFileIsReported(string $name): void
+    {
+        global $lang;
+        file_put_contents($this->dir . "conf/$name", '# existing');
         $installer = $this->installer();
 
         $this->assertFalse($installer->checkConfigs());
         $this->assertSame(
-            [sprintf($lang['i_confexists'], '{DOCUMENT_ROOT}/conf/users.auth.php')],
+            [sprintf($lang['i_confexists'], "{DOCUMENT_ROOT}/conf/$name")],
             $installer->getErrors()
         );
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function configurationFiles(): array
+    {
+        return ['settings' => ['local.php'], 'users' => ['users.auth.php'], 'permissions' => ['acl.auth.php']];
+    }
+
+    public function testEmptyConfigurationIsFine(): void
+    {
+        file_put_contents($this->dir . 'conf/local.php', '');
+        $this->assertTrue($this->installer()->checkConfigs());
     }
 
     public function testNormalizeData(): void

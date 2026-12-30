@@ -109,6 +109,38 @@ class LockTest extends \DokuWikiTest
         Lock::release('stale');
     }
 
+    public function testLockIsNotStaleBeforeFiveMinutes(): void
+    {
+        global $conf;
+        $dir = $conf['lockdir'] . '/recent.index';
+        mkdir($dir);
+        touch($dir, time() - 290);
+        self::setInaccessibleProperty(new Lock(), 'waitTimeout', 0);
+
+        try {
+            Lock::acquire('recent');
+            $this->fail('the lock of the other process was ignored');
+        } catch (IndexLockException) {
+            $this->assertDirectoryExists($dir);
+        } finally {
+            rmdir($dir);
+        }
+    }
+
+    public function testLockIsStaleAfterFiveMinutes(): void
+    {
+        global $conf;
+        $dir = $conf['lockdir'] . '/old.index';
+        mkdir($dir);
+        touch($dir, time() - 302);
+        self::setInaccessibleProperty(new Lock(), 'waitTimeout', 0);
+
+        Lock::acquire('old');
+        clearstatcache();
+        $this->assertGreaterThan(time() - 60, filemtime($dir));
+        Lock::release('old');
+    }
+
     public function testReleaseAll()
     {
         global $conf;
