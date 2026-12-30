@@ -2,12 +2,10 @@
 
 use dokuwiki\Ip32;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 /**
  * The bcmath shims for 32-bit PHP must give the same results as native 64-bit integers
  */
-#[RequiresPhpExtension('bcmath')]
 class Ip32Test extends DokuWikiTest
 {
     /**

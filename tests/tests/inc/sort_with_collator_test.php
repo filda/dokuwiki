@@ -1,6 +1,5 @@
 <?php
 
-use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\DataProvider;
 use dokuwiki\Utf8\Sort;
 
@@ -10,15 +9,14 @@ use dokuwiki\Utf8\Sort;
  */
 class sort_with_collator_test extends DokuWikiTest
 {
-    /*
-     * Dependency for tests that need "intl" extension.
-     */
-    public function testIntlExtensionAvailability()
+    protected const NEEDS_INTL = true;
+
+    public function setUp(): void
     {
-        if (!class_exists('\Collator')) {
-            $this->markTestSkipped('Skipping all sort tests with collator, as they need "intl" extension');
+        parent::setUp();
+        if (static::NEEDS_INTL && !class_exists('\Collator')) {
+            $this->markTestSkipped('The collator needs the "intl" extension');
         }
-        $this->assertTrue(true); // avoid being marked as risky for having no assertion
     }
 
     /**
@@ -215,7 +213,6 @@ class sort_with_collator_test extends DokuWikiTest
      * @param string $word1
      * @param string $word2
      */
-    #[Depends('testIntlExtensionAvailability')]
     #[DataProvider('provideWordPairs')]
     public function testStrcmp($lang, $word1, $word2)
     {
@@ -229,7 +226,6 @@ class sort_with_collator_test extends DokuWikiTest
      * @param string $lang
      * @param string $list
      */
-    #[Depends('testIntlExtensionAvailability')]
     #[DataProvider('provideSortedCharList')]
     public function testSort($lang, $list)
     {
@@ -247,7 +243,6 @@ class sort_with_collator_test extends DokuWikiTest
      * @param string $lang
      * @param string $list
      */
-    #[Depends('testIntlExtensionAvailability')]
     #[DataProvider('provideSortedCharList')]
     public function testKSort($lang, $list)
     {
@@ -266,7 +261,6 @@ class sort_with_collator_test extends DokuWikiTest
      * @param string $lang
      * @param string $list
      */
-    #[Depends('testIntlExtensionAvailability')]
     #[DataProvider('provideSortedCharList')]
     public function testASort($lang, $list)
     {
@@ -288,7 +282,6 @@ class sort_with_collator_test extends DokuWikiTest
      * @param string $lang
      * @param string $list
      */
-    #[Depends('testIntlExtensionAvailability')]
     #[DataProvider('provideSortedCharList')]
     public function testASortFnUrl($lang, $list)
     {
@@ -311,7 +304,6 @@ class sort_with_collator_test extends DokuWikiTest
      * @param string $lang
      * @param string $list
      */
-    #[Depends('testIntlExtensionAvailability')]
     #[DataProvider('provideSortedCharList')]
     public function testASortFnSafe($lang, $list)
     {
@@ -337,7 +329,6 @@ class sort_with_collator_test extends DokuWikiTest
      * @param string $lang
      * @param string $list
      */
-    #[Depends('testIntlExtensionAvailability')]
     #[DataProvider('provideSortedCharList')]
     public function testASortFnUtf8($lang, $list)
     {

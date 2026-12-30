@@ -12,6 +12,8 @@ require_once __DIR__ . '/sort_with_collator_test.php';
  */
 class sort_without_collator_test extends sort_with_collator_test
 {
+    protected const NEEDS_INTL = false;
+
     /**
      * Disable the "intl" extension.
      */
@@ -28,15 +30,6 @@ class sort_without_collator_test extends sort_with_collator_test
     {
         Sort::useIntl(true);
         parent::tearDownAfterClass();
-    }
-
-    /**
-     * Since we always use the fallback sort, we do not check for
-     * the availability of the "intl" extension here at all.
-     */
-    public function testIntlExtensionAvailability()
-    {
-        $this->assertTrue(true); // avoid being marked as risky for having no assertion
     }
 
     /**
