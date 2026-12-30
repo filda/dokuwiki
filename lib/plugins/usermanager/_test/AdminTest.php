@@ -665,6 +665,19 @@ class AdminTest extends DokuWikiTest
         }
     }
 
+    public function testUserFormsSendTheSecurityToken(): void
+    {
+        $this->authplain->createUser('ford', 'secret', 'Ford Prefect', 'ford@example.com', ['user']);
+        $html = $this->html($this->request(['fn' => ['edit' => ['ford' => '1']]]));
+
+        preg_match_all('#<form .*?</form>#s', $html, $forms);
+        $userForms = preg_grep('/name="fn\[(add|modify)\]"/', $forms[0]) ?: [];
+        $this->assertCount(2, $userForms);
+        foreach ($userForms as $form) {
+            $this->assertStringContainsString('name="sectok" value="' . getSecurityToken() . '"', $form);
+        }
+    }
+
     /**
      * A row of the user form as htmlInputField() prints it.
      */

@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 /**
  * Login, logout, registration, profile, password reset, tokens and the admin page
  *
- * Paths that send mail are not covered here.
+ * Password resets that send mail are in PasswordResetMailTest.
  */
 class UserActionsTest extends ActionTestCase
 {

@@ -3,6 +3,7 @@
 namespace dokuwiki\test\Session;
 
 use dokuwiki\Session;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Tests for dokuwiki\Session
@@ -138,14 +139,12 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame('Lax', $params['samesite']);
     }
 
+    #[RunInSeparateProcess]
     public function testOpen(): void
     {
-        if (defined('NOSESSION')) $this->markTestSkipped('NOSESSION is defined, there is no PHP session');
-
         $session = Session::getInstance();
-
-        $this->assertFalse($session->open());
         $session->close();
+
         $this->assertTrue($session->open());
         $this->assertFalse($session->open());
     }
@@ -159,17 +158,64 @@ class SessionTest extends \DokuWikiTest
         $this->assertSame($id, $session->id());
     }
 
+    /**
+     * The data that a request with the given session ID would get, empty when there is none
+     */
+    private function storedData(string $id): string
+    {
+        Session::getInstance()->close();
+        $file = (session_save_path() ?: sys_get_temp_dir()) . "/sess_$id";
+        return file_exists($file) ? (string)file_get_contents($file) : '';
+    }
+
+    #[RunInSeparateProcess]
     public function testRegenerate(): void
     {
-        if (defined('NOSESSION')) $this->markTestSkipped('NOSESSION is defined, there is no PHP session');
-
         $session = Session::getInstance();
-
-        $id = $session->id();
+        $session->open();
+        $old = $session->id();
         $session->set('test', 'value');
+
+        $session->regenerate();
+        $new = $session->id();
+        $this->assertNotSame($old, $new);
+        $this->assertSame('value', $session->get('test'));
+        $this->assertSame(PHP_SESSION_ACTIVE, session_status());
+        $this->assertStringContainsString('value', $this->storedData($new));
+        $this->assertStringContainsString('value', $this->storedData($old), 'requests with the old ID still work');
+    }
+
+    #[RunInSeparateProcess]
+    public function testRegenerateDeletesOldSession(): void
+    {
+        $session = Session::getInstance();
+        $session->open();
+        $old = $session->id();
+        $session->set('test', 'value');
+
+        $session->regenerate(true);
+        $new = $session->id();
+        $this->assertNotSame($old, $new);
+        $this->assertStringContainsString('value', $this->storedData($new));
+        $this->assertSame('', $this->storedData($old));
+    }
+
+    #[RunInSeparateProcess]
+    public function testRegenerateClosedSession(): void
+    {
+        $session = Session::getInstance();
+        $session->open();
+        $id = $session->id();
+        $session->close();
+        unset($_COOKIE[session_name()]);
+
+        $session->regenerate();
+        $this->assertSame($id, $session->id(), 'the request has no session');
+
+        $_COOKIE[session_name()] = $id;
         $session->regenerate();
         $this->assertNotSame($id, $session->id());
-        $this->assertSame('value', $session->get('test'));
+        $this->assertSame(PHP_SESSION_NONE, session_status(), 'the session is closed again');
     }
 
     public function testGetWrittenEntries(): void
