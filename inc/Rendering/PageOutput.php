@@ -8,77 +8,70 @@ use dokuwiki\Extension\Event;
 
 /**
  * Renders pages and the localized texts
+ *
+ * @author Andreas Gohr <andi@splitbrain.org>
+ * @author Chris Smith <chris@jalakai.co.uk>
  */
 class PageOutput
 {
     /**
-     * Returns the parsed Wikitext in XHTML for the given id and revision.
-     *
-     * If $excuse is true an explanation is returned if the file
-     * wasn't found
-     *
-     * @param string $id page id
-     * @param string|int $rev revision timestamp or empty string
-     * @param bool $excuse
-     * @param string $date_at
-     *
-     * @return null|string
-     * @author Andreas Gohr <andi@splitbrain.org>
-     *
+     * @param bool $showCacheFile Add a comment with the name of the cache file to the XHTML
      */
-    public static function getPage($id, $rev = '', $excuse = true, $date_at = '')
+    public function __construct(private readonly bool $showCacheFile = false)
     {
-        $file = wikiFN($id, $rev);
-        $ret = '';
+    }
 
-        //ensure $id is in global $ID (needed for parsing)
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((bool)$conf['allowdebug']);
+    }
+
+    /**
+     * @param string     $id     Page ID
+     * @param int|string $rev    Revision timestamp or empty string
+     * @param bool       $excuse Return an explanation if the page does not exist
+     * @param int|string $dateAt Link to the revisions valid at this time
+     */
+    public function getPage(
+        string $id,
+        int|string $rev = '',
+        bool $excuse = true,
+        int|string $dateAt = ''
+    ): ?string {
+        // needed for parsing
         global $ID;
         $keep = $ID;
         $ID = $id;
 
-        if ($rev || $date_at) {
-            if (file_exists($file)) {
-                //no caching on old revisions
-                $ret = InstructionRenderer::render('xhtml', InstructionParser::parse(io_readWikiPage($file, $id, $rev)), $info, $date_at);
-            } elseif ($excuse) {
-                $ret = self::getLocale('norev');
+        try {
+            $file = wikiFN($id, $rev);
+            if (!file_exists($file)) {
+                return $excuse ? $this->getExcuse($id, $rev || $dateAt) : '';
             }
-        } elseif (file_exists($file)) {
-            $ret = self::getFile($file, 'xhtml', $id);
-        } elseif ($excuse) {
-            //check if the page once existed
-            $changelog = new PageChangeLog($id);
-            if ($changelog->hasRevisions()) {
-                $ret = self::getLocale('onceexisted');
-            } else {
-                $ret = self::getLocale('newpage');
+            if ($rev || $dateAt) {
+                // no caching on old revisions
+                return p_render('xhtml', p_get_instructions(io_readWikiPage($file, $id, $rev)), $info, (string)$dateAt);
             }
+            return $this->getFile($file, 'xhtml', $id);
+        } finally {
+            $ID = $keep;
         }
-
-        //restore ID (just in case)
-        $ID = $keep;
-
-        return $ret;
     }
 
     /**
-     * Returns the specified local text in parsed format
-     *
-     * @param string $id page id
-     * @return null|string
-     * @author Andreas Gohr <andi@splitbrain.org>
-     *
+     * @param string $id Name of the localized text
      */
-    public static function getLocale($id)
+    public function getLocale(string $id): ?string
     {
-        //fetch parsed locale
         $data = ['id' => $id, 'html' => ''];
 
         $event = new Event('PARSER_LOCALE_XHTML', $data);
+        /** @var array{id: string, html: string|null} $data changed by the event handlers */
         if ($event->advise_before()) {
-            // locale files are core assets authored in DokuWiki syntax; render
-            // them as 'dw' regardless of the configured wiki syntax preference
-            $data['html'] = self::getFile(localeFN($data['id']), 'xhtml', '', 'dw');
+            // the texts are written in DokuWiki syntax, the configured syntax is for the pages
+            $data['html'] = $this->getFile(localeFN($data['id']), 'xhtml', '', 'dw');
         }
         $event->advise_after();
 
@@ -86,45 +79,35 @@ class PageOutput
     }
 
     /**
-     * Returns the given file parsed into the requested output format
-     *
-     * @param string $file filename, path to file
-     * @param string $format
-     * @param string $id page id
-     * @param string|null $syntax syntax flavour to parse under; null uses the
-     *     configured $conf['syntax']. When passed explicitly it also enters the
-     *     cache key so the same file rendered under two syntaxes never collides.
-     *     See p_get_instructions().
-     * @return null|string
-     * @author Andreas Gohr <andi@splitbrain.org>
-     * @author Chris Smith <chris@jalakai.co.uk>
-     *
+     * @param string      $file   File name
+     * @param string      $format Output format
+     * @param string      $id     Page ID
+     * @param string|null $syntax Syntax flavour to parse under, null for the configured one
      */
-    public static function getFile($file, $format = 'xhtml', $id = '', $syntax = null)
+    public function getFile(string $file, string $format = 'xhtml', string $id = '', ?string $syntax = null): ?string
     {
-        global $conf;
-
         $cache = new CacheRenderer($id, $file, $format, $syntax);
         if ($cache->useCache()) {
-            $parsed = $cache->retrieveCache(false);
-            if ($conf['allowdebug'] && $format == 'xhtml') {
-                $parsed .= "\n<!-- cachefile {$cache->cache} used -->\n";
-            }
+            $output = $cache->retrieveCache(false);
+            $comment = "cachefile {$cache->cache} used";
         } else {
-            $parsed = InstructionRenderer::render($format, InstructionCache::get($file, false, $id, $syntax), $info);
-
-            if (!empty($info['cache']) && $cache->storeCache($parsed)) { // storeCache() attempts to save cachefile
-                if ($conf['allowdebug'] && $format == 'xhtml') {
-                    $parsed .= "\n<!-- no cachefile used, but created {$cache->cache} -->\n";
-                }
+            $output = p_render($format, p_cached_instructions($file, false, $id, $syntax), $info);
+            if (!empty($info['cache']) && $cache->storeCache((string)$output)) {
+                $comment = "no cachefile used, but created {$cache->cache}";
             } else {
-                $cache->removeCache(); //try to delete cachefile
-                if ($conf['allowdebug'] && $format == 'xhtml') {
-                    $parsed .= "\n<!-- no cachefile used, caching forbidden -->\n";
-                }
+                $cache->removeCache();
+                $comment = 'no cachefile used, caching forbidden';
             }
         }
 
-        return $parsed;
+        return $this->showCacheFile && $format === 'xhtml' ? $output . "\n<!-- $comment -->\n" : $output;
+    }
+
+    private function getExcuse(string $id, bool $isOldRevision): ?string
+    {
+        if ($isOldRevision) {
+            return $this->getLocale('norev');
+        }
+        return $this->getLocale((new PageChangeLog($id))->hasRevisions() ? 'onceexisted' : 'newpage');
     }
 }
