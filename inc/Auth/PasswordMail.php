@@ -10,6 +10,10 @@ use dokuwiki\Extension\AuthPlugin;
  */
 class PasswordMail
 {
+    public function __construct(private readonly AuthPlugin $auth)
+    {
+    }
+
     /**
      * Sends a password to the given user
      *
@@ -19,14 +23,11 @@ class PasswordMail
      * @param string $password The new password in clear text
      * @return bool  true on success
      */
-    public static function send($user, $password)
+    public function send($user, $password)
     {
         global $lang;
-        /* @var AuthPlugin $auth */
-        global $auth;
-        if (!$auth instanceof AuthPlugin) return false;
 
-        $user     = $auth->cleanUser($user);
+        $user     = $this->auth->cleanUser($user);
         $account = User::load($user, false);
 
         if (!$account?->getMail()) return false;

@@ -20749,12 +20749,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Auth/Login.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Constant DOKU_REL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/Auth/Login.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Auth\\\\Login\\:\\:logoff\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -20767,7 +20761,25 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Auth/Login.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$pass of static method dokuwiki\\\\Auth\\\\Login\\:\\:login\\(\\) expects string, string\\|null given\\.$#',
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$pass of method dokuwiki\\\\Auth\\\\Login\\:\\:login\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$options of function setcookie expects array\\{expires\\?\\: int, path\\?\\: string, domain\\?\\: string, secure\\?\\: bool, httponly\\?\\: bool, samesite\\?\\: \'Lax\'\\|\'lax\'\\|\'None\'\\|\'none\'\\|\'Strict\'\\|\'strict\'\\}, array\\{expires\\: 0\\|int\\<31536001, max\\>, path\\: string, secure\\: bool, httponly\\: true, samesite\\: string\\|null\\} given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Auth/Login.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$options of function setcookie expects array\\{expires\\?\\: int, path\\?\\: string, domain\\?\\: string, secure\\?\\: bool, httponly\\?\\: bool, samesite\\?\\: \'Lax\'\\|\'lax\'\\|\'None\'\\|\'none\'\\|\'Strict\'\\|\'strict\'\\}, array\\{expires\\: int\\<\\-599999, max\\>, path\\: string, secure\\: bool, httponly\\: true, samesite\\: string\\|null\\} given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Auth/Login.php',
@@ -20803,14 +20815,20 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Auth/Profile.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Auth/Profile.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Negated boolean expression is always false\\.$#',
-	'identifier' => 'booleanNot.alwaysFalse',
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Auth/Registration.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
 ];
@@ -20823,12 +20841,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var for variable \\$auth contains unknown class dokuwiki\\\\Auth\\\\DokuWiki_Auth_Plugin\\.$#',
-	'identifier' => 'class.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Auth/TokenLogin.php',
 ];
