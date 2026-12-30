@@ -2,107 +2,64 @@
 
 namespace dokuwiki\ChangeLog;
 
+use Closure;
+use Generator;
+
 /**
  * Lists the recent changes of the whole wiki
+ *
+ * The RECENTS_* flags control which changes are included, see getRecents().
+ *
+ * @author Andreas Gohr <andi@splitbrain.org>
+ * @author Ben Coburn <btcoburn@silicodon.net>
+ * @author Kate Arzamastseva <pshns@ukr.net>
+ * @author Michael Hamann <michael@content-space.de>
+ *
+ * @phpstan-type Change array<string, mixed>
  */
 class RecentChanges
 {
     /**
-     * returns an array of recently changed files using the changelog
-     *
-     * The following constants can be used to control which changes are
-     * included. Add them together as needed.
-     *
-     * RECENTS_SKIP_DELETED   - don't include deleted pages
-     * RECENTS_SKIP_MINORS    - don't include minor changes
-     * RECENTS_ONLY_CREATION  - only include new created pages and media
-     * RECENTS_SKIP_SUBSPACES - don't include subspaces
-     * RECENTS_MEDIA_CHANGES  - return media changes instead of page changes
-     * RECENTS_MEDIA_PAGES_MIXED  - return both media changes and page changes
-     *
-     * @param int    $first   number of first entry returned (for paginating
-     * @param int    $num     return $num entries
-     * @param string $ns      restrict to given namespace
-     * @param int    $flags   see above
-     * @return array recently changed files
-     *
-     * @author Ben Coburn <btcoburn@silicodon.net>
-     * @author Kate Arzamastseva <pshns@ukr.net>
+     * @param string               $pageLog       File name of the changelog of all pages
+     * @param string               $mediaLog      File name of the changelog of all media files
+     * @param Closure(string): int $getPermission Returns the permission of the current user for an ID
      */
-    public static function getLatest($first, $num, $ns = '', $flags = 0)
+    public function __construct(
+        private readonly string $pageLog,
+        private readonly string $mediaLog,
+        private readonly Closure $getPermission
+    ) {
+    }
+
+    public static function fromConfig(): self
     {
         global $conf;
-        $recent = [];
-        $count  = 0;
 
-        if (!$num) {
+        return new self($conf['changelog'], $conf['media_changelog'], auth_quickaclcheck(...));
+    }
+
+    /**
+     * Get a number of changes, the newest first
+     *
+     * @param int    $first Number of changes to skip
+     * @param int    $num   Number of changes to return
+     * @param string $ns    Restrict to the given namespace
+     * @param int    $flags RECENTS_* flags
+     * @return list<Change>
+     */
+    public function getLatest(int $first, int $num, string $ns = '', int $flags = 0): array
+    {
+        $recent = [];
+        if ($num === 0) {
             return $recent;
         }
 
-        // read all recent changes. (kept short)
-        if ($flags & RECENTS_MEDIA_CHANGES) {
-            $lines = @file($conf['media_changelog']) ?: [];
-        } else {
-            $lines = @file($conf['changelog']) ?: [];
-        }
-        if (!is_array($lines)) {
-            $lines = [];
-        }
-        $lines_position = count($lines) - 1;
-        $media_lines_position = 0;
-        $media_lines = [];
-
-        if ($flags & RECENTS_MEDIA_PAGES_MIXED) {
-            $media_lines = @file($conf['media_changelog']) ?: [];
-            if (!is_array($media_lines)) {
-                $media_lines = [];
+        foreach ($this->readWithMode($ns, $flags) as $change) {
+            if (--$first >= 0) {
+                continue;
             }
-            $media_lines_position = count($media_lines) - 1;
-        }
-
-        $seen = []; // caches seen lines, self::parseLine() skips them
-
-        // handle lines
-        while ($lines_position >= 0 || (($flags & RECENTS_MEDIA_PAGES_MIXED) && $media_lines_position >= 0)) {
-            if (empty($rec) && $lines_position >= 0) {
-                $rec = self::parseLine(@$lines[$lines_position], $ns, $flags, $seen);
-                if (!$rec) {
-                    $lines_position--;
-                    continue;
-                }
-            }
-            if (($flags & RECENTS_MEDIA_PAGES_MIXED) && empty($media_rec) && $media_lines_position >= 0) {
-                $media_rec = self::parseLine(
-                    @$media_lines[$media_lines_position],
-                    $ns,
-                    $flags | RECENTS_MEDIA_CHANGES,
-                    $seen
-                );
-                if (!$media_rec) {
-                    $media_lines_position--;
-                    continue;
-                }
-            }
-            if (($flags & RECENTS_MEDIA_PAGES_MIXED) && @$media_rec['date'] >= @$rec['date']) {
-                $media_lines_position--;
-                $x = $media_rec;
-                $x['mode'] = RevisionInfo::MODE_MEDIA;
-                $media_rec = false;
-            } else {
-                $lines_position--;
-                $x = $rec;
-                if ($flags & RECENTS_MEDIA_CHANGES) {
-                    $x['mode'] = RevisionInfo::MODE_MEDIA;
-                } else {
-                    $x['mode'] = RevisionInfo::MODE_PAGE;
-                }
-                $rec = false;
-            }
-            if (--$first >= 0) continue; // skip first entries
-            $recent[] = $x;
-            $count++;
-            // break when we have enough entries
-            if ($count >= $num) {
+            $recent[] = $change;
+            if (count($recent) >= $num) {
                 break;
             }
         }
@@ -110,125 +67,152 @@ class RecentChanges
     }
 
     /**
-     * returns an array of files changed since a given time using the
-     * changelog
+     * Get the changes of a period, the oldest first
      *
-     * The following constants can be used to control which changes are
-     * included. Add them together as needed.
-     *
-     * RECENTS_SKIP_DELETED   - don't include deleted pages
-     * RECENTS_SKIP_MINORS    - don't include minor changes
-     * RECENTS_ONLY_CREATION  - only include new created pages and media
-     * RECENTS_SKIP_SUBSPACES - don't include subspaces
-     * RECENTS_MEDIA_CHANGES  - return media changes instead of page changes
-     *
-     * @param int    $from    date of the oldest entry to return
-     * @param int    $to      date of the newest entry to return (for pagination, optional)
-     * @param string $ns      restrict to given namespace (optional)
-     * @param int    $flags   see above (optional)
-     * @return array of files
-     *
-     * @author Michael Hamann <michael@content-space.de>
-     * @author Ben Coburn <btcoburn@silicodon.net>
+     * @param int      $from  Date of the oldest change to return
+     * @param int|null $to    Date of the newest change to return
+     * @param string   $ns    Restrict to the given namespace
+     * @param int      $flags RECENTS_* flags, RECENTS_MEDIA_PAGES_MIXED is not supported
+     * @return list<Change>
      */
-    public static function getSince($from, $to = null, $ns = '', $flags = 0)
+    public function getSince(int $from, ?int $to = null, string $ns = '', int $flags = 0): array
     {
-        global $conf;
         $recent = [];
-
         if ($to && $to < $from) {
             return $recent;
         }
 
-        // read all recent changes. (kept short)
-        if ($flags & RECENTS_MEDIA_CHANGES) {
-            $lines = @file($conf['media_changelog']);
-        } else {
-            $lines = @file($conf['changelog']);
-        }
-        if (!$lines) return $recent;
-
-        // we start searching at the end of the list
-        $lines = array_reverse($lines);
-
-        // handle lines
-        $seen = []; // caches seen lines, self::parseLine() skips them
-
-        foreach ($lines as $line) {
-            $rec = self::parseLine($line, $ns, $flags, $seen);
-            if ($rec !== false) {
-                if ($rec['date'] >= $from) {
-                    if (!$to || $rec['date'] <= $to) {
-                        $recent[] = $rec;
-                    }
-                } else {
-                    break;
-                }
+        $seen = [];
+        foreach ($this->read($ns, $flags, $seen) as $change) {
+            if ($change['date'] < $from) {
+                break;
+            }
+            if (!$to || $change['date'] <= $to) {
+                $recent[] = $change;
             }
         }
-
         return array_reverse($recent);
     }
 
     /**
-     * Internal function used by getRecents
-     * Parse a line and checks whether it should be included
+     * Parse a line and check whether it should be included
      *
-     * don't call directly
-     *
-     * @see getRecents()
-     * @author Andreas Gohr <andi@splitbrain.org>
-     * @author Ben Coburn <btcoburn@silicodon.net>
-     *
-     * @param string $line   changelog line
-     * @param string $ns     restrict to given namespace
-     * @param int    $flags  flags to control which changes are included
-     * @param array  $seen   listing of seen pages
-     * @return array|bool    false or array with info about a change
+     * @param string                $line  Changelog line
+     * @param string                $ns    Restrict to the given namespace
+     * @param int                   $flags RECENTS_* flags
+     * @param array<array-key, int> $seen  IDs that were already handled, they are skipped
+     * @return Change|false
      */
-    public static function parseLine($line, $ns, $flags, &$seen)
+    public function parseLine(string $line, string $ns, int $flags, array &$seen): array|false
     {
-        if (empty($line)) return false;   //skip empty lines
-
-        // split the line into parts
-        $recent = ChangeLog::parseLogLine($line);
-        if ($recent === false) return false;
-
-        // skip seen ones
-        if (isset($seen[$recent['id']])) return false;
-
-        // skip changes, of only new items are requested
-        if ($recent['type'] !== DOKU_CHANGE_TYPE_CREATE && ($flags & RECENTS_ONLY_CREATION)) return false;
-
-        // skip minors
-        if ($recent['type'] === DOKU_CHANGE_TYPE_MINOR_EDIT && ($flags & RECENTS_SKIP_MINORS)) return false;
-
-        // remember in seen to skip additional sights
-        $seen[$recent['id']] = 1;
-
-        // check if it's a hidden page
-        if (isHiddenPage($recent['id'])) return false;
-
-        // filter namespace
-        if (($ns) && (!str_starts_with($recent['id'], $ns . ':'))) return false;
-
-        // exclude subnamespaces
-        if (($flags & RECENTS_SKIP_SUBSPACES) && (getNS($recent['id']) != $ns)) return false;
-
-        // check ACL
-        if ($flags & RECENTS_MEDIA_CHANGES) {
-            $recent['perms'] = auth_quickaclcheck(mediaAclPath($recent['id']));
-        } else {
-            $recent['perms'] = auth_quickaclcheck($recent['id']);
+        $change = ChangeLog::parseLogLine($line);
+        if (!is_array($change) || isset($seen[$change['id']]) || !$this->hasWantedType($change['type'], $flags)) {
+            return false;
         }
-        if ($recent['perms'] < AUTH_READ) return false;
+        $seen[$change['id']] = 1;
 
-        // check existence
+        if (isHiddenPage($change['id']) || !$this->isInNamespace($change['id'], $ns, $flags)) {
+            return false;
+        }
+
+        $isMedia = (bool)($flags & RECENTS_MEDIA_CHANGES);
+        $change['perms'] = ($this->getPermission)($isMedia ? mediaAclPath($change['id']) : $change['id']);
+        if ($change['perms'] < AUTH_READ) {
+            return false;
+        }
+
         if ($flags & RECENTS_SKIP_DELETED) {
-            $fn = (($flags & RECENTS_MEDIA_CHANGES) ? mediaFN($recent['id']) : wikiFN($recent['id']));
-            if (!file_exists($fn)) return false;
+            $file = $isMedia ? mediaFN($change['id']) : wikiFN($change['id']);
+            return file_exists($file) ? $change : false;
+        }
+        return $change;
+    }
+
+    private function hasWantedType(string $type, int $flags): bool
+    {
+        if ($type !== DOKU_CHANGE_TYPE_CREATE && ($flags & RECENTS_ONLY_CREATION)) {
+            return false;
+        }
+        return $type !== DOKU_CHANGE_TYPE_MINOR_EDIT || !($flags & RECENTS_SKIP_MINORS);
+    }
+
+    private function isInNamespace(string $id, string $ns, int $flags): bool
+    {
+        if ($ns !== '' && !str_starts_with($id, $ns . ':')) {
+            return false;
+        }
+        return !($flags & RECENTS_SKIP_SUBSPACES) || (string)getNS($id) === $ns;
+    }
+
+    /**
+     * Read the changes of pages, media files or both
+     *
+     * @return Generator<int, Change>
+     */
+    private function readWithMode(string $ns, int $flags): Generator
+    {
+        $seen = [];
+        $isMedia = (bool)($flags & RECENTS_MEDIA_CHANGES);
+        $changes = $this->addMode(
+            $this->read($ns, $flags, $seen),
+            $isMedia ? RevisionInfo::MODE_MEDIA : RevisionInfo::MODE_PAGE
+        );
+        if (!($flags & RECENTS_MEDIA_PAGES_MIXED)) {
+            return $changes;
         }
 
-        return $recent;
+        return $this->merge(
+            $changes,
+            $this->addMode($this->read($ns, $flags | RECENTS_MEDIA_CHANGES, $seen), RevisionInfo::MODE_MEDIA)
+        );
+    }
+
+    /**
+     * Read the changes of one changelog, the newest first
+     *
+     * @param array<array-key, int> $seen IDs that were already handled
+     * @return Generator<int, Change>
+     */
+    private function read(string $ns, int $flags, array &$seen): Generator
+    {
+        $file = ($flags & RECENTS_MEDIA_CHANGES) ? $this->mediaLog : $this->pageLog;
+        $lines = is_readable($file) ? file($file) : false;
+
+        foreach (array_reverse($lines ?: []) as $line) {
+            $change = $this->parseLine($line, $ns, $flags, $seen);
+            if ($change !== false) {
+                yield $change;
+            }
+        }
+    }
+
+    /**
+     * @param Generator<int, Change> $changes
+     * @return Generator<int, Change>
+     */
+    private function addMode(Generator $changes, string $mode): Generator
+    {
+        foreach ($changes as $change) {
+            $change['mode'] = $mode;
+            yield $change;
+        }
+    }
+
+    /**
+     * Merge two lists of changes by date, the second one goes first when the dates are the same
+     *
+     * @param Generator<int, Change> $first
+     * @param Generator<int, Change> $second
+     * @return Generator<int, Change>
+     */
+    private function merge(Generator $first, Generator $second): Generator
+    {
+        while ($first->valid() || $second->valid()) {
+            $useSecond = $second->valid()
+                && (!$first->valid() || $second->current()['date'] >= $first->current()['date']);
+            $newest = $useSecond ? $second : $first;
+            yield $newest->current();
+            $newest->next();
+        }
     }
 }
