@@ -107,7 +107,7 @@ function addLogEntry(
  * @param mixed  $extra     In case of a revert the revision (timestamp) of the reverted page
  * @param array  $flags     Additional flags in a key value array.
  *                             Available flags:
- *                             - (none, so far)
+ *                             - ExternalEdit: the change was made outside of the wiki
  * @param null|int $sizechange Change of filesize
  */
 function addMediaLogEntry(
@@ -119,7 +119,15 @@ function addMediaLogEntry(
     $flags = null,
     $sizechange = null
 ) {
-    MediaLogEntry::add($date, $id, $type, $summary, $extra, $flags, $sizechange);
+    $entry = isset($flags['ExternalEdit']) ? MediaLogEntry::externalEdit() : MediaLogEntry::fromRequest();
+    $entry->add(
+        (int)$date,
+        (string)$id,
+        (string)$type,
+        (string)$summary,
+        $extra,
+        $sizechange === null ? null : (int)$sizechange
+    );
 }
 
 /**
@@ -146,7 +154,7 @@ function addMediaLogEntry(
  */
 function getRecents($first, $num, $ns = '', $flags = 0)
 {
-    return RecentChanges::getLatest($first, $num, $ns, $flags);
+    return RecentChanges::fromConfig()->getLatest((int)$first, (int)$num, (string)$ns, (int)$flags);
 }
 
 /**
@@ -173,7 +181,7 @@ function getRecents($first, $num, $ns = '', $flags = 0)
  */
 function getRecentsSince($from, $to = null, $ns = '', $flags = 0)
 {
-    return RecentChanges::getSince($from, $to, $ns, $flags);
+    return RecentChanges::fromConfig()->getSince((int)$from, (int)$to, (string)$ns, (int)$flags);
 }
 
 /**
@@ -194,5 +202,5 @@ function getRecentsSince($from, $to = null, $ns = '', $flags = 0)
  */
 function _handleRecentLogLine($line, $ns, $flags, &$seen)
 {
-    return RecentChanges::parseLine($line, $ns, $flags, $seen);
+    return RecentChanges::fromConfig()->parseLine((string)$line, (string)$ns, (int)$flags, $seen);
 }

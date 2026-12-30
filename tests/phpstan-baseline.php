@@ -1329,100 +1329,10 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/ChangeLog/MediaChangeLog.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\ChangeLog\\\\MediaLogEntry\\:\\:add\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ChangeLog/MediaLogEntry.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\ChangeLog\\\\MediaLogEntry\\:\\:add\\(\\) has parameter \\$flags with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ChangeLog/MediaLogEntry.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\ChangeLog\\\\PageChangeLog\\:\\:saveExternalAttic\\(\\) has parameter \\$revInfo with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/ChangeLog/PageChangeLog.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with list\\<string\\> will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'date\' on array\\|bool\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'date\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'id\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 7,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'mode\' on array\\|bool\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'perms\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'type\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\ChangeLog\\\\RecentChanges\\:\\:getLatest\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\ChangeLog\\\\RecentChanges\\:\\:getSince\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\ChangeLog\\\\RecentChanges\\:\\:parseLine\\(\\) has parameter \\$seen with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\ChangeLog\\\\RecentChanges\\:\\:parseLine\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$media_rec might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$rec might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/ChangeLog/RecentChanges.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \'\\<a href\\="\' and array\\|string results in an error\\.$#',
