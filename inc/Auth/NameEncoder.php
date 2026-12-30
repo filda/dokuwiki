@@ -8,59 +8,38 @@ namespace dokuwiki\Auth;
 class NameEncoder
 {
     /**
-     * Encode ASCII special chars
+     * Encode the special characters of ASCII
      *
-     * Some auth backends allow special chars in their user and groupnames
-     * The special chars are encoded with this function. Only ASCII chars
-     * are encoded UTF-8 multibyte are left as is (different from usual
-     * urlencoding!).
-     *
-     * Decoding can be done with rawurldecode
-     *
-     * @author Andreas Gohr <gohr@cosmocode.de>
-     * @see rawurldecode()
+     * Some auth backends allow special characters in names. Other than in urlencode(), UTF-8
+     * characters stay as they are. rawurldecode() decodes the name. The wildcards %USER% and
+     * %GROUP% are never encoded.
      *
      * @param string $name
-     * @param bool $skip_group
+     * @param bool $skipGroup true to keep the @ at the beginning of a group
      * @return string
      */
-    public static function encode($name, $skip_group = false)
+    public static function encode(string $name, bool $skipGroup = false): string
     {
-        global $cache_authname;
-        $cache =& $cache_authname;
-        $name  = (string) $name;
-
-        // never encode wildcard FS#1955
-        if ($name == '%USER%') return $name;
-        if ($name == '%GROUP%') return $name;
-
-        if (!isset($cache[$name][$skip_group])) {
-            if ($skip_group && $name[0] == '@') {
-                $cache[$name][$skip_group] = '@' . preg_replace_callback(
-                    '/([\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f])/',
-                    self::encodeMatch(...),
-                    substr($name, 1)
-                );
-            } else {
-                $cache[$name][$skip_group] = preg_replace_callback(
-                    '/([\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f])/',
-                    self::encodeMatch(...),
-                    $name
-                );
-            }
+        if ($name === '%USER%' || $name === '%GROUP%') {
+            return $name;
         }
 
-        return $cache[$name][$skip_group];
+        $prefix = $skipGroup && str_starts_with($name, '@') ? '@' : '';
+        return $prefix . preg_replace_callback(
+            '/([\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f])/',
+            self::encodeMatch(...),
+            substr($name, strlen($prefix))
+        );
     }
 
     /**
-     * callback encodes the matches
+     * Encode the matched character
      *
-     * @param array $matches first complete match, next matching subpatterms
+     * @param string[] $matches
      * @return string
      */
-    public static function encodeMatch($matches)
+    public static function encodeMatch(array $matches): string
     {
-        return '%' . dechex(ord(substr($matches[1], -1)));
+        return '%' . dechex(ord($matches[1]));
     }
 }

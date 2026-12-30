@@ -2,38 +2,27 @@
 
 namespace dokuwiki\Auth;
 
-use dokuwiki\Input\Input;
-
 /**
  * Identifies the browser of a session
  */
 class BrowserId
 {
+    public function __construct(
+        private readonly string $userAgent,
+        private readonly string $language,
+        private readonly string $ip
+    ) {
+    }
+
     /**
-     * Builds a pseudo UID from browser and IP data
+     * Get a hash of the browser and the network
      *
-     * This is neither unique nor unfakable - still it adds some
-     * security. Using the first part of the IP makes sure
-     * proxy farms like AOLs are still okay.
-     *
-     * @author  Andreas Gohr <andi@splitbrain.org>
-     *
-     * @return  string  a SHA256 sum of various browser headers
+     * The first half of the IP address is used, so it can change within the network.
      */
-    public static function get()
+    public function get(): string
     {
-        /* @var Input $INPUT */
-        global $INPUT;
-
-        $ip = clientIP(true);
-        // convert IP string to packed binary representation
-        $pip = inet_pton($ip);
-
-        $uid = implode("\n", [
-            $INPUT->server->str('HTTP_USER_AGENT'),
-            $INPUT->server->str('HTTP_ACCEPT_LANGUAGE'),
-            substr($pip, 0, strlen($pip) / 2), // use half of the IP address (works for both IPv4 and IPv6)
-        ]);
-        return hash('sha256', $uid);
+        $address = (string)inet_pton($this->ip);
+        $network = substr($address, 0, intdiv(strlen($address), 2));
+        return hash('sha256', implode("\n", [$this->userAgent, $this->language, $network]));
     }
 }

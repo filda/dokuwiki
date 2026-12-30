@@ -9,46 +9,43 @@ use dokuwiki\Extension\Event;
  */
 class PasswordGenerator
 {
+    private const CONSONANTS = 'bcdfghjklmnprstvwz'; // without the ones that are hard to speak
+
+    private const VOWELS = 'aeiou';
+
+    private const SPECIALS = '!$%&?+*~#-_:.;,';
+
     /**
-     * Create a pronouncable password
+     * Generate a password
      *
-     * The $foruser variable might be used by plugins to run additional password
-     * policy checks, but is not used by the default implementation
-     *
-     * @param string $foruser username for which the password is generated
-     * @return string  pronouncable password
-     * @throws Exception
-     *
-     * @link     http://www.phpbuilder.com/annotate/message.php3?id=1014451
+     * @param string $user the name is for plugins that check their own password policy
+     * @return string
      * @triggers AUTH_PASSWORD_GENERATE
-     *
-     * @author   Andreas Gohr <andi@splitbrain.org>
      */
-    public static function generate($foruser = '')
+    public static function generate(string $user = ''): string
     {
-        $data = [
-            'password' => '',
-            'foruser'  => $foruser
-        ];
+        $data = ['password' => '', 'foruser' => $user];
 
-        $evt = new Event('AUTH_PASSWORD_GENERATE', $data);
-        if ($evt->advise_before(true)) {
-            $c = 'bcdfghjklmnprstvwz'; //consonants except hard to speak ones
-            $v = 'aeiou'; //vowels
-            $a = $c . $v; //both
-            $s = '!$%&?+*~#-_:.;,'; // specials
-
-            //use thre syllables...
-            for ($i = 0; $i < 3; $i++) {
-                $data['password'] .= $c[auth_random(0, strlen($c) - 1)];
-                $data['password'] .= $v[auth_random(0, strlen($v) - 1)];
-                $data['password'] .= $a[auth_random(0, strlen($a) - 1)];
-            }
-            //... and add a nice number and special
-            $data['password'] .= $s[auth_random(0, strlen($s) - 1)] . auth_random(10, 99);
+        $event = new Event('AUTH_PASSWORD_GENERATE', $data);
+        /** @var array{password: string, foruser: string} $data */
+        if ($event->advise_before(true)) {
+            $data['password'] .= self::getSyllable() . self::getSyllable() . self::getSyllable()
+                . self::getCharacter(self::SPECIALS) . random_int(10, 99);
         }
-        $evt->advise_after();
+        $event->advise_after();
 
         return $data['password'];
+    }
+
+    private static function getSyllable(): string
+    {
+        return self::getCharacter(self::CONSONANTS)
+            . self::getCharacter(self::VOWELS)
+            . self::getCharacter(self::CONSONANTS . self::VOWELS);
+    }
+
+    private static function getCharacter(string $characters): string
+    {
+        return $characters[random_int(0, strlen($characters) - 1)];
     }
 }
