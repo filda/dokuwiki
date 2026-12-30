@@ -2,35 +2,47 @@
 
 namespace dokuwiki\File;
 
+use Closure;
 use dokuwiki\Utf8\PhpString;
 
 /**
  * Callbacks for the DirectoryWalker, they collect pages, files and namespaces
+ *
+ * All methods check the ACL for document READ rights. Namespaces (directories) are not checked (when sneaky_index is
+ * 0) as this would break the recursion: a nonreadable directory can contain a readable one.
  */
 class PageCollector
 {
+    /**
+     * @param Closure(string): int $permission returns the permission of the current user for an ID
+     * @param bool $sneakyIndex the option sneaky_index, hides the namespaces the user may not read
+     */
+    public function __construct(protected readonly Closure $permission, protected readonly bool $sneakyIndex = false)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self(auth_quickaclcheck(...), (bool)$conf['sneaky_index']);
+    }
+
     /**
      * Searches for pages beginning with the given query
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      *
-     * @param array $data
-     * @param string $base
-     * @param string $file
-     * @param string $type
-     * @param integer $lvl
-     * @param array $opts
-     *
-     * @return bool
+     * @param mixed[] $data the results
+     * @param array<string, scalar|null> $opts
      */
-    public static function startsWith(&$data, $base, $file, $type, $lvl, $opts)
+    public function startsWith(&$data, string $base, string $file, string $type, int $lvl, array $opts): bool
     {
-        $opts = [
-            'idmatch'   => '(^|:)' . preg_quote($opts['query'], '/') . '/',
+        return $this->universal($data, $base, $file, $type, $lvl, [
+            'idmatch' => '(^|:)' . preg_quote((string)$opts['query'], '/') . '/',
             'listfiles' => true,
-            'pagesonly' => true
-        ];
-        return self::universal($data, $base, $file, $type, $lvl, $opts);
+            'pagesonly' => true,
+        ]);
     }
 
     /**
@@ -40,29 +52,21 @@ class PageCollector
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      *
-     * @param array $data
-     * @param string $base
-     * @param string $file
-     * @param string $type
-     * @param integer $lvl
-     * @param array $opts
-     *
-     * @return bool
+     * @param mixed[] $data the results
+     * @param array<string, scalar|null> $opts
      */
-    public static function index(&$data, $base, $file, $type, $lvl, $opts)
+    public function index(&$data, string $base, string $file, string $type, int $lvl, array $opts): bool
     {
-        global $conf;
-        $ns = $opts['ns'] ?? '';
-        $opts = [
+        $isCurrent = preg_match('#^' . preg_quote($file, '#') . '(/|$)#', '/' . ($opts['ns'] ?? ''));
+
+        return $this->universal($data, $base, $file, $type, $lvl, [
             'pagesonly' => true,
             'listdirs' => true,
             'listfiles' => empty($opts['nofiles']),
-            'sneakyacl' => $conf['sneaky_index'],
+            'sneakyacl' => $this->sneakyIndex,
             // Hacky, should rather use recmatch
-            'depth' => preg_match('#^' . preg_quote($file, '#') . '(/|$)#', '/' . $ns) ? 0 : -1,
-        ];
-
-        return self::universal($data, $base, $file, $type, $lvl, $opts);
+            'depth' => $isCurrent ? 0 : -1,
+        ]);
     }
 
     /**
@@ -70,19 +74,11 @@ class PageCollector
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      *
-     * @param array $data
-     * @param string $base
-     * @param string $file
-     * @param string $type
-     * @param integer $lvl
-     * @param array $opts
-     *
-     * @return bool
+     * @param mixed[] $data the results
      */
-    public static function namespaces(&$data, $base, $file, $type, $lvl, $opts)
+    public function namespaces(&$data, string $base, string $file, string $type, int $lvl): bool
     {
-        $opts = ['listdirs' => true];
-        return self::universal($data, $base, $file, $type, $lvl, $opts);
+        return $this->universal($data, $base, $file, $type, $lvl, ['listdirs' => true]);
     }
 
     /**
@@ -90,27 +86,12 @@ class PageCollector
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      *
-     * @param array $data
-     * @param string $base
-     * @param string $file
-     * @param string $type
-     * @param integer $lvl
-     * @param array $opts
-     *
-     * @return bool
+     * @param mixed[] $data the results
      */
-    public static function listNamespace(&$data, $base, $file, $type, $lvl, $opts)
+    public function listNamespace(&$data, string $base, string $file, string $type): bool
     {
-        //we do nothing with directories
-        if ($type == 'd') return false;
-        //only search txt files
-        if (str_ends_with($file, '.txt')) {
-            //check ACL
-            $id = PathId::fromPath($file);
-            if (auth_quickaclcheck($id) < AUTH_READ) {
-                return false;
-            }
-            $data[]['id'] = $id;
+        if ($type !== 'd' && $this->isPage($file)) {
+            $this->addReadable($data, PathId::fromPath($file));
         }
         return false;
     }
@@ -122,34 +103,18 @@ class PageCollector
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      *
-     * @param array $data
-     * @param string $base
-     * @param string $file
-     * @param string $type
-     * @param integer $lvl
-     * @param array $opts
-     *
-     * @return bool
+     * @param mixed[] $data the results
+     * @param array<string, scalar|null> $opts
      */
-    public static function nameContains(&$data, $base, $file, $type, $lvl, $opts)
+    public function nameContains(&$data, string $base, string $file, string $type, int $lvl, array $opts): bool
     {
-        //we do nothing with directories
-        if ($type == 'd') return true;
-        //only search txt files
-        if (!str_ends_with($file, '.txt')) return true;
-
-        //simple stringmatching
-        if (!empty($opts['query'])) {
-            if (str_contains($file, (string) $opts['query'])) {
-                //check ACL
-                $id = PathId::fromPath($file);
-                if (auth_quickaclcheck($id) < AUTH_READ) {
-                    return false;
-                }
-                $data[]['id'] = $id;
-            }
+        if (
+            $type === 'd' || !$this->isPage($file)
+            || empty($opts['query']) || !str_contains($file, (string)$opts['query'])
+        ) {
+            return true;
         }
-        return true;
+        return $this->addReadable($data, PathId::fromPath($file));
     }
 
     /**
@@ -161,46 +126,31 @@ class PageCollector
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      *
-     * @param array $data
-     * @param string $base
-     * @param string $file
-     * @param string $type
-     * @param integer $lvl
-     * @param array $opts
-     *
-     * @return bool
+     * @param mixed[] $data the results
+     * @param array<string, scalar|null> $opts
      */
-    public static function allPages(&$data, $base, $file, $type, $lvl, $opts)
+    public function allPages(&$data, string $base, string $file, string $type, int $lvl, array $opts): bool
     {
-        if (($opts['depth'] ?? 0) > 0) {
-            $parts = explode('/', ltrim($file, '/'));
-            if (
-                ($type == 'd' && count($parts) >= $opts['depth'])
-                || ($type != 'd' && count($parts) > $opts['depth'])
-            ) {
-                return false; // depth reached
+        $maxDepth = $opts['depth'] ?? 0;
+        if ($maxDepth > 0) {
+            $depth = count(explode('/', ltrim($file, '/')));
+            if ($depth > $maxDepth || ($type === 'd' && $depth == $maxDepth)) {
+                return false;
             }
         }
-
-        //we do nothing with directories
-        if ($type == 'd') {
+        if ($type === 'd' || !$this->isPage($file)) {
             return true;
         }
 
-        //only search txt files
-        if (!str_ends_with($file, '.txt')) return true;
-
-        $item = [];
-        $item['id']   = PathId::fromPath($file);
-        if (empty($opts['skipacl']) && auth_quickaclcheck($item['id']) < AUTH_READ) {
+        $id = PathId::fromPath($file);
+        if (empty($opts['skipacl']) && !$this->isReadable($id)) {
             return false;
         }
 
-        $item['rev']   = filemtime($base . '/' . $file);
-        $item['mtime'] = $item['rev'];
-        $item['size']  = filesize($base . '/' . $file);
+        $time = filemtime($base . '/' . $file);
+        $item = ['id' => $id, 'rev' => $time, 'mtime' => $time, 'size' => filesize($base . '/' . $file)];
         if (!empty($opts['hash'])) {
-            $item['hash'] = md5(trim(rawWiki($item['id'])));
+            $item['hash'] = md5(trim(rawWiki($id))); // NOSONAR the remote API promises an MD5 hash
         }
 
         $data[] = $item;
@@ -208,128 +158,129 @@ class PageCollector
     }
 
     /**
-     * This is a very universal callback for the search() function, replacing
-     * many of the former individual functions at the cost of a more complex
-     * setup.
-     *
-     * How the function behaves, depends on the options passed in the $opts
-     * array, where the following settings can be used.
-     *
-     * depth      int     recursion depth. 0 for unlimited                       (default: 0)
-     * keeptxt    bool    keep .txt extension for IDs                            (default: false)
-     * listfiles  bool    include files in listing                               (default: false)
-     * listdirs   bool    include namespaces in listing                          (default: false)
-     * pagesonly  bool    restrict files to pages                                (default: false)
-     * skipacl    bool    do not check for READ permission                       (default: false)
-     * sneakyacl  bool    don't recurse into nonreadable dirs                    (default: false)
-     * hash       bool    create MD5 hash for files                              (default: false)
-     * meta       bool    return file metadata                                   (default: false)
-     * filematch  string  match files against this regexp                        (default: '', so accept everything)
-     * idmatch    string  match full ID against this regexp                      (default: '', so accept everything)
-     * dirmatch   string  match directory against this regexp when adding        (default: '', so accept everything)
-     * nsmatch    string  match namespace against this regexp when adding        (default: '', so accept everything)
-     * recmatch   string  match directory against this regexp when recursing     (default: '', so accept everything)
-     * showmsg    bool    warn about non-ID files                                (default: false)
-     * showhidden bool    show hidden files(e.g. by hidepages config) too        (default: false)
-     * firsthead  bool    return first heading for pages                         (default: false)
-     *
-     * @param array &$data  - Reference to the result data structure
-     * @param string $base  - Base usually $conf['datadir']
-     * @param string $file  - current file or directory relative to $base
-     * @param string $type  - Type either 'd' for directory or 'f' for file
-     * @param int    $lvl   - Current recursion depht
-     * @param array  $opts  - option array as given to search()
-     * @return bool if this directory should be traversed (true) or not (false)
-     *              return value is ignored for files
+     * This is a very universal callback, replacing many of the former individual functions at the cost of a more
+     * complex setup. The options are described at search_universal().
      *
      * @author Andreas Gohr <gohr@cosmocode.de>
+     *
+     * @param mixed[] $data the results
+     * @param array<string, scalar|null> $opts
+     * @return bool if this directory should be traversed (true) or not (false), ignored for files
      */
-    public static function universal(&$data, $base, $file, $type, $lvl, $opts)
+    public function universal(&$data, string $base, string $file, string $type, int $lvl, array $opts): bool
     {
-        $item   = [];
-        $return = true;
-
-        // get ID and check if it is a valid one
-        $item['id'] = PathId::fromPath($file, ($type == 'd' || !empty($opts['keeptxt'])));
-        if ($item['id'] !== cleanID($item['id'])) {
+        $isDir = $type === 'd';
+        $id = PathId::fromPath($file, $isDir || !empty($opts['keeptxt']));
+        if ($id !== cleanID($id)) {
             if (!empty($opts['showmsg'])) {
-                msg(hsc($item['id']) . ' is not a valid file name for DokuWiki - skipped', -1);
+                msg(hsc($id) . ' is not a valid file name for DokuWiki - skipped', -1);
             }
-            return false; // skip non-valid files
-        }
-        $item['ns']  = getNS($item['id']);
-
-        if ($type == 'd') {
-            // decide if to recursion into this directory is wanted
-            if (empty($opts['depth'])) {
-                $return = true; // recurse forever
-            } else {
-                $depth = substr_count($file, '/');
-                if ($depth >= $opts['depth']) {
-                    $return = false; // depth reached
-                } else {
-                    $return = true;
-                }
-            }
-
-            if ($return) {
-                $match = empty($opts['recmatch']) || preg_match('/' . $opts['recmatch'] . '/', $file);
-                if (!$match) {
-                    return false; // doesn't match
-                }
-            }
+            return false;
         }
 
-        // check ACL
-        if (empty($opts['skipacl'])) {
-            if ($type == 'd') {
-                $item['perm'] = auth_quickaclcheck($item['id'] . ':*');
-            } else {
-                $item['perm'] = auth_quickaclcheck($item['id']); //FIXME check namespace for media files
-            }
-        } else {
-            $item['perm'] = AUTH_DELETE;
+        $isTraversed = !$isDir || empty($opts['depth']) || substr_count($file, '/') < $opts['depth'];
+        if ($isDir && $isTraversed && !$this->matches($opts, 'recmatch', $file)) {
+            return false;
         }
 
-        // are we done here maybe?
-        if ($type == 'd') {
-            if (empty($opts['listdirs'])) return $return;
-            //neither list nor recurse forbidden items:
-            if (empty($opts['skipacl']) && !empty($opts['sneakyacl']) && $item['perm'] < AUTH_READ) return false;
-            if (!empty($opts['dirmatch']) && !preg_match('/' . $opts['dirmatch'] . '/', $file)) return $return;
-            if (!empty($opts['nsmatch']) && !preg_match('/' . $opts['nsmatch'] . '/', $item['ns'])) return $return;
-        } else {
-            if (empty($opts['listfiles'])) return $return;
-            if (empty($opts['skipacl']) && $item['perm'] < AUTH_READ) return $return;
-            if (!empty($opts['pagesonly']) && !str_ends_with($file, '.txt')) return $return;
-            if (empty($opts['showhidden']) && isHiddenPage($item['id'])) return $return;
-            if (!empty($opts['filematch']) && !preg_match('/' . $opts['filematch'] . '/', $file)) return $return;
-            if (!empty($opts['idmatch']) && !preg_match('/' . $opts['idmatch'] . '/', $item['id'])) return $return;
+        $item = [
+            'id' => $id,
+            'ns' => getNS($id),
+            'perm' => empty($opts['skipacl']) ? ($this->permission)($isDir ? $id . ':*' : $id) : AUTH_DELETE,
+        ];
+        if ($isDir && !empty($opts['listdirs']) && !empty($opts['sneakyacl']) && $item['perm'] < AUTH_READ) {
+            return false; //neither list nor recurse forbidden items
+        }
+        if (!($isDir ? $this->isDirListed($item, $file, $opts) : $this->isFileListed($item, $file, $opts))) {
+            return $isTraversed;
         }
 
-        // still here? prepare the item
-        $item['type']  = $type;
+        $item['type'] = $type;
         $item['level'] = $lvl;
-        $item['open']  = $return;
+        $item['open'] = $isTraversed;
+        $data[] = $item + $this->readDetails($id, $base . '/' . $file, $type, $opts);
+        return $isTraversed;
+    }
 
+    /**
+     * @param array{id: string, ns: string|false, perm: int} $item
+     * @param array<string, scalar|null> $opts
+     */
+    protected function isDirListed(array $item, string $file, array $opts): bool
+    {
+        return !empty($opts['listdirs'])
+            && $this->matches($opts, 'dirmatch', $file)
+            && $this->matches($opts, 'nsmatch', (string)$item['ns']);
+    }
+
+    /**
+     * @param array{id: string, ns: string|false, perm: int} $item
+     * @param array<string, scalar|null> $opts
+     */
+    protected function isFileListed(array $item, string $file, array $opts): bool
+    {
+        return !empty($opts['listfiles'])
+            && $item['perm'] >= AUTH_READ
+            && (empty($opts['pagesonly']) || $this->isPage($file))
+            && (!empty($opts['showhidden']) || !isHiddenPage($item['id']))
+            && $this->matches($opts, 'filematch', $file)
+            && $this->matches($opts, 'idmatch', $item['id']);
+    }
+
+    /**
+     * @param array<string, scalar|null> $opts
+     * @return mixed[] the values the options ask for
+     */
+    protected function readDetails(string $id, string $path, string $type, array $opts): array
+    {
+        $details = [];
         if (!empty($opts['meta'])) {
-            $item['file']       = PhpString::basename($file);
-            $item['size']       = filesize($base . '/' . $file);
-            $item['mtime']      = filemtime($base . '/' . $file);
-            $item['rev']        = $item['mtime'];
-            $item['writable']   = is_writable($base . '/' . $file);
-            $item['executable'] = is_executable($base . '/' . $file);
+            $time = filemtime($path);
+            $details = [
+                'file' => PhpString::basename($path),
+                'size' => filesize($path),
+                'mtime' => $time,
+                'rev' => $time,
+                'writable' => is_writable($path),
+                'executable' => is_executable($path),
+            ];
         }
-
-        if ($type == 'f') {
-            if (!empty($opts['hash'])) $item['hash'] = md5(io_readFile($base . '/' . $file, false));
-            if (!empty($opts['firsthead'])) {
-                $item['title'] = p_get_first_heading($item['id'], METADATA_DONT_RENDER);
-            }
+        if ($type === 'f' && !empty($opts['hash'])) {
+            $details['hash'] = md5((string)io_readFile($path, false)); // NOSONAR plugins expect an MD5 hash
         }
+        if ($type === 'f' && !empty($opts['firsthead'])) {
+            $details['title'] = p_get_first_heading($id, METADATA_DONT_RENDER);
+        }
+        return $details;
+    }
 
-        // finally add the item
-        $data[] = $item;
-        return $return;
+    /**
+     * @param array<string, scalar|null> $opts
+     */
+    protected function matches(array $opts, string $option, string $subject): bool
+    {
+        return empty($opts[$option]) || preg_match('/' . $opts[$option] . '/', $subject);
+    }
+
+    protected function isPage(string $file): bool
+    {
+        return str_ends_with($file, '.txt');
+    }
+
+    protected function isReadable(string $id): bool
+    {
+        return ($this->permission)($id) >= AUTH_READ;
+    }
+
+    /**
+     * @param mixed[] $data
+     */
+    protected function addReadable(&$data, string $id): bool
+    {
+        if (!$this->isReadable($id)) {
+            return false;
+        }
+        $data[] = ['id' => $id];
+        return true;
     }
 }
