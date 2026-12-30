@@ -2,6 +2,7 @@
 
 namespace dokuwiki\File;
 
+use dokuwiki\ChangeLog\ChangeLog;
 use dokuwiki\ChangeLog\MediaChangeLog;
 use dokuwiki\ChangeLog\PageChangeLog;
 
@@ -13,47 +14,41 @@ class Existence
     /**
      * Wiki page existence check
      *
-     * parameters as for wikiFN
-     *
      * @author Chris Smith <chris@jalakai.co.uk>
      *
-     * @param string $id page id
+     * @param string $id page id, an anchor is ignored
      * @param string|int $rev empty or revision timestamp
      * @param bool $clean flag indicating that $id should be cleaned (see wikiFN as well)
-     * @param bool $date_at
-     * @return bool exists?
+     * @param bool $dateAt $rev is a date, check the revision that was the current one then
      */
-    public static function page($id, $rev = '', $clean = true, $date_at = false)
+    public static function page(string $id, string|int $rev = '', bool $clean = true, bool $dateAt = false): bool
     {
-        $id = (explode('#', $id, 2))[0]; // #3608
-
-        if ($rev !== '' && $date_at) {
-            $pagelog = new PageChangeLog($id);
-            $pagelog_rev = $pagelog->getLastRevisionAt($rev);
-            if ($pagelog_rev !== false)
-                $rev = $pagelog_rev;
+        $id = explode('#', $id, 2)[0]; // #3608
+        if ($rev !== '' && $dateAt) {
+            $rev = self::getRevisionAt(new PageChangeLog($id), $rev);
         }
-        return file_exists(PagePaths::getPage($id, $rev, $clean));
+        return file_exists(wikiFN($id, $rev, $clean));
     }
 
     /**
      * Media existence check
      *
-     * @param string $id page id
+     * @param string $id media id
      * @param string|int $rev empty or revision timestamp
      * @param bool $clean flag indicating that $id should be cleaned (see mediaFN as well)
-     * @param bool $date_at
-     * @return bool exists?
+     * @param bool $dateAt $rev is a date, check the revision that was the current one then
      */
-    public static function media($id, $rev = '', $clean = true, $date_at = false)
+    public static function media(string $id, string|int $rev = '', bool $clean = true, bool $dateAt = false): bool
     {
-        if ($rev !== '' && $date_at) {
-            $changeLog = new MediaChangeLog($id);
-            $changelog_rev = $changeLog->getLastRevisionAt($rev);
-            if ($changelog_rev !== false) {
-                $rev = $changelog_rev;
-            }
+        if ($rev !== '' && $dateAt) {
+            $rev = self::getRevisionAt(new MediaChangeLog($id), $rev);
         }
-        return file_exists(MediaPaths::getMedia($id, $rev, $clean));
+        return file_exists(mediaFN($id, $rev, $clean));
+    }
+
+    protected static function getRevisionAt(ChangeLog $changeLog, string|int $date): string|int
+    {
+        $revision = $changeLog->getLastRevisionAt((int)$date);
+        return $revision === false ? $date : $revision;
     }
 }

@@ -12,33 +12,23 @@ class IdParts
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      *
-     * @param string $id
      * @return string|false the namespace part or false if the given ID has no namespace (root)
      */
-    public static function getNamespace($id)
+    public static function getNamespace(string $id): string|false
     {
-        $pos = strrpos((string)$id, ':');
-        if ($pos !== false) {
-            return substr((string)$id, 0, $pos);
-        }
-        return false;
+        $pos = strrpos($id, ':');
+        return $pos === false ? false : substr($id, 0, $pos);
     }
 
     /**
      * Returns the ID without the namespace
      *
      * @author Andreas Gohr <andi@splitbrain.org>
-     *
-     * @param string $id
-     * @return string
      */
-    public static function getName($id)
+    public static function getName(string $id): string
     {
         $pos = strrpos($id, ':');
-        if ($pos !== false) {
-            return substr($id, $pos + 1);
-        }
-        return $id;
+        return $pos === false ? $id : substr($id, $pos + 1);
     }
 
     /**
@@ -46,12 +36,12 @@ class IdParts
      *
      * @author Nathan Fritz <fritzn@crown.edu>
      *
-     * @param string $id
-     * @return string
+     * @return string|false the last part of the namespace or false if the given ID has no namespace (root)
      */
-    public static function getCurrentNamespace($id)
+    public static function getCurrentNamespace(string $id): string|false
     {
-        return self::getName(self::getNamespace($id));
+        $namespace = self::getNamespace($id);
+        return $namespace === false ? false : self::getName($namespace);
     }
 
     /**
@@ -59,21 +49,15 @@ class IdParts
      *
      * @author Nathan Fritz <fritzn@crown.edu>
      *
-     * @param string $id
-     * @return string
+     * @param string $start the name of the start pages
      */
-    public static function getNameOrNamespace($id)
+    public static function getNameOrNamespace(string $id, string $start): string
     {
-        global $conf;
-
-        $p = self::getName($id);
-        if (in_array($p, [$conf['start'], false, ''], true)) {
-            $p = self::getCurrentNamespace($id);
-            if ($p === false || $p === '') {
-                return $conf['start'];
-            }
+        $name = self::getName($id);
+        if ($name === $start || $name === '') {
+            $name = (string)self::getCurrentNamespace($id);
         }
-        return $p;
+        return $name === '' ? $start : $name;
     }
 
     /**
@@ -83,18 +67,12 @@ class IdParts
      * “*”. Output is escaped.
      *
      * @author Adrian Lang <lang@cosmocode.de>
-     *
-     * @param string $id page id
-     * @return string
      */
-    public static function format($id)
+    public static function format(string $id): string
     {
         if (!$id || $id === ':') {
             return '*';
         }
-        if (str_ends_with($id, ':')) {
-            $id .= '*';
-        }
-        return hsc($id);
+        return hsc(str_ends_with($id, ':') ? $id . '*' : $id);
     }
 }

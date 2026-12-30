@@ -10,49 +10,44 @@ use dokuwiki\Extension\Event;
 class HiddenPages
 {
     /**
+     * @param string $pattern matches the IDs of the hidden pages, no page is hidden when it is empty
+     */
+    public function __construct(protected readonly string $pattern)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+        global $ACT;
+
+        return new self($ACT == 'admin' || empty($conf['hidepages']) ? '' : (string)$conf['hidepages']);
+    }
+
+    /**
      * Checks a pageid against $conf['hidepages']
      *
      * @author Andreas Gohr <gohr@cosmocode.de>
      *
-     * @param string $id page id
-     * @return bool
+     * @trigger PAGEUTILS_ID_HIDEPAGE
      */
-    public static function isHidden($id)
+    public function isHidden(string $id): bool
     {
         $data = ['id' => $id, 'hidden' => false];
-        Event::createAndTrigger('PAGEUTILS_ID_HIDEPAGE', $data, '_isHiddenPage');
-        return $data['hidden'];
+        Event::createAndTrigger('PAGEUTILS_ID_HIDEPAGE', $data, $this->check(...));
+        /** @var array{id: string, hidden: bool} $data the event handlers can change it */
+        return (bool)$data['hidden'];
     }
 
     /**
      * callback checks if page is hidden
      *
-     * @param array $data event data    - see isHiddenPage()
+     * @param array{id: string, hidden: bool} $data event data
      */
-    public static function check(&$data)
+    public function check(array &$data): void
     {
-        global $conf;
-        global $ACT;
-
-        if ($data['hidden']) return;
-        if (empty($conf['hidepages'])) return;
-        if ($ACT == 'admin') return;
-
-        if (preg_match('/' . $conf['hidepages'] . '/ui', ':' . $data['id'])) {
+        if (!$data['hidden'] && $this->pattern && preg_match('/' . $this->pattern . '/ui', ':' . $data['id'])) {
             $data['hidden'] = true;
         }
-    }
-
-    /**
-     * Reverse of isHiddenPage
-     *
-     * @author Andreas Gohr <gohr@cosmocode.de>
-     *
-     * @param string $id page id
-     * @return bool
-     */
-    public static function isVisible($id)
-    {
-        return !self::isHidden($id);
     }
 }

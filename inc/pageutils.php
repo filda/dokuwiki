@@ -41,7 +41,7 @@ use dokuwiki\Id\SectionId;
  */
 function getID($param = 'id', $clean = true)
 {
-    return RequestId::get($param, $clean);
+    return RequestId::fromRequest()->get((string)$param, (bool)$clean);
 }
 
 /**
@@ -58,7 +58,13 @@ function getID($param = 'id', $clean = true)
  */
 function cleanID($raw_id, $ascii = false)
 {
-    return IdCleaner::clean($raw_id, $ascii);
+    global $cache_cleanid;
+
+    $raw_id = (string)$raw_id;
+    if ($ascii) {
+        return IdCleaner::fromConfig()->clean($raw_id, true);
+    }
+    return $cache_cleanid[$raw_id] ??= IdCleaner::fromConfig()->clean($raw_id);
 }
 
 /**
@@ -71,7 +77,7 @@ function cleanID($raw_id, $ascii = false)
  */
 function getNS($id)
 {
-    return IdParts::getNamespace($id);
+    return IdParts::getNamespace((string)$id);
 }
 
 /**
@@ -84,7 +90,7 @@ function getNS($id)
  */
 function noNS($id)
 {
-    return IdParts::getName($id);
+    return is_string($id) ? IdParts::getName($id) : $id;
 }
 
 /**
@@ -97,7 +103,7 @@ function noNS($id)
  */
 function curNS($id)
 {
-    return IdParts::getCurrentNamespace($id);
+    return IdParts::getCurrentNamespace((string)$id);
 }
 
 /**
@@ -110,21 +116,22 @@ function curNS($id)
  */
 function noNSorNS($id)
 {
-    return IdParts::getNameOrNamespace($id);
+    global $conf;
+    return IdParts::getNameOrNamespace((string)$id, (string)$conf['start']);
 }
 
 /**
  * Creates a XHTML valid linkid from a given headline title
  *
  * @param string  $title   The headline title
- * @param array|bool   $check   Existing IDs
+ * @param array|bool   $check   Existing IDs, not checked when it is no array
  * @return string the title
  *
  * @author Andreas Gohr <andi@splitbrain.org>
  */
 function sectionID($title, &$check)
 {
-    return SectionId::fromTitle($title, $check);
+    return SectionId::fromTitle((string)$title, $check);
 }
 
 /**
@@ -142,7 +149,7 @@ function sectionID($title, &$check)
  */
 function page_exists($id, $rev = '', $clean = true, $date_at = false)
 {
-    return Existence::page($id, $rev, $clean, $date_at);
+    return Existence::page((string)$id, $rev ?? '', (bool)$clean, (bool)$date_at);
 }
 
 /**
@@ -156,7 +163,7 @@ function page_exists($id, $rev = '', $clean = true, $date_at = false)
  */
 function media_exists($id, $rev = '', $clean = true, $date_at = false)
 {
-    return Existence::media($id, $rev, $clean, $date_at);
+    return Existence::media((string)$id, $rev ?? '', (bool)$clean, (bool)$date_at);
 }
 
 /**
@@ -174,7 +181,11 @@ function media_exists($id, $rev = '', $clean = true, $date_at = false)
  */
 function wikiFN($raw_id, $rev = '', $clean = true)
 {
-    return PagePaths::getPage($raw_id, $rev, $clean);
+    global $cache_wikifn;
+
+    $id = str_replace(':', '/', $clean ? cleanID($raw_id) : (string)$raw_id);
+    $rev = (int)$rev; // any falsy rev will be rev 0 in the cache
+    return $cache_wikifn[$id][$rev] ??= PagePaths::fromConfig()->getPage($id, $rev);
 }
 
 /**
@@ -187,7 +198,7 @@ function wikiFN($raw_id, $rev = '', $clean = true)
  */
 function wikiLockFN($id)
 {
-    return PagePaths::getLock($id);
+    return PagePaths::fromConfig()->getLock(cleanID($id));
 }
 
 
@@ -202,7 +213,7 @@ function wikiLockFN($id)
  */
 function metaFN($id, $ext)
 {
-    return PagePaths::getMeta($id, $ext);
+    return PagePaths::fromConfig()->getMeta(cleanID($id), (string)$ext);
 }
 
 /**
@@ -216,7 +227,7 @@ function metaFN($id, $ext)
  */
 function mediaMetaFN($id, $ext)
 {
-    return MediaPaths::getMeta($id, $ext);
+    return MediaPaths::fromConfig()->getMeta(cleanID($id), (string)$ext);
 }
 
 /**
@@ -226,11 +237,11 @@ function mediaMetaFN($id, $ext)
  * @author Michael Hamann <michael@content-space.de>
  *
  * @param string $id page id
- * @return array
+ * @return string[]
  */
 function metaFiles($id)
 {
-    return PagePaths::getMetaFiles($id);
+    return PagePaths::fromConfig()->getMetaFiles(cleanID($id));
 }
 
 /**
@@ -249,7 +260,7 @@ function metaFiles($id)
  */
 function mediaFN($id, $rev = '', $clean = true)
 {
-    return MediaPaths::getMedia($id, $rev, $clean);
+    return MediaPaths::fromConfig()->getMedia($clean ? cleanID($id) : (string)$id, empty($rev) ? null : (int)$rev);
 }
 
 /**
@@ -264,7 +275,7 @@ function mediaFN($id, $rev = '', $clean = true)
  */
 function localeFN($id, $ext = 'txt')
 {
-    return LocaleFile::getPath($id, $ext);
+    return LocaleFile::fromConfig()->getPath((string)$id, (string)$ext);
 }
 
 /**
@@ -381,7 +392,7 @@ function resolve_pageid($ns, &$page, &$exists, $rev = '', $date_at = false)
  */
 function getCacheName($data, $ext = '')
 {
-    return CacheFile::getPath($data, $ext);
+    return CacheFile::fromConfig()->getPath((string)$data, (string)$ext);
 }
 
 /**
@@ -394,17 +405,18 @@ function getCacheName($data, $ext = '')
  */
 function isHiddenPage($id)
 {
-    return HiddenPages::isHidden($id);
+    return HiddenPages::fromConfig()->isHidden((string)$id);
 }
 
 /**
  * callback checks if page is hidden
  *
- * @param array $data event data    - see isHiddenPage()
+ * @param array{id: string, hidden: bool} $data event data - see isHiddenPage()
+ * @return void
  */
 function _isHiddenPage(&$data)
 {
-    HiddenPages::check($data);
+    HiddenPages::fromConfig()->check($data);
 }
 
 /**
@@ -417,7 +429,7 @@ function _isHiddenPage(&$data)
  */
 function isVisiblePage($id)
 {
-    return HiddenPages::isVisible($id);
+    return !isHiddenPage($id);
 }
 
 /**
@@ -433,7 +445,7 @@ function isVisiblePage($id)
  */
 function prettyprint_id($id)
 {
-    return IdParts::format($id);
+    return IdParts::format((string)$id);
 }
 
 /**
@@ -455,7 +467,7 @@ function prettyprint_id($id)
  */
 function utf8_encodeFN($file, $safe = true)
 {
-    return FileNameEncoder::encode($file, $safe);
+    return FileNameEncoder::fromConfig()->encode((string)$file, (bool)$safe);
 }
 
 /**
@@ -471,7 +483,7 @@ function utf8_encodeFN($file, $safe = true)
  */
 function utf8_decodeFN($file)
 {
-    return FileNameEncoder::decode($file);
+    return FileNameEncoder::fromConfig()->decode((string)$file);
 }
 
 /**
@@ -489,5 +501,6 @@ function utf8_decodeFN($file)
  */
 function page_findnearest($page, $useacl = true)
 {
-    return NearestPage::find($page, $useacl);
+    global $ID;
+    return (new NearestPage((string)$ID, $useacl ? auth_quickaclcheck(...) : null))->find((string)$page);
 }

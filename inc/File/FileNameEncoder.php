@@ -10,60 +10,52 @@ use SafeFN;
 class FileNameEncoder
 {
     /**
+     * @param string $encoding the option fnencode: 'utf-8' for none, 'safe' for SafeFN or 'url'
+     */
+    public function __construct(protected readonly string $encoding)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((string)$conf['fnencode']);
+    }
+
+    /**
      * Encode a UTF-8 filename to use on any filesystem
-     *
-     * Uses the 'fnencode' option to determine encoding
-     *
-     * When the second parameter is true the string will
-     * be encoded only if non ASCII characters are detected -
-     * This makes it safe to run it multiple times on the
-     * same string (default is true)
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      * @see    urlencode
      *
      * @param string $file file name
-     * @param bool   $safe if true, only encoded when non ASCII characters detected
-     * @return string
+     * @param bool $safe if true, only encoded when non ASCII characters detected. This makes it safe to run it
+     *                   multiple times on the same string.
      */
-    public static function encode($file, $safe = true)
+    public function encode(string $file, bool $safe = true): string
     {
-        global $conf;
-        if ($conf['fnencode'] == 'utf-8') return $file;
-
-        if ($safe && preg_match('#^[a-zA-Z0-9/_\-\.%]+$#', $file)) {
+        if ($this->encoding === 'utf-8' || ($safe && preg_match('#^[a-zA-Z0-9/_\-\.%]+$#', $file))) {
             return $file;
         }
-
-        if ($conf['fnencode'] == 'safe') {
-            return SafeFN::encode($file);
+        if ($this->encoding === 'safe') {
+            return (string)SafeFN::encode($file);
         }
-
-        $file = urlencode($file);
-        $file = str_replace('%2F', '/', $file);
-        return $file;
+        return str_replace('%2F', '/', urlencode($file));
     }
 
     /**
      * Decode a filename back to UTF-8
      *
-     * Uses the 'fnencode' option to determine encoding
-     *
      * @author Andreas Gohr <andi@splitbrain.org>
      * @see    urldecode
-     *
-     * @param string $file file name
-     * @return string
      */
-    public static function decode($file)
+    public function decode(string $file): string
     {
-        global $conf;
-        if ($conf['fnencode'] == 'utf-8') return $file;
-
-        if ($conf['fnencode'] == 'safe') {
-            return SafeFN::decode($file);
-        }
-
-        return urldecode($file);
+        return match ($this->encoding) {
+            'utf-8' => $file,
+            'safe' => (string)SafeFN::decode($file),
+            default => urldecode($file),
+        };
     }
 }
