@@ -15,21 +15,22 @@ use dokuwiki\Auth\AclRules;
 use dokuwiki\Auth\BrowserId;
 use dokuwiki\Auth\Cipher;
 use dokuwiki\Auth\CookieSalt;
+use dokuwiki\Auth\Login;
+use dokuwiki\Auth\LoginCookie;
 use dokuwiki\Auth\Membership;
 use dokuwiki\Auth\NameEncoder;
 use dokuwiki\Auth\PasswordGenerator;
 use dokuwiki\Auth\PasswordHash;
+use dokuwiki\Auth\PasswordMail;
+use dokuwiki\Auth\Profile;
+use dokuwiki\Auth\Registration;
+use dokuwiki\Auth\TokenLogin;
 use dokuwiki\Auth\User;
 use dokuwiki\Extension\AuthPlugin;
 use dokuwiki\Extension\Event;
 use dokuwiki\Extension\PluginController;
 use dokuwiki\Input\Input;
-use dokuwiki\Ip;
-use dokuwiki\JWT;
-use dokuwiki\Logger;
-use dokuwiki\MailUtils;
 use dokuwiki\Session;
-use dokuwiki\Subscriptions\RegistrationSubscriptionSender;
 
 /**
  * Initialize the auth system.
@@ -157,70 +158,7 @@ function auth_loadACL()
  */
 function auth_tokenlogin()
 {
-    global $USERINFO;
-    global $INPUT;
-    /** @var DokuWiki_Auth_Plugin $auth */
-    global $auth;
-    if (!$auth) return false;
-
-    $headers = [];
-
-    // try to get the headers from Apache
-    if (function_exists('getallheaders')) {
-        $headers = getallheaders();
-        if (is_array($headers)) {
-            $headers = array_change_key_case($headers);
-        }
-    }
-
-    // get the headers from $_SERVER
-    if (!$headers) {
-        foreach ($_SERVER as $key => $value) {
-            if (str_starts_with($key, 'HTTP_')) {
-                // underscores in $_SERVER keys stand for dashes in the header name
-                $headers[strtolower(strtr(substr($key, 5), '_', '-'))] = $value;
-            }
-        }
-    }
-
-    // check authorization header
-    if (isset($headers['authorization'])) {
-        [$type, $token] = sexplode(' ', $headers['authorization'], 2);
-        if ($type !== 'Bearer') $token = ''; // not the token we want
-    }
-
-    // check x-dokuwiki-token header
-    if (isset($headers['x-dokuwiki-token'])) {
-        $token = $headers['x-dokuwiki-token'];
-    }
-
-    if (empty($token)) return false;
-
-    // check token
-    try {
-        $authtoken = JWT::validate($token);
-    } catch (Exception $e) {
-        Logger::debug('Token login failed: ' . $e->getMessage(), null, $e->getFile(), $e->getLine());
-        msg(hsc($e->getMessage()), -1);
-        return false;
-    }
-
-    // fetch user info from backend
-    $user = $authtoken->getUser();
-    $USERINFO = User::load($user)?->getData() ?? false;
-    if (!$USERINFO) return false;
-
-    // the code is correct, set up user
-    $INPUT->server->set('REMOTE_USER', $user);
-    $session = Session::getInstance();
-    $session->set('auth', array_merge($session->get('auth', []), [
-        'user' => $user,
-        'pass' => 'nope',
-        'info' => $USERINFO,
-        'token' => $token,
-    ]));
-
-    return true;
+    return TokenLogin::login();
 }
 
 /**
@@ -272,66 +210,7 @@ function auth_login_wrapper($evdata)
  */
 function auth_login($user, $pass, $sticky = false, $silent = false)
 {
-    global $USERINFO;
-    global $conf;
-    global $lang;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    if (!$auth instanceof AuthPlugin) return false;
-
-    if (!empty($user)) {
-        //usual login
-        if (!empty($pass)) usleep(random_int(0, 250)); // add a random delay to prevent timing attacks #4491
-        if (!empty($pass) && $auth->checkPass($user, $pass)) {
-            // make logininfo globally available
-            $INPUT->server->set('REMOTE_USER', $user);
-            $secret                 = auth_cookiesalt(!$sticky, true); //bind non-sticky to session
-            auth_setCookie($user, auth_encrypt($pass, $secret), $sticky);
-            return true;
-        }
-        //invalid credentials - log off
-        if (!$silent) {
-            http_status(403, 'Login failed');
-            msg($lang['badlogin'], -1);
-        }
-        auth_logoff();
-        return false;
-    }
-    // read cookie information
-    [$user, $sticky, $pass] = auth_getCookie();
-    if ($user && $pass) {
-        // we got a cookie - see if we can trust it
-
-        // get session info
-        if (Session::getInstance()->has('auth')) {
-            $session = Session::getInstance()->get('auth');
-            if (
-                isset($session['user']) &&
-                isset($session['pass']) &&
-                $auth->useSessionCache($user) &&
-                ($session['time'] >= @filemtime($conf['cachedir'] . '/sessionpurge')) &&
-                ($session['time'] >= time() - $conf['auth_security_timeout']) &&
-                ($session['user'] === $user) &&
-                ($session['pass'] === sha1($pass)) && //still crypted
-                ($session['buid'] === auth_browseruid())
-            ) {
-                // he has session, cookie and browser right - let him in
-                $INPUT->server->set('REMOTE_USER', $user);
-                $USERINFO = $session['info']; //FIXME move all references to session
-                return true;
-            }
-        }
-        // no we don't trust it yet - recheck pass but silent
-        $secret = auth_cookiesalt(!$sticky, true); //bind non-sticky to session
-        $pass   = auth_decrypt($pass, $secret);
-        return auth_login($user, $pass, $sticky, true);
-    }
-    //just to be sure
-    auth_logoff(true);
-    return false;
+    return Login::login($user, $pass, $sticky, $silent);
 }
 
 /**
@@ -454,42 +333,7 @@ function auth_decrypt($ciphertext, $secret)
  */
 function auth_logoff($keepbc = false)
 {
-    global $conf;
-    global $USERINFO;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    // logOff() methods of auth plugins write to $_SESSION and need an open session
-    $session = Session::getInstance();
-    $session->open();
-
-    $data = $session->get('auth');
-    if (is_array($data)) {
-        unset($data['user'], $data['pass'], $data['info']);
-        $session->set('auth', $data);
-    }
-    if (!$keepbc && $session->has('bc')) {
-        $session->set('bc', null);
-    }
-    $INPUT->server->remove('REMOTE_USER');
-    $USERINFO = null; //FIXME
-
-    if (isset($_COOKIE[DOKU_COOKIE])) {
-        $cookieDir = empty($conf['cookiedir']) ? DOKU_REL : $conf['cookiedir'];
-        setcookie(DOKU_COOKIE, '', [
-            'expires' => time() - 600000,
-            'path' => $cookieDir,
-            'secure' => ($conf['securecookie'] && Ip::isSsl()),
-            'httponly' => true,
-            'samesite' => $conf['samesitecookie'] ?: null, // null means browser default
-        ]);
-    }
-
-    if ($auth instanceof AuthPlugin) {
-        $auth->logOff();
-    }
+    Login::logoff($keepbc);
 }
 
 /**
@@ -730,28 +574,7 @@ function auth_pwgen($foruser = '')
  */
 function auth_sendPassword($user, $password)
 {
-    global $lang;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    if (!$auth instanceof AuthPlugin) return false;
-
-    $user     = $auth->cleanUser($user);
-    $account = User::load($user, false);
-
-    if (!$account?->getMail()) return false;
-
-    $text = rawLocale('password');
-    $trep = [
-        'FULLNAME' => $account->getFullName(),
-        'LOGIN'    => $user,
-        'PASSWORD' => $password
-    ];
-
-    $mail = new Mailer();
-    $mail->to($mail->getCleanName($account->getFullName()) . ' <' . $account->getMail() . '>');
-    $mail->subject($lang['regpwmail']);
-    $mail->setBody($text, $trep);
-    return $mail->send();
+    return PasswordMail::send($user, $password);
 }
 
 /**
@@ -766,66 +589,7 @@ function auth_sendPassword($user, $password)
  */
 function register()
 {
-    global $lang;
-    global $conf;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    global $INPUT;
-
-    if (!$INPUT->post->bool('save')) return false;
-    if (!actionOK('register')) return false;
-
-    // gather input
-    $login    = trim($auth->cleanUser($INPUT->post->str('login')));
-    $fullname = trim(preg_replace('/[\x00-\x1f:<>&%,;]+/', '', $INPUT->post->str('fullname')));
-    $email    = trim(preg_replace('/[\x00-\x1f:<>&%,;]+/', '', $INPUT->post->str('email')));
-    $pass     = $INPUT->post->str('pass');
-    $passchk  = $INPUT->post->str('passchk');
-
-    if (empty($login) || empty($fullname) || empty($email)) {
-        msg($lang['regmissing'], -1);
-        return false;
-    }
-
-    if ($conf['autopasswd']) {
-        $pass = auth_pwgen($login); // automatically generate password
-    } elseif (empty($pass) || empty($passchk)) {
-        msg($lang['regmissing'], -1); // complain about missing passwords
-        return false;
-    } elseif ($pass != $passchk) {
-        msg($lang['regbadpass'], -1); // complain about misspelled passwords
-        return false;
-    }
-
-    //check mail
-    if (!MailUtils::isValid($email)) {
-        msg($lang['regbadmail'], -1);
-        return false;
-    }
-
-    //okay try to create the user
-    if (!$auth->triggerUserMod('create', [$login, $pass, $fullname, $email])) {
-        msg($lang['regfail'], -1);
-        return false;
-    }
-
-    // send notification about the new user
-    $subscription = new RegistrationSubscriptionSender();
-    $subscription->sendRegister($login, $fullname, $email);
-
-    // are we done?
-    if (!$conf['autopasswd']) {
-        msg($lang['regsuccess2'], 1);
-        return true;
-    }
-
-    // autogenerated password? then send password to user
-    if (auth_sendPassword($login, $pass)) {
-        msg($lang['regsuccess'], 1);
-        return true;
-    }
-    msg($lang['regmailfail'], -1);
-    return false;
+    return Registration::register();
 }
 
 /**
@@ -837,86 +601,7 @@ function register()
  */
 function updateprofile()
 {
-    global $conf;
-    global $lang;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    if (!$INPUT->post->bool('save')) return false;
-    if (!checkSecurityToken()) return false;
-
-    if (!actionOK('profile')) {
-        msg($lang['profna'], -1);
-        return false;
-    }
-
-    $changes         = [];
-    $changes['pass'] = $INPUT->post->str('newpass');
-    $changes['name'] = $INPUT->post->str('fullname');
-    $changes['mail'] = $INPUT->post->str('email');
-
-    // check misspelled passwords
-    if ($changes['pass'] != $INPUT->post->str('passchk')) {
-        msg($lang['regbadpass'], -1);
-        return false;
-    }
-
-    // clean fullname and email
-    $changes['name'] = trim(preg_replace('/[\x00-\x1f:<>&%,;]+/', '', $changes['name']));
-    $changes['mail'] = trim(preg_replace('/[\x00-\x1f:<>&%,;]+/', '', $changes['mail']));
-
-    // no empty name and email (except the backend doesn't support them)
-    if (
-        (empty($changes['name']) && $auth->canDo('modName')) ||
-        (empty($changes['mail']) && $auth->canDo('modMail'))
-    ) {
-        msg($lang['profnoempty'], -1);
-        return false;
-    }
-    if (!MailUtils::isValid($changes['mail']) && $auth->canDo('modMail')) {
-        msg($lang['regbadmail'], -1);
-        return false;
-    }
-
-    $changes = array_filter($changes);
-
-    // check for unavailable capabilities
-    if (!$auth->canDo('modName')) unset($changes['name']);
-    if (!$auth->canDo('modMail')) unset($changes['mail']);
-    if (!$auth->canDo('modPass')) unset($changes['pass']);
-
-    // anything to do?
-    if ($changes === []) {
-        msg($lang['profnochange'], -1);
-        return false;
-    }
-
-    if ($conf['profileconfirm']) {
-        if (!$auth->checkPass($INPUT->server->str('REMOTE_USER'), $INPUT->post->str('oldpass'))) {
-            msg($lang['badpassconfirm'], -1);
-            return false;
-        }
-    }
-
-    if (!$auth->triggerUserMod('modify', [$INPUT->server->str('REMOTE_USER'), &$changes])) {
-        msg($lang['proffail'], -1);
-        return false;
-    }
-
-    if (array_key_exists('pass', $changes) && $changes['pass']) {
-        // update cookie and session with the changed data
-        [/* user */, $sticky, /* pass */] = auth_getCookie();
-        $pass = auth_encrypt($changes['pass'], auth_cookiesalt(!$sticky, true));
-        auth_setCookie($INPUT->server->str('REMOTE_USER'), $pass, (bool) $sticky);
-    } else {
-        // invalidate session cache
-        $session = Session::getInstance();
-        $session->set('auth', array_merge($session->get('auth', []), ['time' => 0]));
-    }
-
-    return true;
+    return Profile::update();
 }
 
 /**
@@ -926,43 +611,7 @@ function updateprofile()
  */
 function auth_deleteprofile()
 {
-    global $conf;
-    global $lang;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    if (!$INPUT->post->bool('delete')) return false;
-    if (!checkSecurityToken()) return false;
-
-    // action prevented or auth module disallows
-    if (!actionOK('profile_delete') || !$auth->canDo('delUser')) {
-        msg($lang['profnodelete'], -1);
-        return false;
-    }
-
-    if (!$INPUT->post->bool('confirm_delete')) {
-        msg($lang['profconfdeletemissing'], -1);
-        return false;
-    }
-
-    if ($conf['profileconfirm']) {
-        if (!$auth->checkPass($INPUT->server->str('REMOTE_USER'), $INPUT->post->str('oldpass'))) {
-            msg($lang['badpassconfirm'], -1);
-            return false;
-        }
-    }
-
-    $deleted = [];
-    $deleted[] = $INPUT->server->str('REMOTE_USER');
-    if ($auth->triggerUserMod('delete', [$deleted])) {
-        // force and immediate logout including removing the sticky cookie
-        auth_logoff();
-        return true;
-    }
-
-    return false;
+    return Profile::delete();
 }
 
 /**
@@ -1128,37 +777,7 @@ function auth_verifyPassword($clear, $crypt)
  */
 function auth_setCookie($user, $pass, $sticky)
 {
-    global $conf;
-    /* @var AuthPlugin $auth */
-    global $auth;
-    global $USERINFO;
-
-    if (!$auth instanceof AuthPlugin) return false;
-    $USERINFO = User::load($user)?->getData() ?? false;
-
-    // set cookie
-    $cookie    = base64_encode($user) . '|' . ((int) $sticky) . '|' . base64_encode($pass);
-    $cookieDir = empty($conf['cookiedir']) ? DOKU_REL : $conf['cookiedir'];
-    $time      = $sticky ? (time() + 60 * 60 * 24 * 365) : 0; //one year
-    setcookie(DOKU_COOKIE, $cookie, [
-        'expires' => $time,
-        'path' => $cookieDir,
-        'secure' => ($conf['securecookie'] && Ip::isSsl()),
-        'httponly' => true,
-        'samesite' => $conf['samesitecookie'] ?: null, // null means browser default
-    ]);
-
-    // set session
-    $session = Session::getInstance();
-    $session->set('auth', array_merge($session->get('auth', []), [
-        'user' => $user,
-        'pass' => sha1($pass),
-        'buid' => auth_browseruid(),
-        'info' => $USERINFO,
-        'time' => time(),
-    ]));
-
-    return true;
+    return Login::setCookie($user, $pass, $sticky);
 }
 
 /**
@@ -1168,14 +787,7 @@ function auth_setCookie($user, $pass, $sticky)
  */
 function auth_getCookie()
 {
-    if (!isset($_COOKIE[DOKU_COOKIE])) {
-        return [null, null, null];
-    }
-    [$user, $sticky, $pass] = sexplode('|', $_COOKIE[DOKU_COOKIE], 3, '');
-    $sticky = (bool) $sticky;
-    $pass   = base64_decode($pass);
-    $user   = base64_decode($user);
-    return [$user, $sticky, $pass];
+    return LoginCookie::get();
 }
 
 //Setup VIM: ex: et ts=2 :
