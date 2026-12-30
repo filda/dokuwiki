@@ -454,4 +454,144 @@ class PageUtilsTest extends DokuWikiTest
         $this->assertSame($encoded, utf8_encodeFN($name, $safe));
         $this->assertSame($name, utf8_decodeFN($encoded));
     }
+
+    public function testGetIdFromPathInfo(): void
+    {
+        $this->rewriteRequest(['PATH_INFO' => '/ns:page', 'REQUEST_URI' => '/index.php/other']);
+
+        $this->assertSame('ns:page', getID());
+    }
+
+    public function testGetIdPrefersTheRequestParameterOverThePath(): void
+    {
+        global $INPUT;
+        $this->rewriteRequest(['PATH_INFO' => '/ns:page']);
+        $INPUT->set('id', 'parameter');
+
+        $this->assertSame('parameter', getID());
+    }
+
+    public function testGetIdFromAnotherScriptIsTheStartPage(): void
+    {
+        global $conf;
+        $this->rewriteRequest(['SCRIPT_NAME' => '/wiki/doku.php', 'REQUEST_URI' => '/elsewhere/ns:page']);
+
+        $this->assertSame($conf['start'], getID());
+        $this->assertSame('', getID('media'));
+    }
+
+    public function testCachedResultsAreUsed(): void
+    {
+        global $cache_cleanid, $cache_wikifn;
+        $cache_cleanid = ['Raw ID' => 'cached'];
+        $cache_wikifn = ['cached' => [0 => '/current', 5 => '/old']];
+
+        $this->assertSame('cached', cleanID('Raw ID'));
+        $this->assertSame('raw_id', cleanID('Raw ID', true));
+        $this->assertSame('/current', wikiFN('Raw ID'));
+        $this->assertSame('/old', wikiFN('cached', '5', false));
+    }
+
+    public function testNamesWithoutANamespaceName(): void
+    {
+        global $conf;
+
+        $this->assertSame('', getNS(':page'));
+        $this->assertSame('', curNS(':page'));
+        $this->assertSame($conf['start'], noNSorNS(''));
+        $this->assertSame($conf['start'], noNSorNS(':' . $conf['start']));
+    }
+
+    public function testSectionIds(): void
+    {
+        $used = [];
+        $ids = [];
+        foreach (['1. A: B.c', 'a_bc', 'A bc', '2024', '...', '2024'] as $title) {
+            $ids[] = sectionID($title, $used);
+        }
+
+        $this->assertSame(['abc', 'a_bc', 'a_bc1', 'section2024', 'section', 'section20241'], $ids);
+        $this->assertSame($ids, $used);
+    }
+
+    public function testExistenceOfUncleanedIds(): void
+    {
+        $this->savePage('exists:page');
+        io_saveFile(mediaFN('exists:file.png'), 'x');
+
+        $this->assertTrue(page_exists('Exists:Page'));
+        $this->assertFalse(page_exists('Exists:Missing', '', false));
+        $this->assertTrue(media_exists('Exists:File.png'));
+        $this->assertFalse(media_exists('Exists:Missing.png', '', false));
+        // there is no changelog, so the date is taken as the revision
+        $this->assertFalse(page_exists('exists:none', 123, true, true));
+        $this->assertFalse(media_exists('exists:none.png', 123, true, true));
+    }
+
+    public function testFileNamesAreEncoded(): void
+    {
+        global $conf;
+        $conf['fnencode'] = 'url';
+        $conf['deaccent'] = 0;
+        $conf['compression'] = 0;
+
+        $this->assertSame($conf['datadir'] . '/ns/%C5%BE.txt', wikiFN('ns:ž'));
+        $this->assertSame($conf['olddir'] . '/ns/%C5%BE.7.txt', wikiFN('ns:ž', 7));
+        $this->assertSame($conf['metadir'] . '/ns/%C5%BE.meta', metaFN('ns:ž', '.meta'));
+        $this->assertSame($conf['mediadir'] . '/ns/%C5%BE.png', mediaFN('ns:ž.png'));
+        $this->assertSame($conf['mediaolddir'] . '/ns/%C5%BE.7.png', mediaFN('ns:ž.png', '7'));
+        $this->assertSame($conf['mediametadir'] . '/ns/%C5%BE.png.meta', mediaMetaFN('ns:ž.png', '.meta'));
+    }
+
+    public function testRevisionZeroIsTheCurrentFile(): void
+    {
+        $this->assertSame(wikiFN('zero'), wikiFN('zero', 0));
+        $this->assertSame(mediaFN('zero.png'), mediaFN('zero.png', 0));
+    }
+
+    public function testEncodedFileNamesAreEncodedAgainOnlyWhenForced(): void
+    {
+        global $conf;
+        $conf['fnencode'] = 'url';
+
+        $this->assertSame('a%20b', utf8_encodeFN('a%20b'));
+        $this->assertSame('a%2520b', utf8_encodeFN('a%20b', false));
+        $this->assertSame('a b', utf8_decodeFN('a%20b'));
+    }
+
+    public function testLocaleFnWithAnotherExtension(): void
+    {
+        global $conf;
+        $conf['lang'] = 'de';
+
+        $this->assertSame(DOKU_INC . 'inc/lang/en/edit.html', localeFN('edit', 'html'));
+    }
+
+    public function testHiddenPagesPatternMatchesTheWholeIdInAnyCase(): void
+    {
+        global $conf;
+        $conf['hidepages'] = '^:Ns:|draft$';
+
+        $this->assertTrue(isHiddenPage('ns:page'));
+        $this->assertTrue(isHiddenPage('wiki:Draft'));
+        $this->assertFalse(isHiddenPage('wiki:ns:page'));
+    }
+
+    public function testDefaultActionKeepsPagesHiddenByPlugins(): void
+    {
+        global $conf;
+        $conf['hidepages'] = '^:secret';
+        $hidden = ['id' => 'public', 'hidden' => true];
+        $matching = ['id' => 'secret', 'hidden' => false];
+        _isHiddenPage($hidden);
+        _isHiddenPage($matching);
+
+        $this->assertTrue($hidden['hidden']);
+        $this->assertTrue($matching['hidden']);
+    }
+
+    public function testFindNearestPageWithoutAName(): void
+    {
+        $this->assertFalse(page_findnearest(''));
+    }
 }
