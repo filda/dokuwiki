@@ -65,6 +65,22 @@ const head: Record<string, string> = {
     semantic: 'script[type="application/ld+json"]',
 };
 
+// Editors: they open the example page, get a word typed at its end and save it.
+const editors: Record<string, { start: string; input: string; output: string; save: string }> = {
+    moaieditor: {
+        start: '#moaied-start-button',
+        input: '#wiki__text',
+        output: '#moaied__preview_content', // the live preview
+        save: '#moaied__btn_save',
+    },
+    prosemirror: {
+        start: 'button.plugin_prosemirror_useWYSIWYG',
+        input: '#prosemirror__editor .ProseMirror',
+        output: '#prosemirror__editor .ProseMirror',
+        save: '#edbtn__save',
+    },
+};
+
 // Admin pages: page name => what the plugin puts on it. They are only opened, nothing is submitted.
 const admin: Record<string, Record<string, string>> = {
     advanced: {
@@ -88,7 +104,7 @@ for (const ext of extensions.filter((e) => e.type === 'plugin')) {
     test(`plugin ${ext.name}`, async ({ page, request }) => {
         const { name } = ext;
         expect(
-            name in rendered || name in scripts || name in head || name in admin || name === 'mcp',
+            [rendered, scripts, head, editors, admin].some((checks) => name in checks) || name === 'mcp',
             `${name} has no check, add one to smoke.spec.ts`,
         ).toBe(true);
 
@@ -158,6 +174,26 @@ for (const ext of extensions.filter((e) => e.type === 'plugin')) {
             await expect(page.locator(`head ${head[name]}`))
                 .toBeAttached()
                 .catch(() => problems.push(`missing in head: ${head[name]}`));
+        }
+        if (name in editors) {
+            const { start, input, output, save } = editors[name];
+            const elements = ['strong', 'li', 'td', 'a[href*="start"]'];
+            const word = `typed${Date.now()}`;
+            await login(page);
+            await page.goto(`/doku.php?id=extensions:${name}&do=edit`);
+            await page.locator(start).click();
+            for (const element of elements) {
+                await expect(page.locator(`${output} ${element}`).first()).toBeAttached();
+            }
+            await page.locator(input).press('Control+End');
+            await page.keyboard.type(` ${word}`);
+            await expect(page.locator(output)).toContainText(word);
+            await page.locator(save).click();
+            await expect(page.locator('#dw__editform')).toHaveCount(0);
+            await expect(page.locator('div.page')).toContainText(word);
+            for (const element of elements) {
+                await expectOutput(element);
+            }
         }
         if (name in admin) {
             // loadskin's known error needs an anonymous visitor, searchstats a search to count

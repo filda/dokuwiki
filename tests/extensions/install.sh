@@ -2,6 +2,7 @@
 # Installs the pinned external plugins and templates of each set (primary, popular;
 # all sets without arguments) from extensions.json into $EXTENSIONS_DIR/<set>/{plugins,tpl}/<name>.
 # A directory already at its pinned commit is kept; anything not in the list is removed.
+# Extensions without a usable git repository are pinned by "archive" (URL of a zip) and "sha256".
 set -o errexit -o nounset
 
 HERE=$(dirname "$0")
@@ -15,9 +16,12 @@ for set in "$@"; do
     php -r '
         $list = json_decode(file_get_contents($argv[2]), true, 512, JSON_THROW_ON_ERROR);
         foreach ($list as $e) {
-            if ($e["set"] === $argv[1]) echo "$e[type] $e[name] $e[repo] $e[commit] $e[status]\n";
+            if ($e["set"] === $argv[1]) {
+                $source = isset($e["archive"]) ? "archive $e[archive] $e[sha256]" : "git $e[repo] $e[commit]";
+                echo "$e[type] $e[name] $source $e[status]\n";
+            }
         }' "$set" "$HERE/extensions.json" |
-    while read -r type name repo commit status; do
+    while read -r type name method url pin status; do
         case $type in
             plugin) dir=$DEST/plugins/$name ;;
             template) dir=$DEST/tpl/$name ;;
@@ -25,16 +29,28 @@ for set in "$@"; do
         esac
         [ "$status" = skip ] && continue
         echo "$dir" >> "$keep"
-        if [ "$(cat "$dir/.pinned" 2>/dev/null)" = "$commit" ]; then
+        if [ "$(cat "$dir/.pinned" 2>/dev/null)" = "$pin" ]; then
             continue
         fi
-        echo "$type $name: $commit"
+        echo "$type $name: $pin"
         rm --recursive --force "$dir"
-        git init --quiet "$dir"
-        git -C "$dir" fetch --quiet --depth 1 "$repo" "$commit"
-        git -C "$dir" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
-        rm --recursive --force "$dir/.git"
-        echo "$commit" > "$dir/.pinned"
+        if [ "$method" = archive ]; then
+            tmp=$(mktemp --directory)
+            curl --fail --silent --show-error --location --output "$tmp/archive.zip" "$url"
+            if ! echo "$pin  $tmp/archive.zip" | sha256sum --check --status; then
+                echo "$name: $url has changed, check the new version and update sha256 in extensions.json" >&2
+                exit 1
+            fi
+            unzip -q "$tmp/archive.zip" "$name/*" -d "$tmp"
+            mv "$tmp/$name" "$dir"
+            rm --recursive --force "$tmp"
+        else
+            git init --quiet "$dir"
+            git -C "$dir" fetch --quiet --depth 1 "$url" "$pin"
+            git -C "$dir" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+            rm --recursive --force "$dir/.git"
+        fi
+        echo "$pin" > "$dir/.pinned"
     done
 
     for dir in "$DEST"/plugins/* "$DEST"/tpl/*; do
