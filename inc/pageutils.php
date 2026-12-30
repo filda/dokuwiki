@@ -8,14 +8,21 @@
  * @todo       Combine similar functions like {wiki,media,meta}FN()
  */
 
-use dokuwiki\Utf8\PhpString;
-use dokuwiki\Utf8\Clean;
-use dokuwiki\File\Resolver;
-use dokuwiki\Extension\Event;
-use dokuwiki\ChangeLog\MediaChangeLog;
-use dokuwiki\ChangeLog\PageChangeLog;
+use dokuwiki\File\CacheFile;
+use dokuwiki\File\Existence;
+use dokuwiki\File\FileNameEncoder;
+use dokuwiki\File\LocaleFile;
+use dokuwiki\File\MediaPaths;
 use dokuwiki\File\MediaResolver;
+use dokuwiki\File\PagePaths;
 use dokuwiki\File\PageResolver;
+use dokuwiki\File\Resolver;
+use dokuwiki\Id\HiddenPages;
+use dokuwiki\Id\IdCleaner;
+use dokuwiki\Id\IdParts;
+use dokuwiki\Id\NearestPage;
+use dokuwiki\Id\RequestId;
+use dokuwiki\Id\SectionId;
 
 /**
  * Fetch the an ID from request
@@ -34,79 +41,7 @@ use dokuwiki\File\PageResolver;
  */
 function getID($param = 'id', $clean = true)
 {
-    /** @var Input $INPUT */
-    global $INPUT;
-    global $conf;
-    global $ACT;
-
-    $id = $INPUT->str($param);
-
-    //construct page id from request URI
-    if (empty($id) && $conf['userewrite'] == 2) {
-        $request = $INPUT->server->str('REQUEST_URI');
-        $script = '';
-
-        //get the script URL
-        if ($conf['basedir']) {
-            $relpath = '';
-            if ($param != 'id') {
-                $relpath = 'lib/exe/';
-            }
-            $script = $conf['basedir'] . $relpath .
-                PhpString::basename($INPUT->server->str('SCRIPT_FILENAME'));
-        } elseif ($INPUT->server->str('PATH_INFO')) {
-            $request = $INPUT->server->str('PATH_INFO');
-        } elseif ($INPUT->server->str('SCRIPT_NAME')) {
-            $script = $INPUT->server->str('SCRIPT_NAME');
-        } elseif ($INPUT->server->str('DOCUMENT_ROOT') && $INPUT->server->str('SCRIPT_FILENAME')) {
-            $script = preg_replace(
-                '/^' . preg_quote($INPUT->server->str('DOCUMENT_ROOT'), '/') . '/',
-                '',
-                $INPUT->server->str('SCRIPT_FILENAME')
-            );
-            $script = '/' . $script;
-        }
-
-        //clean script and request (fixes a windows problem)
-        $script  = preg_replace('/\/\/+/', '/', $script);
-        $request = preg_replace('/\/\/+/', '/', $request);
-
-        //remove script URL and Querystring to gain the id
-        if (preg_match('/^' . preg_quote($script, '/') . '(.*)/', $request, $match)) {
-            $id = preg_replace('/\?.*/', '', $match[1]);
-        }
-        $id = urldecode($id);
-        //strip leading slashes
-        $id = preg_replace('!^/+!', '', $id);
-    }
-
-    // Namespace autolinking from URL
-    if (str_ends_with($id, ':') || ($conf['useslash'] && str_ends_with($id, '/'))) {
-        if (page_exists($id . $conf['start'])) {
-            // start page inside namespace
-            $id .= $conf['start'];
-        } elseif (page_exists($id . noNS(cleanID($id)))) {
-            // page named like the NS inside the NS
-            $id .= noNS(cleanID($id));
-        } elseif (page_exists($id)) {
-            // page like namespace exists
-            $id = substr($id, 0, -1);
-        } else {
-            // fall back to default
-            $id .= $conf['start'];
-        }
-        if (isset($ACT) && $ACT === 'show') {
-            $urlParameters = $_GET;
-            if (isset($urlParameters['id'])) {
-                unset($urlParameters['id']);
-            }
-            send_redirect(wl($id, $urlParameters, true, '&'));
-        }
-    }
-    if ($clean) $id = cleanID($id);
-    if ($id === '' && $param == 'id') return $conf['start'];
-
-    return $id;
+    return RequestId::get($param, $clean);
 }
 
 /**
@@ -123,48 +58,7 @@ function getID($param = 'id', $clean = true)
  */
 function cleanID($raw_id, $ascii = false)
 {
-    global $conf;
-    static $sepcharpat = null;
-
-    global $cache_cleanid;
-    $cache = & $cache_cleanid;
-
-    // check if it's already in the memory cache
-    if (!$ascii && isset($cache[(string)$raw_id])) {
-        return $cache[(string)$raw_id];
-    }
-
-    $sepchar = $conf['sepchar'];
-    if ($sepcharpat == null) // build string only once to save clock cycles
-        $sepcharpat = '#\\' . $sepchar . '+#';
-
-    $id = trim((string)$raw_id);
-    $id = PhpString::strtolower($id);
-
-    //alternative namespace seperator
-    if ($conf['useslash']) {
-        $id = strtr($id, ';/', '::');
-    } else {
-        $id = strtr($id, ';/', ':' . $sepchar);
-    }
-
-    if ($conf['deaccent'] == 2 || $ascii) $id = Clean::romanize($id);
-    if ($conf['deaccent'] || $ascii) $id = Clean::deaccent($id, -1);
-
-    //remove specials
-    $id = Clean::stripspecials($id, $sepchar, '\*');
-
-    if ($ascii) $id = Clean::strip($id);
-
-    //clean up
-    $id = preg_replace($sepcharpat, $sepchar, $id);
-    $id = preg_replace('#:+#', ':', $id);
-    $id = trim($id, ':._-');
-    $id = preg_replace('#:[:\._\-]+#', ':', $id);
-    $id = preg_replace('#[:\._\-]+:#', ':', $id);
-
-    if (!$ascii) $cache[(string)$raw_id] = $id;
-    return($id);
+    return IdCleaner::clean($raw_id, $ascii);
 }
 
 /**
@@ -177,11 +71,7 @@ function cleanID($raw_id, $ascii = false)
  */
 function getNS($id)
 {
-    $pos = strrpos((string)$id, ':');
-    if ($pos !== false) {
-        return substr((string)$id, 0, $pos);
-    }
-    return false;
+    return IdParts::getNamespace($id);
 }
 
 /**
@@ -194,11 +84,7 @@ function getNS($id)
  */
 function noNS($id)
 {
-    $pos = strrpos($id, ':');
-    if ($pos !== false) {
-        return substr($id, $pos + 1);
-    }
-    return $id;
+    return IdParts::getName($id);
 }
 
 /**
@@ -211,7 +97,7 @@ function noNS($id)
  */
 function curNS($id)
 {
-    return noNS(getNS($id));
+    return IdParts::getCurrentNamespace($id);
 }
 
 /**
@@ -224,16 +110,7 @@ function curNS($id)
  */
 function noNSorNS($id)
 {
-    global $conf;
-
-    $p = noNS($id);
-    if (in_array($p, [$conf['start'], false, ''], true)) {
-        $p = curNS($id);
-        if ($p === false || $p === '') {
-            return $conf['start'];
-        }
-    }
-    return $p;
+    return IdParts::getNameOrNamespace($id);
 }
 
 /**
@@ -247,24 +124,7 @@ function noNSorNS($id)
  */
 function sectionID($title, &$check)
 {
-    $title = str_replace([':', '.'], '', cleanID($title));
-    $new = ltrim($title, '0123456789_-');
-    if (empty($new)) {
-        $title = 'section' . preg_replace('/[^0-9]+/', '', $title); //keep numbers from headline
-    } else {
-        $title = $new;
-    }
-
-    if (is_array($check)) {
-        $suffix = 0;
-        $candidateTitle = $title;
-        while (in_array($candidateTitle, $check)) {
-            $candidateTitle = $title . ++$suffix;
-        }
-        $check [] = $candidateTitle;
-        return $candidateTitle;
-    }
-    return $title;
+    return SectionId::fromTitle($title, $check);
 }
 
 /**
@@ -282,15 +142,7 @@ function sectionID($title, &$check)
  */
 function page_exists($id, $rev = '', $clean = true, $date_at = false)
 {
-    $id = (explode('#', $id, 2))[0]; // #3608
-
-    if ($rev !== '' && $date_at) {
-        $pagelog = new PageChangeLog($id);
-        $pagelog_rev = $pagelog->getLastRevisionAt($rev);
-        if ($pagelog_rev !== false)
-            $rev = $pagelog_rev;
-    }
-    return file_exists(wikiFN($id, $rev, $clean));
+    return Existence::page($id, $rev, $clean, $date_at);
 }
 
 /**
@@ -304,14 +156,7 @@ function page_exists($id, $rev = '', $clean = true, $date_at = false)
  */
 function media_exists($id, $rev = '', $clean = true, $date_at = false)
 {
-    if ($rev !== '' && $date_at) {
-        $changeLog = new MediaChangeLog($id);
-        $changelog_rev = $changeLog->getLastRevisionAt($rev);
-        if ($changelog_rev !== false) {
-            $rev = $changelog_rev;
-        }
-    }
-    return file_exists(mediaFN($id, $rev, $clean));
+    return Existence::media($id, $rev, $clean, $date_at);
 }
 
 /**
@@ -329,43 +174,7 @@ function media_exists($id, $rev = '', $clean = true, $date_at = false)
  */
 function wikiFN($raw_id, $rev = '', $clean = true)
 {
-    global $conf;
-
-    global $cache_wikifn;
-    $cache = & $cache_wikifn;
-
-    $id = $raw_id;
-    $rev = (int) $rev; // any falsy rev will be rev 0 in the cache
-
-    if ($clean) $id = cleanID($id);
-    $id = str_replace(':', '/', $id);
-
-    if (isset($cache[$id]) && isset($cache[$id][$rev])) {
-        return $cache[$id][$rev];
-    }
-
-    if (empty($rev)) {
-        $fn = $conf['datadir'] . '/' . utf8_encodeFN($id) . '.txt';
-    } else {
-        $fn = $conf['olddir'] . '/' . utf8_encodeFN($id) . '.' . $rev . '.txt';
-        if ($conf['compression']) {
-            //test for extensions here, we want to read both compressions
-            if (file_exists($fn . '.gz')) {
-                $fn .= '.gz';
-            } elseif (file_exists($fn . '.bz2')) {
-                $fn .= '.bz2';
-            } else {
-                //file doesnt exist yet, so we take the configured extension
-                $fn .= '.' . $conf['compression'];
-            }
-        }
-    }
-
-    if (!isset($cache[$id])) {
-        $cache[$id] = [];
-    }
-    $cache[$id][$rev] = $fn;
-    return $fn;
+    return PagePaths::getPage($raw_id, $rev, $clean);
 }
 
 /**
@@ -378,8 +187,7 @@ function wikiFN($raw_id, $rev = '', $clean = true)
  */
 function wikiLockFN($id)
 {
-    global $conf;
-    return $conf['lockdir'] . '/' . md5(cleanID($id)) . '.lock';
+    return PagePaths::getLock($id);
 }
 
 
@@ -394,12 +202,7 @@ function wikiLockFN($id)
  */
 function metaFN($id, $ext)
 {
-    global $conf;
-    $id = cleanID($id);
-    $id = str_replace(':', '/', $id);
-
-    $fn = $conf['metadir'] . '/' . utf8_encodeFN($id) . $ext;
-    return $fn;
+    return PagePaths::getMeta($id, $ext);
 }
 
 /**
@@ -413,12 +216,7 @@ function metaFN($id, $ext)
  */
 function mediaMetaFN($id, $ext)
 {
-    global $conf;
-    $id = cleanID($id);
-    $id = str_replace(':', '/', $id);
-
-    $fn = $conf['mediametadir'] . '/' . utf8_encodeFN($id) . $ext;
-    return $fn;
+    return MediaPaths::getMeta($id, $ext);
 }
 
 /**
@@ -432,10 +230,7 @@ function mediaMetaFN($id, $ext)
  */
 function metaFiles($id)
 {
-    $basename = metaFN($id, '');
-    $files    = glob($basename . '.*', GLOB_MARK);
-    // filter files like foo.bar.meta when $id == 'foo'
-    return    $files ? preg_grep('/^' . preg_quote($basename, '/') . '\.[^.\/]*$/u', $files) : [];
+    return PagePaths::getMetaFiles($id);
 }
 
 /**
@@ -454,15 +249,7 @@ function metaFiles($id)
  */
 function mediaFN($id, $rev = '', $clean = true)
 {
-    global $conf;
-    if ($clean) $id = cleanID($id);
-    $id = str_replace(':', '/', $id);
-    if (empty($rev)) {
-        return $conf['mediadir'] . '/' . utf8_encodeFN($id);
-    }
-    $ext = mimetype($id);
-    $name = substr($id, 0, -1 * strlen($ext[0]) - 1);
-    return $conf['mediaolddir'] . '/' . utf8_encodeFN($name . '.' . ( (int) $rev ) . '.' . $ext[0]);
+    return MediaPaths::getMedia($id, $rev, $clean);
 }
 
 /**
@@ -477,16 +264,7 @@ function mediaFN($id, $rev = '', $clean = true)
  */
 function localeFN($id, $ext = 'txt')
 {
-    global $conf;
-    $file = DOKU_CONF . 'lang/' . $conf['lang'] . '/' . $id . '.' . $ext;
-    if (!file_exists($file)) {
-        $file = DOKU_INC . 'inc/lang/' . $conf['lang'] . '/' . $id . '.' . $ext;
-        if (!file_exists($file)) {
-            //fall back to english
-            $file = DOKU_INC . 'inc/lang/en/' . $id . '.' . $ext;
-        }
-    }
-    return $file;
+    return LocaleFile::getPath($id, $ext);
 }
 
 /**
@@ -603,11 +381,7 @@ function resolve_pageid($ns, &$page, &$exists, $rev = '', $date_at = false)
  */
 function getCacheName($data, $ext = '')
 {
-    global $conf;
-    $md5  = md5($data);
-    $file = $conf['cachedir'] . '/' . $md5[0] . '/' . $md5 . $ext;
-    io_makeFileDir($file);
-    return $file;
+    return CacheFile::getPath($data, $ext);
 }
 
 /**
@@ -620,9 +394,7 @@ function getCacheName($data, $ext = '')
  */
 function isHiddenPage($id)
 {
-    $data = ['id' => $id, 'hidden' => false];
-    Event::createAndTrigger('PAGEUTILS_ID_HIDEPAGE', $data, '_isHiddenPage');
-    return $data['hidden'];
+    return HiddenPages::isHidden($id);
 }
 
 /**
@@ -632,16 +404,7 @@ function isHiddenPage($id)
  */
 function _isHiddenPage(&$data)
 {
-    global $conf;
-    global $ACT;
-
-    if ($data['hidden']) return;
-    if (empty($conf['hidepages'])) return;
-    if ($ACT == 'admin') return;
-
-    if (preg_match('/' . $conf['hidepages'] . '/ui', ':' . $data['id'])) {
-        $data['hidden'] = true;
-    }
+    HiddenPages::check($data);
 }
 
 /**
@@ -654,7 +417,7 @@ function _isHiddenPage(&$data)
  */
 function isVisiblePage($id)
 {
-    return !isHiddenPage($id);
+    return HiddenPages::isVisible($id);
 }
 
 /**
@@ -670,13 +433,7 @@ function isVisiblePage($id)
  */
 function prettyprint_id($id)
 {
-    if (!$id || $id === ':') {
-        return '*';
-    }
-    if (str_ends_with($id, ':')) {
-        $id .= '*';
-    }
-    return hsc($id);
+    return IdParts::format($id);
 }
 
 /**
@@ -698,20 +455,7 @@ function prettyprint_id($id)
  */
 function utf8_encodeFN($file, $safe = true)
 {
-    global $conf;
-    if ($conf['fnencode'] == 'utf-8') return $file;
-
-    if ($safe && preg_match('#^[a-zA-Z0-9/_\-\.%]+$#', $file)) {
-        return $file;
-    }
-
-    if ($conf['fnencode'] == 'safe') {
-        return SafeFN::encode($file);
-    }
-
-    $file = urlencode($file);
-    $file = str_replace('%2F', '/', $file);
-    return $file;
+    return FileNameEncoder::encode($file, $safe);
 }
 
 /**
@@ -727,14 +471,7 @@ function utf8_encodeFN($file, $safe = true)
  */
 function utf8_decodeFN($file)
 {
-    global $conf;
-    if ($conf['fnencode'] == 'utf-8') return $file;
-
-    if ($conf['fnencode'] == 'safe') {
-        return SafeFN::decode($file);
-    }
-
-    return urldecode($file);
+    return FileNameEncoder::decode($file);
 }
 
 /**
@@ -752,17 +489,5 @@ function utf8_decodeFN($file)
  */
 function page_findnearest($page, $useacl = true)
 {
-    if ((string) $page === '') return false;
-    global $ID;
-
-    $ns = $ID;
-    do {
-        $ns = getNS($ns);
-        $pageid = cleanID("$ns:$page");
-        if (page_exists($pageid) && (!$useacl || auth_quickaclcheck($pageid) >= AUTH_READ)) {
-            return $pageid;
-        }
-    } while ($ns !== false);
-
-    return false;
+    return NearestPage::find($page, $useacl);
 }

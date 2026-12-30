@@ -3351,6 +3351,18 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Extension/SyntaxPlugin.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$date_at of method dokuwiki\\\\ChangeLog\\\\ChangeLog\\:\\:getLastRevisionAt\\(\\) expects float\\|int, int\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/File/Existence.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Strict comparison using \\!\\=\\= between string and false will always evaluate to true\\.$#',
+	'identifier' => 'notIdentical.alwaysTrue',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/File/Existence.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\File\\\\MediaFile\\:\\:getDisplayDimensions\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -3547,6 +3559,36 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/File/PageFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PagePaths\\:\\:getMetaFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PagePaths.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PagePaths\\:\\:getMetaFiles\\(\\) should return array but returns array\\|false\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PagePaths.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PagePaths\\:\\:getPage\\(\\) has parameter \\$clean with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PagePaths.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PagePaths\\:\\:getPage\\(\\) has parameter \\$raw_id with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PagePaths.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PagePaths\\:\\:getPage\\(\\) has parameter \\$rev with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PagePaths.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$rev of function page_exists expects int\\|string, int\\|string\\|false given\\.$#',
@@ -4634,6 +4676,90 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/httputils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'hidden\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/HiddenPages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Id\\\\HiddenPages\\:\\:check\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/HiddenPages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Id\\\\HiddenPages\\:\\:check\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/HiddenPages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Id\\\\HiddenPages\\:\\:isHidden\\(\\) should return bool but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/HiddenPages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Id\\\\IdCleaner\\:\\:clean\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/IdCleaner.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/IdCleaner.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Id/IdCleaner.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of static method dokuwiki\\\\Id\\\\IdParts\\:\\:getName\\(\\) expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/IdParts.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Strict comparison using \\=\\=\\= between string and false will always evaluate to false\\.$#',
+	'identifier' => 'identical.alwaysFalse',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/IdParts.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Access to property \\$server on an unknown class dokuwiki\\\\Id\\\\Input\\.$#',
+	'identifier' => 'class.notFound',
+	'count' => 10,
+	'path' => __DIR__ . '/../inc/Id/RequestId.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to method str\\(\\) on an unknown class dokuwiki\\\\Id\\\\Input\\.$#',
+	'identifier' => 'class.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/RequestId.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @var for variable \\$INPUT contains unknown class dokuwiki\\\\Id\\\\Input\\.$#',
+	'identifier' => 'class.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/RequestId.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function urldecode expects string, array\\|float\\|int\\|string\\|false\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/RequestId.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Id\\\\SectionId\\:\\:fromTitle\\(\\) has parameter \\$check with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Id/SectionId.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Info\\:\\:parseVersionString\\(\\) return type has no value type specified in iterable type array\\.$#',
@@ -6332,6 +6458,66 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Menu/Item/Edit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function _isHiddenPage\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function _isHiddenPage\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function metaFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function resolve_mediaid\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function resolve_pageid\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function sectionID\\(\\) has parameter \\$check with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function wikiFN\\(\\) has parameter \\$clean with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function wikiFN\\(\\) has parameter \\$raw_id with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function wikiFN\\(\\) has parameter \\$rev with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Strict comparison using \\!\\=\\= between string and false will always evaluate to true\\.$#',
+	'identifier' => 'notIdentical.alwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/pageutils.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Loose comparison using \\!\\= between dokuwiki\\\\Extension\\\\SyntaxPlugin and null will always evaluate to true\\.$#',
@@ -14423,144 +14609,6 @@ $ignoreErrors[] = [
 	'identifier' => 'deadCode.unreachable',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Access to property \\$server on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 10,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method str\\(\\) on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'hidden\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function _isHiddenPage\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function _isHiddenPage\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function cleanID\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function isHiddenPage\\(\\) should return bool but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function metaFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function metaFiles\\(\\) should return array but returns array\\|false\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function resolve_mediaid\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function resolve_pageid\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function sectionID\\(\\) has parameter \\$check with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function wikiFN\\(\\) has parameter \\$clean with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function wikiFN\\(\\) has parameter \\$raw_id with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function wikiFN\\(\\) has parameter \\$rev with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var for variable \\$INPUT contains unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$date_at of method dokuwiki\\\\ChangeLog\\\\ChangeLog\\:\\:getLastRevisionAt\\(\\) expects float\\|int, int\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$id of function noNS expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function urldecode expects string, array\\|float\\|int\\|string\\|false\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\!\\=\\= between string and false will always evaluate to true\\.$#',
-	'identifier' => 'notIdentical.alwaysTrue',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/pageutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\=\\=\\= between string and false will always evaluate to false\\.$#',
-	'identifier' => 'identical.alwaysFalse',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pageutils.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method Doku_Renderer_code\\:\\:code\\(\\) has no return type specified\\.$#',
