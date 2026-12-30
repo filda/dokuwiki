@@ -2,98 +2,91 @@
 
 namespace dokuwiki\File;
 
-use dokuwiki\Id\IdCleaner;
-
 /**
  * The files of a page
+ *
+ * All methods expect clean IDs.
  */
 class PagePaths
 {
+    /**
+     * @param string $pageDir the directory of the pages
+     * @param string $oldDir the directory of the old revisions
+     * @param string $metaDir the directory of the metadata
+     * @param string $lockDir the directory of the locks
+     * @param string $compression the extension of compressed old revisions, empty for none
+     */
+    public function __construct(
+        protected readonly FileNameEncoder $encoder,
+        protected readonly string $pageDir,
+        protected readonly string $oldDir,
+        protected readonly string $metaDir,
+        protected readonly string $lockDir,
+        protected readonly string $compression = ''
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self(
+            FileNameEncoder::fromConfig(),
+            (string)$conf['datadir'],
+            (string)$conf['olddir'],
+            (string)$conf['metadir'],
+            (string)$conf['lockdir'],
+            (string)$conf['compression']
+        );
+    }
+
     /**
      * returns the full path to the datafile specified by ID and optional revision
      *
      * The filename is URL encoded to protect Unicode chars
      *
-     * @param  $raw_id  string   id of wikipage
-     * @param  $rev     int|string   page revision, empty string for current
-     * @param  $clean   bool     flag indicating that $raw_id should be cleaned.  Only set to false
-     *                           when $id is guaranteed to have been cleaned already.
-     * @return string full path
+     * @param int $rev page revision, 0 for current
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function getPage($raw_id, $rev = '', $clean = true)
+    public function getPage(string $id, int $rev = 0): string
     {
-        global $conf;
-
-        global $cache_wikifn;
-        $cache = & $cache_wikifn;
-
-        $id = $raw_id;
-        $rev = (int) $rev; // any falsy rev will be rev 0 in the cache
-
-        if ($clean) $id = IdCleaner::clean($id);
-        $id = str_replace(':', '/', $id);
-
-        if (isset($cache[$id]) && isset($cache[$id][$rev])) {
-            return $cache[$id][$rev];
+        if ($rev === 0) {
+            return $this->pageDir . '/' . $this->encode($id) . '.txt';
         }
 
-        if (empty($rev)) {
-            $fn = $conf['datadir'] . '/' . FileNameEncoder::encode($id) . '.txt';
-        } else {
-            $fn = $conf['olddir'] . '/' . FileNameEncoder::encode($id) . '.' . $rev . '.txt';
-            if ($conf['compression']) {
-                //test for extensions here, we want to read both compressions
-                if (file_exists($fn . '.gz')) {
-                    $fn .= '.gz';
-                } elseif (file_exists($fn . '.bz2')) {
-                    $fn .= '.bz2';
-                } else {
-                    //file doesnt exist yet, so we take the configured extension
-                    $fn .= '.' . $conf['compression'];
-                }
+        $path = $this->oldDir . '/' . $this->encode($id) . '.' . $rev . '.txt';
+        if (!$this->compression) {
+            return $path;
+        }
+        //test for extensions here, we want to read both compressions
+        foreach (['.gz', '.bz2'] as $extension) {
+            if (file_exists($path . $extension)) {
+                return $path . $extension;
             }
         }
-
-        if (!isset($cache[$id])) {
-            $cache[$id] = [];
-        }
-        $cache[$id][$rev] = $fn;
-        return $fn;
+        //file doesnt exist yet, so we take the configured extension
+        return $path . '.' . $this->compression;
     }
 
     /**
      * Returns the full path to the file for locking the page while editing.
      *
      * @author Ben Coburn <btcoburn@silicodon.net>
-     *
-     * @param string $id page id
-     * @return string full path
      */
-    public static function getLock($id)
+    public function getLock(string $id): string
     {
-        global $conf;
-        return $conf['lockdir'] . '/' . md5(IdCleaner::clean($id)) . '.lock';
+        return $this->lockDir . '/' . md5($id) . '.lock'; // NOSONAR only a file name
     }
 
     /**
      * returns the full path to the meta file specified by ID and extension
      *
      * @author Steven Danz <steven-danz@kc.rr.com>
-     *
-     * @param string $id   page id
-     * @param string $ext  file extension
-     * @return string full path
      */
-    public static function getMeta($id, $ext)
+    public function getMeta(string $id, string $extension): string
     {
-        global $conf;
-        $id = IdCleaner::clean($id);
-        $id = str_replace(':', '/', $id);
-
-        $fn = $conf['metadir'] . '/' . FileNameEncoder::encode($id) . $ext;
-        return $fn;
+        return $this->metaDir . '/' . $this->encode($id) . $extension;
     }
 
     /**
@@ -102,14 +95,18 @@ class PagePaths
      * @author Esther Brunner <esther@kaffeehaus.ch>
      * @author Michael Hamann <michael@content-space.de>
      *
-     * @param string $id page id
-     * @return array
+     * @return string[]
      */
-    public static function getMetaFiles($id)
+    public function getMetaFiles(string $id): array
     {
-        $basename = self::getMeta($id, '');
-        $files    = glob($basename . '.*', GLOB_MARK);
+        $base = $this->getMeta($id, '');
+        $files = glob($base . '.*', GLOB_MARK) ?: [];
         // filter files like foo.bar.meta when $id == 'foo'
-        return    $files ? preg_grep('/^' . preg_quote($basename, '/') . '\.[^.\/]*$/u', $files) : [];
+        return preg_grep('/^' . preg_quote($base, '/') . '\.[^.\/]*$/u', $files) ?: [];
+    }
+
+    protected function encode(string $id): string
+    {
+        return $this->encoder->encode(str_replace(':', '/', $id));
     }
 }

@@ -11,6 +11,25 @@ use dokuwiki\Utf8\PhpString;
 class IdCleaner
 {
     /**
+     * @param string $separator replaces unwanted characters, the option sepchar
+     * @param bool $useSlash a slash separates namespaces, too
+     * @param int $deaccent 0 keeps accented characters, 1 removes the accents, 2 also romanizes
+     */
+    public function __construct(
+        protected readonly string $separator,
+        protected readonly bool $useSlash = false,
+        protected readonly int $deaccent = 1
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((string)$conf['sepchar'], (bool)$conf['useslash'], (int)$conf['deaccent']);
+    }
+
+    /**
      * Remove unwanted chars from ID
      *
      * Cleans a given ID to only use allowed characters. Accented characters are
@@ -18,53 +37,34 @@ class IdCleaner
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      *
-     * @param  string  $raw_id    The pageid to clean
-     * @param  boolean $ascii     Force ASCII
-     * @return string cleaned id
+     * @param string $rawId The pageid to clean
+     * @param bool $ascii Force ASCII
      */
-    public static function clean($raw_id, $ascii = false)
+    public function clean(string $rawId, bool $ascii = false): string
     {
-        global $conf;
-        static $sepcharpat = null;
-
-        global $cache_cleanid;
-        $cache = & $cache_cleanid;
-
-        // check if it's already in the memory cache
-        if (!$ascii && isset($cache[(string)$raw_id])) {
-            return $cache[(string)$raw_id];
-        }
-
-        $sepchar = $conf['sepchar'];
-        if ($sepcharpat == null) // build string only once to save clock cycles
-            $sepcharpat = '#\\' . $sepchar . '+#';
-
-        $id = trim((string)$raw_id);
-        $id = PhpString::strtolower($id);
+        $id = PhpString::strtolower(trim($rawId));
 
         //alternative namespace seperator
-        if ($conf['useslash']) {
-            $id = strtr($id, ';/', '::');
-        } else {
-            $id = strtr($id, ';/', ':' . $sepchar);
+        $id = strtr($id, ';/', $this->useSlash ? '::' : ':' . $this->separator);
+
+        if ($this->deaccent === 2 || $ascii) {
+            $id = Clean::romanize($id);
+        }
+        if ($this->deaccent || $ascii) {
+            $id = Clean::deaccent($id, -1);
         }
 
-        if ($conf['deaccent'] == 2 || $ascii) $id = Clean::romanize($id);
-        if ($conf['deaccent'] || $ascii) $id = Clean::deaccent($id, -1);
-
         //remove specials
-        $id = Clean::stripspecials($id, $sepchar, '\*');
-
-        if ($ascii) $id = Clean::strip($id);
+        $id = Clean::stripspecials($id, $this->separator, '\*');
+        if ($ascii) {
+            $id = Clean::strip($id);
+        }
 
         //clean up
-        $id = preg_replace($sepcharpat, $sepchar, $id);
-        $id = preg_replace('#:+#', ':', $id);
+        $id = (string)preg_replace('#\\' . $this->separator . '+#', $this->separator, $id);
+        $id = (string)preg_replace('#:+#', ':', $id);
         $id = trim($id, ':._-');
-        $id = preg_replace('#:[:\._\-]+#', ':', $id);
-        $id = preg_replace('#[:\._\-]+:#', ':', $id);
-
-        if (!$ascii) $cache[(string)$raw_id] = $id;
-        return($id);
+        $id = (string)preg_replace('#:[:\._\-]+#', ':', $id);
+        return (string)preg_replace('#[:\._\-]+:#', ':', $id);
     }
 }

@@ -7,6 +7,17 @@ namespace dokuwiki\File;
  */
 class CacheFile
 {
+    public function __construct(protected readonly string $cacheDir)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((string)$conf['cachedir']);
+    }
+
     /**
      * Returns the name of a cachefile from given data
      *
@@ -14,15 +25,13 @@ class CacheFile
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      *
-     * @param string $data  This data is used to create a unique md5 name
-     * @param string $ext   This is appended to the filename if given
-     * @return string       The filename of the cachefile
+     * @param string $data This data is used to create a unique md5 name
+     * @param string $extension This is appended to the filename if given
      */
-    public static function getPath($data, $ext = '')
+    public function getPath(string $data, string $extension = ''): string
     {
-        global $conf;
-        $md5  = md5($data);
-        $file = $conf['cachedir'] . '/' . $md5[0] . '/' . $md5 . $ext;
+        $hash = md5($data); // NOSONAR only a file name
+        $file = $this->cacheDir . '/' . $hash[0] . '/' . $hash . $extension;
         io_makeFileDir($file);
         return $file;
     }

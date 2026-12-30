@@ -2,6 +2,7 @@
 
 namespace dokuwiki\Id;
 
+use Closure;
 use dokuwiki\File\Existence;
 
 /**
@@ -10,32 +11,42 @@ use dokuwiki\File\Existence;
 class NearestPage
 {
     /**
-     * Find a page in the current namespace (determined from $ID) or any
-     * higher namespace that can be accessed by the current user,
-     * this condition can be overriden by an optional parameter.
+     * @param string $currentId the ID of the current page
+     * @param (Closure(string): int)|null $permission returns the permission of the current user for an ID, null
+     *                                                ignores the ACLs
+     */
+    public function __construct(protected readonly string $currentId, protected readonly ?Closure $permission = null)
+    {
+    }
+
+    /**
+     * Find a page in the current namespace or any higher namespace that can be accessed by the current user
      *
      * Used for sidebars, but can be used other stuff as well
      *
-     * @todo   add event hook
-     *
-     * @param  string $page the pagename you're looking for
-     * @param bool $useacl only return pages readable by the current user, false to ignore ACLs
+     * @param string $page the pagename you're looking for
      * @return false|string the full page id of the found page, false if any
      */
-    public static function find($page, $useacl = true)
+    public function find(string $page): string|false
     {
-        if ((string) $page === '') return false;
-        global $ID;
+        if ($page === '') {
+            return false;
+        }
 
-        $ns = $ID;
+        $namespace = $this->currentId;
         do {
-            $ns = IdParts::getNamespace($ns);
-            $pageid = IdCleaner::clean("$ns:$page");
-            if (Existence::page($pageid) && (!$useacl || auth_quickaclcheck($pageid) >= AUTH_READ)) {
-                return $pageid;
+            $namespace = IdParts::getNamespace((string)$namespace);
+            $id = cleanID("$namespace:$page");
+            if (Existence::page($id) && $this->isReadable($id)) {
+                return $id;
             }
-        } while ($ns !== false);
+        } while ($namespace !== false);
 
         return false;
+    }
+
+    protected function isReadable(string $id): bool
+    {
+        return !$this->permission instanceof Closure || ($this->permission)($id) >= AUTH_READ;
     }
 }

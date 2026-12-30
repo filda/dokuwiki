@@ -2,30 +2,36 @@
 
 namespace dokuwiki\File;
 
-use dokuwiki\Id\IdCleaner;
-
 /**
  * The files of a media file
+ *
+ * All methods expect clean IDs.
  */
 class MediaPaths
 {
     /**
-     * returns the full path to the media's meta file specified by ID and extension
-     *
-     * @author Kate Arzamastseva <pshns@ukr.net>
-     *
-     * @param string $id   media id
-     * @param string $ext  extension of media
-     * @return string
+     * @param string $mediaDir the directory of the media files
+     * @param string $oldDir the directory of the old revisions
+     * @param string $metaDir the directory of the metadata
      */
-    public static function getMeta($id, $ext)
+    public function __construct(
+        protected readonly FileNameEncoder $encoder,
+        protected readonly string $mediaDir,
+        protected readonly string $oldDir,
+        protected readonly string $metaDir
+    ) {
+    }
+
+    public static function fromConfig(): self
     {
         global $conf;
-        $id = IdCleaner::clean($id);
-        $id = str_replace(':', '/', $id);
 
-        $fn = $conf['mediametadir'] . '/' . FileNameEncoder::encode($id) . $ext;
-        return $fn;
+        return new self(
+            FileNameEncoder::fromConfig(),
+            (string)$conf['mediadir'],
+            (string)$conf['mediaolddir'],
+            (string)$conf['mediametadir']
+        );
     }
 
     /**
@@ -36,22 +42,26 @@ class MediaPaths
      * @author Andreas Gohr <andi@splitbrain.org>
      * @author Kate Arzamastseva <pshns@ukr.net>
      *
-     * @param string     $id  media id
-     * @param string|int $rev empty string or revision timestamp
-     * @param bool $clean
-     *
-     * @return string full path
+     * @param int|null $rev revision timestamp, null for the current file
      */
-    public static function getMedia($id, $rev = '', $clean = true)
+    public function getMedia(string $id, ?int $rev = null): string
     {
-        global $conf;
-        if ($clean) $id = IdCleaner::clean($id);
-        $id = str_replace(':', '/', $id);
-        if (empty($rev)) {
-            return $conf['mediadir'] . '/' . FileNameEncoder::encode($id);
+        $path = str_replace(':', '/', $id);
+        if ($rev === null) {
+            return $this->mediaDir . '/' . $this->encoder->encode($path);
         }
-        $ext = mimetype($id);
-        $name = substr($id, 0, -1 * strlen($ext[0]) - 1);
-        return $conf['mediaolddir'] . '/' . FileNameEncoder::encode($name . '.' . ( (int) $rev ) . '.' . $ext[0]);
+        $extension = (string)mimetype($path)[0];
+        $name = substr($path, 0, -1 * strlen($extension) - 1);
+        return $this->oldDir . '/' . $this->encoder->encode($name . '.' . $rev . '.' . $extension);
+    }
+
+    /**
+     * returns the full path to the media's meta file specified by ID and extension
+     *
+     * @author Kate Arzamastseva <pshns@ukr.net>
+     */
+    public function getMeta(string $id, string $extension): string
+    {
+        return $this->metaDir . '/' . $this->encoder->encode(str_replace(':', '/', $id)) . $extension;
     }
 }
