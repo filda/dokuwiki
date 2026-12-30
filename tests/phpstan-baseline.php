@@ -12046,12 +12046,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Utf8/Unicode.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function act_clean\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/actions.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function act_dispatch\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -12066,12 +12060,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function act_sendheaders\\(\\) has parameter \\$headers with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/actions.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/actions.php',
 ];
@@ -16105,12 +16093,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/parser/xhtmlsummary.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to an undefined method dokuwiki\\\\Extension\\\\PluginInterface\\:\\:isAccessibleByCurrentUser\\(\\)\\.$#',
-	'identifier' => 'method.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pluginutils.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function plugin_getcascade\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -16143,12 +16125,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function plugin_load\\(\\) has parameter \\$type with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/pluginutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var has invalid value \\(\\$admin_plugin AdminPlugin\\)\\: Unexpected token "\\$admin_plugin", expected type at offset 9 on line 1$#',
-	'identifier' => 'phpDoc.parseError',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/pluginutils.php',
 ];
@@ -20801,6 +20777,30 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/core/TestUtils.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\ActionName\\:\\:clean\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/ActionName.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/ActionName.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to an undefined method dokuwiki\\\\Extension\\\\PluginInterface\\:\\:isAccessibleByCurrentUser\\(\\)\\.$#',
+	'identifier' => 'method.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Extension/RequestedAdminPlugin.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @var has invalid value \\(\\$admin_plugin AdminPlugin\\)\\: Unexpected token "\\$admin_plugin", expected type at offset 9 on line 1$#',
+	'identifier' => 'phpDoc.parseError',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Extension/RequestedAdminPlugin.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\test\\\\mock\\\\AuthDeletePlugin\\:\\:__construct\\(\\) has parameter \\$canDeleteUser with no type specified\\.$#',

@@ -11,6 +11,7 @@
 use dokuwiki\Extension\AdminPlugin;
 use dokuwiki\Extension\PluginController;
 use dokuwiki\Extension\PluginInterface;
+use dokuwiki\Extension\RequestedAdminPlugin;
 
 if (!defined('DOKU_PLUGIN'))  define('DOKU_PLUGIN', DOKU_INC . 'lib/plugins/');
 // note that only [a-z0-9]+ is officially supported,
@@ -115,25 +116,5 @@ function plugin_getcascade()
  */
 function plugin_getRequestAdminPlugin()
 {
-    static $admin_plugin = false;
-    global $ACT,$INPUT,$INFO;
-
-    if ($admin_plugin === false) {
-        if (($ACT == 'admin') && ($page = $INPUT->str('page', '', true)) != '') {
-            $pluginlist = plugin_list('admin');
-            if (in_array($page, $pluginlist)) {
-                // attempt to load the plugin
-                /** @var $admin_plugin AdminPlugin */
-                $admin_plugin = plugin_load('admin', $page);
-                // verify
-                if ($admin_plugin && !$admin_plugin->isAccessibleByCurrentUser()) {
-                    $admin_plugin = null;
-                    $INPUT->remove('page');
-                    msg('For admins only', -1);
-                }
-            }
-        }
-    }
-
-    return $admin_plugin;
+    return RequestedAdminPlugin::get();
 }
