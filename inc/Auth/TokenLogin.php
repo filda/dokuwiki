@@ -3,6 +3,7 @@
 namespace dokuwiki\Auth;
 
 use Exception;
+use dokuwiki\Input\Input;
 use dokuwiki\JWT;
 use dokuwiki\Logger;
 use dokuwiki\Session;
@@ -12,18 +13,18 @@ use dokuwiki\Session;
  */
 class TokenLogin
 {
+    public function __construct(private readonly Input $input)
+    {
+    }
+
     /**
      * Try a token login
      *
      * @return bool true if token login succeeded
      */
-    public static function login()
+    public function login()
     {
         global $USERINFO;
-        global $INPUT;
-        /** @var DokuWiki_Auth_Plugin $auth */
-        global $auth;
-        if (!$auth) return false;
 
         $headers = [];
 
@@ -73,7 +74,7 @@ class TokenLogin
         if (!$USERINFO) return false;
 
         // the code is correct, set up user
-        $INPUT->server->set('REMOTE_USER', $user);
+        $this->input->server->set('REMOTE_USER', $user);
         $session = Session::getInstance();
         $session->set('auth', array_merge($session->get('auth', []), [
             'user' => $user,

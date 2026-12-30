@@ -158,7 +158,11 @@ function auth_loadACL()
  */
 function auth_tokenlogin()
 {
-    return TokenLogin::login();
+    /** @var Input $INPUT */
+    global $auth, $INPUT;
+    if (!$auth) return false;
+
+    return (new TokenLogin($INPUT))->login();
 }
 
 /**
@@ -210,7 +214,7 @@ function auth_login_wrapper($evdata)
  */
 function auth_login($user, $pass, $sticky = false, $silent = false)
 {
-    return Login::login($user, $pass, $sticky, $silent);
+    return Login::fromConfig()->login($user, $pass, $sticky, $silent);
 }
 
 /**
@@ -333,7 +337,7 @@ function auth_decrypt($ciphertext, $secret)
  */
 function auth_logoff($keepbc = false)
 {
-    Login::logoff($keepbc);
+    Login::fromConfig()->logoff($keepbc);
 }
 
 /**
@@ -574,7 +578,10 @@ function auth_pwgen($foruser = '')
  */
 function auth_sendPassword($user, $password)
 {
-    return PasswordMail::send($user, $password);
+    global $auth;
+    if (!$auth instanceof AuthPlugin) return false;
+
+    return (new PasswordMail($auth))->send($user, $password);
 }
 
 /**
@@ -589,7 +596,11 @@ function auth_sendPassword($user, $password)
  */
 function register()
 {
-    return Registration::register();
+    /** @var Input $INPUT */
+    global $conf, $auth, $INPUT;
+    if (!$auth instanceof AuthPlugin) return false;
+
+    return (new Registration($auth, $INPUT, (bool)$conf['autopasswd']))->register();
 }
 
 /**
@@ -601,7 +612,11 @@ function register()
  */
 function updateprofile()
 {
-    return Profile::update();
+    /** @var Input $INPUT */
+    global $conf, $auth, $INPUT;
+    if (!$auth instanceof AuthPlugin) return false;
+
+    return (new Profile($auth, $INPUT, (bool)$conf['profileconfirm']))->update();
 }
 
 /**
@@ -611,7 +626,11 @@ function updateprofile()
  */
 function auth_deleteprofile()
 {
-    return Profile::delete();
+    /** @var Input $INPUT */
+    global $conf, $auth, $INPUT;
+    if (!$auth instanceof AuthPlugin) return false;
+
+    return (new Profile($auth, $INPUT, (bool)$conf['profileconfirm']))->delete();
 }
 
 /**
@@ -777,7 +796,7 @@ function auth_verifyPassword($clear, $crypt)
  */
 function auth_setCookie($user, $pass, $sticky)
 {
-    return Login::setCookie($user, $pass, $sticky);
+    return Login::fromConfig()->setCookie($user, $pass, $sticky);
 }
 
 /**

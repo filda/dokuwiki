@@ -14,6 +14,45 @@ use dokuwiki\Session;
 class Login
 {
     /**
+     * @param AuthPlugin|null $auth null when the backend does not work
+     * @param Input $input
+     * @param int $timeout seconds until the password in the cookie is checked again
+     * @param string $purgeFile sessions older than this file are not trusted
+     * @param string $cookieDir path of the cookie
+     * @param bool $secure true to send the cookie over HTTPS only
+     * @param string|null $sameSite null for the default of the browser
+     */
+    public function __construct(
+        private readonly ?AuthPlugin $auth,
+        private readonly Input $input,
+        private readonly int $timeout,
+        private readonly string $purgeFile,
+        private readonly string $cookieDir,
+        private readonly bool $secure,
+        private readonly ?string $sameSite
+    ) {
+    }
+
+    /**
+     * Use the settings, the backend and the request from the global variables
+     */
+    public static function fromConfig(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $auth, $INPUT;
+
+        return new self(
+            $auth instanceof AuthPlugin ? $auth : null,
+            $INPUT,
+            (int)$conf['auth_security_timeout'],
+            $conf['cachedir'] . '/sessionpurge',
+            empty($conf['cookiedir']) ? DOKU_REL : $conf['cookiedir'],
+            $conf['securecookie'] && Ip::isSsl(),
+            $conf['samesitecookie'] ?: null // null means browser default
+        );
+    }
+
+    /**
      * This tries to login the user based on the sent auth credentials
      *
      * The authentication works like this: if a username was given
@@ -43,26 +82,21 @@ class Login
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      */
-    public static function login($user, $pass, $sticky = false, $silent = false)
+    public function login($user, $pass, $sticky = false, $silent = false)
     {
         global $USERINFO;
-        global $conf;
         global $lang;
-        /* @var AuthPlugin $auth */
-        global $auth;
-        /* @var Input $INPUT */
-        global $INPUT;
 
-        if (!$auth instanceof AuthPlugin) return false;
+        if (!$this->auth instanceof AuthPlugin) return false;
 
         if (!empty($user)) {
             //usual login
             if (!empty($pass)) usleep(random_int(0, 250)); // add a random delay to prevent timing attacks #4491
-            if (!empty($pass) && $auth->checkPass($user, $pass)) {
+            if (!empty($pass) && $this->auth->checkPass($user, $pass)) {
                 // make logininfo globally available
-                $INPUT->server->set('REMOTE_USER', $user);
+                $this->input->server->set('REMOTE_USER', $user);
                 $secret                 = auth_cookiesalt(!$sticky, true); //bind non-sticky to session
-                self::setCookie($user, auth_encrypt($pass, $secret), $sticky);
+                $this->setCookie($user, auth_encrypt($pass, $secret), $sticky);
                 return true;
             }
             //invalid credentials - log off
@@ -70,7 +104,7 @@ class Login
                 http_status(403, 'Login failed');
                 msg($lang['badlogin'], -1);
             }
-            self::logoff();
+            $this->logoff();
             return false;
         }
         // read cookie information
@@ -84,15 +118,15 @@ class Login
                 if (
                     isset($session['user']) &&
                     isset($session['pass']) &&
-                    $auth->useSessionCache($user) &&
-                    ($session['time'] >= @filemtime($conf['cachedir'] . '/sessionpurge')) &&
-                    ($session['time'] >= time() - $conf['auth_security_timeout']) &&
+                    $this->auth->useSessionCache($user) &&
+                    ($session['time'] >= @filemtime($this->purgeFile)) &&
+                    ($session['time'] >= time() - $this->timeout) &&
                     ($session['user'] === $user) &&
-                    ($session['pass'] === sha1($pass)) && //still crypted
+                    ($session['pass'] === sha1($pass)) && // NOSONAR still crypted
                     ($session['buid'] === auth_browseruid())
                 ) {
                     // he has session, cookie and browser right - let him in
-                    $INPUT->server->set('REMOTE_USER', $user);
+                    $this->input->server->set('REMOTE_USER', $user);
                     $USERINFO = $session['info']; //FIXME move all references to session
                     return true;
                 }
@@ -100,10 +134,10 @@ class Login
             // no we don't trust it yet - recheck pass but silent
             $secret = auth_cookiesalt(!$sticky, true); //bind non-sticky to session
             $pass   = auth_decrypt($pass, $secret);
-            return self::login($user, $pass, $sticky, true);
+            return $this->login($user, $pass, $sticky, true);
         }
         //just to be sure
-        self::logoff(true);
+        $this->logoff(true);
         return false;
     }
 
@@ -117,14 +151,9 @@ class Login
      *
      * @param bool $keepbc - when true, the breadcrumb data is not cleared
      */
-    public static function logoff($keepbc = false)
+    public function logoff($keepbc = false)
     {
-        global $conf;
         global $USERINFO;
-        /* @var AuthPlugin $auth */
-        global $auth;
-        /* @var Input $INPUT */
-        global $INPUT;
 
         // logOff() methods of auth plugins write to $_SESSION and need an open session
         $session = Session::getInstance();
@@ -138,22 +167,21 @@ class Login
         if (!$keepbc && $session->has('bc')) {
             $session->set('bc', null);
         }
-        $INPUT->server->remove('REMOTE_USER');
+        $this->input->server->remove('REMOTE_USER');
         $USERINFO = null; //FIXME
 
         if (isset($_COOKIE[DOKU_COOKIE])) {
-            $cookieDir = empty($conf['cookiedir']) ? DOKU_REL : $conf['cookiedir'];
             setcookie(DOKU_COOKIE, '', [
                 'expires' => time() - 600000,
-                'path' => $cookieDir,
-                'secure' => ($conf['securecookie'] && Ip::isSsl()),
+                'path' => $this->cookieDir,
+                'secure' => $this->secure,
                 'httponly' => true,
-                'samesite' => $conf['samesitecookie'] ?: null, // null means browser default
+                'samesite' => $this->sameSite,
             ]);
         }
 
-        if ($auth instanceof AuthPlugin) {
-            $auth->logOff();
+        if ($this->auth instanceof AuthPlugin) {
+            $this->auth->logOff();
         }
     }
 
@@ -165,33 +193,29 @@ class Login
      * @param bool    $sticky     whether or not the cookie will last beyond the session
      * @return bool
      */
-    public static function setCookie($user, $pass, $sticky)
+    public function setCookie($user, $pass, $sticky)
     {
-        global $conf;
-        /* @var AuthPlugin $auth */
-        global $auth;
         global $USERINFO;
 
-        if (!$auth instanceof AuthPlugin) return false;
+        if (!$this->auth instanceof AuthPlugin) return false;
         $USERINFO = User::load($user)?->getData() ?? false;
 
         // set cookie
         $cookie    = base64_encode($user) . '|' . ((int) $sticky) . '|' . base64_encode($pass);
-        $cookieDir = empty($conf['cookiedir']) ? DOKU_REL : $conf['cookiedir'];
         $time      = $sticky ? (time() + 60 * 60 * 24 * 365) : 0; //one year
         setcookie(DOKU_COOKIE, $cookie, [
             'expires' => $time,
-            'path' => $cookieDir,
-            'secure' => ($conf['securecookie'] && Ip::isSsl()),
+            'path' => $this->cookieDir,
+            'secure' => $this->secure,
             'httponly' => true,
-            'samesite' => $conf['samesitecookie'] ?: null, // null means browser default
+            'samesite' => $this->sameSite,
         ]);
 
         // set session
         $session = Session::getInstance();
         $session->set('auth', array_merge($session->get('auth', []), [
             'user' => $user,
-            'pass' => sha1($pass),
+            'pass' => sha1($pass), // NOSONAR still crypted
             'buid' => auth_browseruid(),
             'info' => $USERINFO,
             'time' => time(),

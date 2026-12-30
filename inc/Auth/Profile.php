@@ -14,22 +14,29 @@ use dokuwiki\Session;
 class Profile
 {
     /**
+     * @param AuthPlugin $auth
+     * @param Input $input
+     * @param bool $confirm true to ask for the current password
+     */
+    public function __construct(
+        private readonly AuthPlugin $auth,
+        private readonly Input $input,
+        private readonly bool $confirm
+    ) {
+    }
+
+    /**
      * Update user profile
      *
      * @throws Exception
      *
      * @author    Christopher Smith <chris@jalakai.co.uk>
      */
-    public static function update()
+    public function update()
     {
-        global $conf;
         global $lang;
-        /* @var AuthPlugin $auth */
-        global $auth;
-        /* @var Input $INPUT */
-        global $INPUT;
 
-        if (!$INPUT->post->bool('save')) return false;
+        if (!$this->input->post->bool('save')) return false;
         if (!checkSecurityToken()) return false;
 
         if (!actionOK('profile')) {
@@ -38,12 +45,12 @@ class Profile
         }
 
         $changes         = [];
-        $changes['pass'] = $INPUT->post->str('newpass');
-        $changes['name'] = $INPUT->post->str('fullname');
-        $changes['mail'] = $INPUT->post->str('email');
+        $changes['pass'] = $this->input->post->str('newpass');
+        $changes['name'] = $this->input->post->str('fullname');
+        $changes['mail'] = $this->input->post->str('email');
 
         // check misspelled passwords
-        if ($changes['pass'] != $INPUT->post->str('passchk')) {
+        if ($changes['pass'] != $this->input->post->str('passchk')) {
             msg($lang['regbadpass'], -1);
             return false;
         }
@@ -54,13 +61,13 @@ class Profile
 
         // no empty name and email (except the backend doesn't support them)
         if (
-            (empty($changes['name']) && $auth->canDo('modName')) ||
-            (empty($changes['mail']) && $auth->canDo('modMail'))
+            (empty($changes['name']) && $this->auth->canDo('modName')) ||
+            (empty($changes['mail']) && $this->auth->canDo('modMail'))
         ) {
             msg($lang['profnoempty'], -1);
             return false;
         }
-        if (!MailUtils::isValid($changes['mail']) && $auth->canDo('modMail')) {
+        if (!MailUtils::isValid($changes['mail']) && $this->auth->canDo('modMail')) {
             msg($lang['regbadmail'], -1);
             return false;
         }
@@ -68,9 +75,9 @@ class Profile
         $changes = array_filter($changes);
 
         // check for unavailable capabilities
-        if (!$auth->canDo('modName')) unset($changes['name']);
-        if (!$auth->canDo('modMail')) unset($changes['mail']);
-        if (!$auth->canDo('modPass')) unset($changes['pass']);
+        if (!$this->auth->canDo('modName')) unset($changes['name']);
+        if (!$this->auth->canDo('modMail')) unset($changes['mail']);
+        if (!$this->auth->canDo('modPass')) unset($changes['pass']);
 
         // anything to do?
         if ($changes === []) {
@@ -78,14 +85,14 @@ class Profile
             return false;
         }
 
-        if ($conf['profileconfirm']) {
-            if (!$auth->checkPass($INPUT->server->str('REMOTE_USER'), $INPUT->post->str('oldpass'))) {
+        if ($this->confirm) {
+            if (!$this->auth->checkPass($this->input->server->str('REMOTE_USER'), $this->input->post->str('oldpass'))) {
                 msg($lang['badpassconfirm'], -1);
                 return false;
             }
         }
 
-        if (!$auth->triggerUserMod('modify', [$INPUT->server->str('REMOTE_USER'), &$changes])) {
+        if (!$this->auth->triggerUserMod('modify', [$this->input->server->str('REMOTE_USER'), &$changes])) {
             msg($lang['proffail'], -1);
             return false;
         }
@@ -94,7 +101,7 @@ class Profile
             // update cookie and session with the changed data
             [/* user */, $sticky, /* pass */] = LoginCookie::get();
             $pass = auth_encrypt($changes['pass'], auth_cookiesalt(!$sticky, true));
-            Login::setCookie($INPUT->server->str('REMOTE_USER'), $pass, (bool) $sticky);
+            auth_setCookie($this->input->server->str('REMOTE_USER'), $pass, (bool) $sticky);
         } else {
             // invalidate session cache
             $session = Session::getInstance();
@@ -109,41 +116,36 @@ class Profile
      *
      * @return bool true on success, false on any error
      */
-    public static function delete()
+    public function delete()
     {
-        global $conf;
         global $lang;
-        /* @var AuthPlugin $auth */
-        global $auth;
-        /* @var Input $INPUT */
-        global $INPUT;
 
-        if (!$INPUT->post->bool('delete')) return false;
+        if (!$this->input->post->bool('delete')) return false;
         if (!checkSecurityToken()) return false;
 
         // action prevented or auth module disallows
-        if (!actionOK('profile_delete') || !$auth->canDo('delUser')) {
+        if (!actionOK('profile_delete') || !$this->auth->canDo('delUser')) {
             msg($lang['profnodelete'], -1);
             return false;
         }
 
-        if (!$INPUT->post->bool('confirm_delete')) {
+        if (!$this->input->post->bool('confirm_delete')) {
             msg($lang['profconfdeletemissing'], -1);
             return false;
         }
 
-        if ($conf['profileconfirm']) {
-            if (!$auth->checkPass($INPUT->server->str('REMOTE_USER'), $INPUT->post->str('oldpass'))) {
+        if ($this->confirm) {
+            if (!$this->auth->checkPass($this->input->server->str('REMOTE_USER'), $this->input->post->str('oldpass'))) {
                 msg($lang['badpassconfirm'], -1);
                 return false;
             }
         }
 
         $deleted = [];
-        $deleted[] = $INPUT->server->str('REMOTE_USER');
-        if ($auth->triggerUserMod('delete', [$deleted])) {
+        $deleted[] = $this->input->server->str('REMOTE_USER');
+        if ($this->auth->triggerUserMod('delete', [$deleted])) {
             // force and immediate logout including removing the sticky cookie
-            Login::logoff();
+            auth_logoff();
             return true;
         }
 
