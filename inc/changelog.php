@@ -7,9 +7,9 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\ChangeLog\MediaChangeLog;
 use dokuwiki\ChangeLog\ChangeLog;
-use dokuwiki\ChangeLog\RevisionInfo;
+use dokuwiki\ChangeLog\MediaLogEntry;
+use dokuwiki\ChangeLog\RecentChanges;
 use dokuwiki\File\PageFile;
 
 /**
@@ -119,31 +119,7 @@ function addMediaLogEntry(
     $flags = null,
     $sizechange = null
 ) {
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    // check for special flags as keys
-    if (!is_array($flags)) $flags = [];
-    $flagExternalEdit = isset($flags['ExternalEdit']);
-
-    $id = cleanid($id);
-
-    if (!$date) $date = time(); //use current time if none supplied
-    $remote = ($flagExternalEdit) ? '127.0.0.1' : clientIP(true);
-    $user   = ($flagExternalEdit) ? '' : $INPUT->server->str('REMOTE_USER');
-    $sizechange = ($sizechange === null) ? '' : (int)$sizechange;
-
-    // update changelog file and get the added entry
-    (new MediaChangeLog($id, 1024))->addLogEntry([
-        'date'       => $date,
-        'ip'         => $remote,
-        'type'       => $type,
-        'id'         => $id,
-        'user'       => $user,
-        'sum'        => $summary,
-        'extra'      => $extra,
-        'sizechange' => $sizechange,
-    ]);
+    MediaLogEntry::add($date, $id, $type, $summary, $extra, $flags, $sizechange);
 }
 
 /**
@@ -170,82 +146,7 @@ function addMediaLogEntry(
  */
 function getRecents($first, $num, $ns = '', $flags = 0)
 {
-    global $conf;
-    $recent = [];
-    $count  = 0;
-
-    if (!$num) {
-        return $recent;
-    }
-
-    // read all recent changes. (kept short)
-    if ($flags & RECENTS_MEDIA_CHANGES) {
-        $lines = @file($conf['media_changelog']) ?: [];
-    } else {
-        $lines = @file($conf['changelog']) ?: [];
-    }
-    if (!is_array($lines)) {
-        $lines = [];
-    }
-    $lines_position = count($lines) - 1;
-    $media_lines_position = 0;
-    $media_lines = [];
-
-    if ($flags & RECENTS_MEDIA_PAGES_MIXED) {
-        $media_lines = @file($conf['media_changelog']) ?: [];
-        if (!is_array($media_lines)) {
-            $media_lines = [];
-        }
-        $media_lines_position = count($media_lines) - 1;
-    }
-
-    $seen = []; // caches seen lines, _handleRecentLogLine() skips them
-
-    // handle lines
-    while ($lines_position >= 0 || (($flags & RECENTS_MEDIA_PAGES_MIXED) && $media_lines_position >= 0)) {
-        if (empty($rec) && $lines_position >= 0) {
-            $rec = _handleRecentLogLine(@$lines[$lines_position], $ns, $flags, $seen);
-            if (!$rec) {
-                $lines_position--;
-                continue;
-            }
-        }
-        if (($flags & RECENTS_MEDIA_PAGES_MIXED) && empty($media_rec) && $media_lines_position >= 0) {
-            $media_rec = _handleRecentLogLine(
-                @$media_lines[$media_lines_position],
-                $ns,
-                $flags | RECENTS_MEDIA_CHANGES,
-                $seen
-            );
-            if (!$media_rec) {
-                $media_lines_position--;
-                continue;
-            }
-        }
-        if (($flags & RECENTS_MEDIA_PAGES_MIXED) && @$media_rec['date'] >= @$rec['date']) {
-            $media_lines_position--;
-            $x = $media_rec;
-            $x['mode'] = RevisionInfo::MODE_MEDIA;
-            $media_rec = false;
-        } else {
-            $lines_position--;
-            $x = $rec;
-            if ($flags & RECENTS_MEDIA_CHANGES) {
-                $x['mode'] = RevisionInfo::MODE_MEDIA;
-            } else {
-                $x['mode'] = RevisionInfo::MODE_PAGE;
-            }
-            $rec = false;
-        }
-        if (--$first >= 0) continue; // skip first entries
-        $recent[] = $x;
-        $count++;
-        // break when we have enough entries
-        if ($count >= $num) {
-            break;
-        }
-    }
-    return $recent;
+    return RecentChanges::getLatest($first, $num, $ns, $flags);
 }
 
 /**
@@ -272,41 +173,7 @@ function getRecents($first, $num, $ns = '', $flags = 0)
  */
 function getRecentsSince($from, $to = null, $ns = '', $flags = 0)
 {
-    global $conf;
-    $recent = [];
-
-    if ($to && $to < $from) {
-        return $recent;
-    }
-
-    // read all recent changes. (kept short)
-    if ($flags & RECENTS_MEDIA_CHANGES) {
-        $lines = @file($conf['media_changelog']);
-    } else {
-        $lines = @file($conf['changelog']);
-    }
-    if (!$lines) return $recent;
-
-    // we start searching at the end of the list
-    $lines = array_reverse($lines);
-
-    // handle lines
-    $seen = []; // caches seen lines, _handleRecentLogLine() skips them
-
-    foreach ($lines as $line) {
-        $rec = _handleRecentLogLine($line, $ns, $flags, $seen);
-        if ($rec !== false) {
-            if ($rec['date'] >= $from) {
-                if (!$to || $rec['date'] <= $to) {
-                    $recent[] = $rec;
-                }
-            } else {
-                break;
-            }
-        }
-    }
-
-    return array_reverse($recent);
+    return RecentChanges::getSince($from, $to, $ns, $flags);
 }
 
 /**
@@ -327,46 +194,5 @@ function getRecentsSince($from, $to = null, $ns = '', $flags = 0)
  */
 function _handleRecentLogLine($line, $ns, $flags, &$seen)
 {
-    if (empty($line)) return false;   //skip empty lines
-
-    // split the line into parts
-    $recent = ChangeLog::parseLogLine($line);
-    if ($recent === false) return false;
-
-    // skip seen ones
-    if (isset($seen[$recent['id']])) return false;
-
-    // skip changes, of only new items are requested
-    if ($recent['type'] !== DOKU_CHANGE_TYPE_CREATE && ($flags & RECENTS_ONLY_CREATION)) return false;
-
-    // skip minors
-    if ($recent['type'] === DOKU_CHANGE_TYPE_MINOR_EDIT && ($flags & RECENTS_SKIP_MINORS)) return false;
-
-    // remember in seen to skip additional sights
-    $seen[$recent['id']] = 1;
-
-    // check if it's a hidden page
-    if (isHiddenPage($recent['id'])) return false;
-
-    // filter namespace
-    if (($ns) && (!str_starts_with($recent['id'], $ns . ':'))) return false;
-
-    // exclude subnamespaces
-    if (($flags & RECENTS_SKIP_SUBSPACES) && (getNS($recent['id']) != $ns)) return false;
-
-    // check ACL
-    if ($flags & RECENTS_MEDIA_CHANGES) {
-        $recent['perms'] = auth_quickaclcheck(mediaAclPath($recent['id']));
-    } else {
-        $recent['perms'] = auth_quickaclcheck($recent['id']);
-    }
-    if ($recent['perms'] < AUTH_READ) return false;
-
-    // check existence
-    if ($flags & RECENTS_SKIP_DELETED) {
-        $fn = (($flags & RECENTS_MEDIA_CHANGES) ? mediaFN($recent['id']) : wikiFN($recent['id']));
-        if (!file_exists($fn)) return false;
-    }
-
-    return $recent;
+    return RecentChanges::parseLine($line, $ns, $flags, $seen);
 }
