@@ -3351,6 +3351,54 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Extension/SyntaxPlugin.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\DirectoryWalker\\:\\:walk\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/DirectoryWalker.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\DirectoryWalker\\:\\:walk\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/DirectoryWalker.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\DirectoryWalker\\:\\:walk\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/DirectoryWalker.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\MediaCollector\\:\\:media\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/MediaCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\MediaCollector\\:\\:media\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/MediaCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\MediaCollector\\:\\:mediaFiles\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/MediaCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\MediaCollector\\:\\:mediaFiles\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/MediaCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function md5 expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/MediaCollector.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\File\\\\MediaFile\\:\\:getDisplayDimensions\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -3433,6 +3481,102 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/File/MediaFile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:allPages\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:allPages\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:index\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:index\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:listNamespace\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:listNamespace\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:nameContains\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:nameContains\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:namespaces\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:namespaces\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:startsWith\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:startsWith\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:universal\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\File\\\\PageCollector\\:\\:universal\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function md5 expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PageCollector.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'changeInfo\' on mixed\\.$#',
@@ -3559,6 +3703,12 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/File/PageResolver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/File/PathId.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$params of function buildAttributes expects array, \\$this\\(dokuwiki\\\\Form\\\\ButtonElement\\)\\|array given\\.$#',
@@ -9260,6 +9410,144 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/SafeFN.class.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_allpages\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_allpages\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_index\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_index\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_list\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_list\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_media\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_media\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_mediafiles\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_mediafiles\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_namespaces\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_namespaces\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_pagename\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_pagename\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_qsearch\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_qsearch\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_universal\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function search_universal\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function sort_search_fulltext\\(\\) has parameter \\$a with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Function sort_search_fulltext\\(\\) has parameter \\$b with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/search.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Call to an undefined method dokuwiki\\\\Search\\\\Index\\\\AbstractIndex\\:\\:accessCachedValue\\(\\)\\.$#',
@@ -16529,162 +16817,6 @@ $ignoreErrors[] = [
 	'identifier' => 'phpDoc.parseError',
 	'count' => 6,
 	'path' => __DIR__ . '/../inc/pluginutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_allpages\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_allpages\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_index\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_index\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_list\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_list\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_media\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_media\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_mediafiles\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_mediafiles\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_namespaces\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_namespaces\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_pagename\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_pagename\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_qsearch\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_qsearch\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_universal\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function search_universal\\(\\) has parameter \\$opts with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function sort_search_fulltext\\(\\) has parameter \\$a with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function sort_search_fulltext\\(\\) has parameter \\$b with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function md5 expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/search.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Access to property \\$server on an unknown class Input\\.$#',
