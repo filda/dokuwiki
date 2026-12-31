@@ -1098,7 +1098,7 @@ class admin_plugin_usermanager extends AdminPlugin
                 if ($clean && $this->importUser($clean, $error)) {
                     $sent = $this->notifyUser($clean[0], $clean[1], false);
                     if (!$sent) {
-                        msg(sprintf($this->lang['import_notify_fail'], $clean[0], $clean[3]), -1);
+                        msg(sprintf($this->lang['import_notify_fail'], hsc($clean[0]), hsc($clean[3])), -1);
                     }
                     $import_success_count++;
                 } else {

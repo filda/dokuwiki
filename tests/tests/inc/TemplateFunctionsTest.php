@@ -125,4 +125,26 @@ class TemplateFunctionsTest extends DokuWikiTest
         $this->assertStringContainsString('<b>PHP Version:</b><pre>' . phpversion() . '</pre>', $html);
         $this->assertStringNotContainsString('secret-value', $html);
     }
+
+    public function testDebugPageShowsRequestDataAsText(): void
+    {
+        global $INFO;
+        $INFO = [];
+        $server = $_SERVER;
+        $_SERVER['PATH_INFO'] = '/<b>path</b>';
+        $_SERVER['PHP_SELF'] = '/<b>self</b>/doku.php';
+
+        ob_start();
+        try {
+            html_debug();
+        } finally {
+            $html = (string)ob_get_clean();
+            $_SERVER = $server;
+        }
+
+        $this->assertStringContainsString('[PATH_INFO] =&gt; /&lt;b&gt;path&lt;/b&gt;', $html);
+        $this->assertStringContainsString('<pre>/&lt;b&gt;self&lt;/b&gt;/</pre>', $html);
+        $this->assertStringNotContainsString('<b>path</b>', $html);
+        $this->assertStringNotContainsString('<b>self</b>', $html);
+    }
 }

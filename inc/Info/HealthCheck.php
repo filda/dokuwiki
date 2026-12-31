@@ -239,9 +239,10 @@ class HealthCheck
             yield ['You are currently not logged in', self::INFO];
             return;
         }
-        $name = $this->info['userinfo']['name'];
-        yield ["You are currently logged in as {$this->user} ($name)", self::INFO];
-        yield ['You are part of the groups ' . implode(', ', $this->info['userinfo']['grps']), self::INFO];
+        $user = hsc($this->user);
+        $name = hsc($this->info['userinfo']['name']);
+        yield ["You are currently logged in as $user ($name)", self::INFO];
+        yield ['You are part of the groups ' . hsc(implode(', ', $this->info['userinfo']['grps'])), self::INFO];
     }
 
     /**

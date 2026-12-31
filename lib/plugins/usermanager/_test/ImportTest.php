@@ -50,10 +50,11 @@ class ImportTest extends DokuWikiTest
         parent::tearDown();
     }
 
-    protected function import(string $csv): QuietUsermanager
+    protected function import(string $csv, bool $canNotify = true): QuietUsermanager
     {
         file_put_contents($this->importFile, $csv);
         $usermanager = new QuietUsermanager();
+        $usermanager->canNotify = $canNotify;
         $usermanager->import();
         return $usermanager;
     }
@@ -95,6 +96,21 @@ class ImportTest extends DokuWikiTest
         // the generated password is removed again from the reported line
         $this->assertSame(['badmail', 'Bad Mail', 'not-a-mail', 'user'], $failures[5]['user']);
         $this->assertSame($lines[4] . "\n", $failures[5]['orig']);
+    }
+
+    public function testFailedNotificationShowsTheAddressAsText(): void
+    {
+        // a quoted local part may contain any character
+        $usermanager = $this->import('ford,"Ford Prefect","""<b>ford</b>""@example.com",user' . "\n", false);
+
+        $this->assertContains(
+            sprintf(
+                $usermanager->getLang('import_notify_fail'),
+                'ford',
+                '&quot;&lt;b&gt;ford&lt;/b&gt;&quot;@example.com'
+            ),
+            $this->messages
+        );
     }
 
     public function testFailuresAreListedWithTheImportForm(): void

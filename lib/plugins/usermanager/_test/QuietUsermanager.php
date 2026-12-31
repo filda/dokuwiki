@@ -12,6 +12,9 @@ class QuietUsermanager extends admin_plugin_usermanager
     /** @var string[] users that would have been notified */
     public array $notified = [];
 
+    /** whether the notifications can be sent */
+    public bool $canNotify = true;
+
     public function getPluginName()
     {
         return 'usermanager';
@@ -33,7 +36,7 @@ class QuietUsermanager extends admin_plugin_usermanager
     protected function notifyUser($user, $password, $status_alert = true)
     {
         $this->notified[] = $user;
-        return true;
+        return $this->canNotify;
     }
 
     /** the files in the tests are not real uploads */
