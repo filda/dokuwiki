@@ -213,7 +213,8 @@ class GitToolCommand extends CLI
         $shell = implode(' ', $shell);
 
         foreach ($repos as $repo) {
-            if (!is_executable($repo) || !chdir($repo)) {
+            // on Windows only programs are executable, not directories
+            if ((!isWindows() && !is_executable($repo)) || !chdir($repo)) {
                 $this->error("Could not change into $repo");
                 continue;
             }

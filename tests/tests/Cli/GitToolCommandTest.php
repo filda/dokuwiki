@@ -59,9 +59,10 @@ class GitToolCommandTest extends CommandTestCase
     private function runGitTool(array $arguments): string
     {
         $shell = function (string $command): int {
-            $this->executed[] = [(string)getcwd(), $command];
+            $directory = $this->realPath((string)getcwd());
+            $this->executed[] = [$directory, $command];
             foreach ($this->failing as $part) {
-                if (str_contains($command, $part) || str_contains((string)getcwd(), $part)) {
+                if (str_contains($command, $part) || str_contains($directory, $part)) {
                     return 128;
                 }
             }
@@ -129,7 +130,15 @@ class GitToolCommandTest extends CommandTestCase
 
     private function cloneCommand(string $url, string $target): string
     {
-        return "git clone '$url' '" . $this->root . "lib/$target'";
+        return 'git clone ' . escapeshellarg($url) . ' ' . escapeshellarg($this->root . "lib/$target");
+    }
+
+    /**
+     * Windows can have short names in the path of the temporary directory
+     */
+    private function realPath(string $path): string
+    {
+        return \TestUtils::w2u((string)realpath($path));
     }
 
     #[DataProvider('repoCommands')]
@@ -170,12 +179,12 @@ class GitToolCommandTest extends CommandTestCase
         $this->failing = ['plugins/one'];
         $this->runGitTool(['log', 'two words', "it's"]);
 
-        $command = "'git' 'log' 'two words' 'it'\\''s'";
+        $command = implode(' ', array_map(escapeshellarg(...), ['git', 'log', 'two words', "it's"]));
         $root = rtrim($this->root, '/');
         $this->assertSame([
-            [$root, $command],
-            [$root . '/lib/plugins/one', $command],
-            [$root . '/lib/tpl/three', $command],
+            [$this->realPath($root), $command],
+            [$this->realPath($root . '/lib/plugins/one'), $command],
+            [$this->realPath($root . '/lib/tpl/three'), $command],
         ], $this->executed);
         $this->assertContains(['success', "git succeeded in $root"], $this->log);
         $this->assertContains(['error', "git failed in $root/lib/plugins/one"], $this->log);
