@@ -89,6 +89,15 @@ class MediaFileTest extends DokuWikiTest
         $this->assertFalse(media_inuse('media:used.png'));
     }
 
+    /**
+     * @param array<string, string> $data
+     */
+    private function saveMeta(string $id, array $data): string|false
+    {
+        // the bundled JpegMeta raises notices while writing
+        return @media_metasave($id, $data);
+    }
+
     public function testMetasaveWritesJpegFieldsAndLogsTheChange(): void
     {
         $id = 'media:meta.jpg';
@@ -96,8 +105,7 @@ class MediaFileTest extends DokuWikiTest
         touch($file, time() - 10);
         clearstatcache();
 
-        // the bundled JpegMeta raises notices while writing
-        $this->assertSame($id, @media_metasave($id, ['Iptc.Headline' => ' New title ', 'Iptc.Caption' => '']));
+        $this->assertSame($id, $this->saveMeta($id, ['Iptc.Headline' => ' New title ', 'Iptc.Caption' => '']));
 
         $meta = new JpegMeta($file);
         $this->assertSame('New title', $meta->getField('Iptc.Headline'));
@@ -115,6 +123,80 @@ class MediaFileTest extends DokuWikiTest
         $_REQUEST['sectok'] = 'wrong';
 
         $this->assertFalse(media_metasave($id, ['Iptc.Headline' => 'title']));
+    }
+
+    public function testMetasaveDeletesEmptyFields(): void
+    {
+        $id = 'media:emptied.jpg';
+        $file = $this->copyFixture(self::JPEG, $id);
+
+        $this->assertSame($id, $this->saveMeta($id, ['Iptc.Headline' => 'title', 'Iptc.Caption' => 'text']));
+        $this->assertSame($id, $this->saveMeta($id, ['Iptc.Headline' => ' ']));
+
+        $meta = new JpegMeta($file);
+        $this->assertSame('', $meta->getField('Iptc.Headline'));
+        $this->assertSame('text', $meta->getField('Iptc.Caption'));
+    }
+
+    public function testDeleteKeepsTheOldVersion(): void
+    {
+        global $EVENT_HANDLER;
+        $events = [];
+        $EVENT_HANDLER->register_hook('MEDIA_DELETE_FILE', 'AFTER', null, function (Event $event) use (&$events) {
+            $events[] = $event->data;
+        });
+        foreach (['media:del:one.vtt' => 'content', 'media:del:two.vtt' => 'x'] as $id => $content) {
+            io_saveFile(mediaFN($id), $content);
+            touch(mediaFN($id), 1_700_000_000);
+        }
+        clearstatcache();
+
+        $this->assertSame(DOKU_MEDIA_DELETED, media_delete('media:del:one.vtt'));
+        $this->assertSame(DOKU_MEDIA_DELETED | DOKU_MEDIA_EMPTY_NS, media_delete('media:del:two.vtt'));
+
+        $this->assertFileDoesNotExist(mediaFN('media:del:one.vtt'));
+        $this->assertDirectoryDoesNotExist(dirname(mediaFN('media:del:one.vtt')));
+        $this->assertStringEqualsFile(mediaFN('media:del:one.vtt', 1_700_000_000), 'content');
+        $deletion = $this->changes('media:del:one.vtt')[1];
+        $this->assertSame([DOKU_CHANGE_TYPE_DELETE, 'removed', -7], [
+            $deletion['type'],
+            $deletion['sum'],
+            $deletion['sizechange'],
+        ]);
+        $this->assertSame([
+            'id' => 'media:del:one.vtt',
+            'name' => 'one.vtt',
+            'path' => mediaFN('media:del:one.vtt'),
+            'size' => 7,
+            'unl' => true,
+            'del' => false,
+        ], $events[0]);
+        $this->assertCount(2, $events);
+    }
+
+    public function testDeleteNeedsPermissionAndNoReferences(): void
+    {
+        global $conf;
+        $conf['refcheck'] = 1;
+        $this->assertSame(DOKU_MEDIA_NOT_AUTH, media_delete(self::PNG));
+
+        $file = $this->copyFixture(self::PNG, 'media:referenced.png');
+        saveWikiText('media:reference', '{{media:referenced.png}}', 'created');
+        (new Indexer())->addPage('media:reference');
+        $this->assertSame(DOKU_MEDIA_INUSE, media_delete('media:referenced.png'));
+        $this->assertFileExists($file);
+    }
+
+    public function testDeleteEventCanKeepTheFile(): void
+    {
+        global $EVENT_HANDLER;
+        $file = $this->copyFixture(self::PNG, 'media:kept.png');
+        $EVENT_HANDLER->register_hook('MEDIA_DELETE_FILE', 'BEFORE', null, function (Event $event) {
+            $event->preventDefault();
+        });
+
+        $this->assertSame(0, media_delete('media:kept.png'));
+        $this->assertFileExists($file);
     }
 
     public function testUploadAddsTheOriginalExtension(): void
@@ -200,6 +282,7 @@ class MediaFileTest extends DokuWikiTest
             'html in an image' => ['<html><body>x', 'bad.png', 'uploadxss'],
             'gif with other content' => ['no gif', 'bad.gif', 'uploadbadcontent'],
             'jpeg with other content' => ['no jpeg', 'bad.jpg', 'uploadbadcontent'],
+            'png with other content' => ['no png', 'bad.png', 'uploadbadcontent'],
             'spam in a text file' => ['visit http://example.com/fetish', 'bad.vtt', 'uploadspam'],
         ];
     }
@@ -248,6 +331,78 @@ class MediaFileTest extends DokuWikiTest
         $conf['mediarevisions'] = 0;
         $this->assertSame($exists, media_save($file, $id, true, AUTH_UPLOAD, 'copy'));
         $this->assertSame($id, media_save($file, $id, true, AUTH_DELETE, 'copy'));
+    }
+
+    public function testSaveTakesTheTypeFromTheId(): void
+    {
+        global $EVENT_HANDLER;
+        $data = null;
+        $EVENT_HANDLER->register_hook('MEDIA_UPLOAD_FINISH', 'AFTER', null, function (Event $event) use (&$data) {
+            $data = $event->data;
+        });
+        $tmp = $this->copyFixture(self::PNG);
+        $id = 'media:typed.png';
+
+        $this->assertSame($id, media_save(['name' => $tmp], 'media:Typed.png', false, AUTH_UPLOAD, 'copy'));
+        $this->assertSame([$tmp, mediaFN($id), $id, 'image/png', false, 'copy'], $data);
+        $this->assertSame(['Upload successful'], $this->messages);
+
+        $this->assertSame(
+            ['Upload denied. This file extension is forbidden!', -1],
+            media_save(['name' => $tmp], 'media:typed.exe', false, AUTH_UPLOAD, 'copy')
+        );
+    }
+
+    public function testSaveNotifiesTheAdmin(): void
+    {
+        global $conf, $EVENT_HANDLER;
+        $mails = [];
+        $EVENT_HANDLER->register_hook('MAIL_MESSAGE_SEND', 'BEFORE', null, function (Event $event) use (&$mails) {
+            /** @var array{bcc: string, body: string} $data */
+            $data = $event->data;
+            $mails[] = [$data['bcc'], str_contains($data['body'], 'media:mailed.png')];
+            $event->preventDefault();
+        });
+        $file = ['name' => $this->copyFixture(self::PNG)];
+
+        media_save($file, 'media:silent.png', false, AUTH_UPLOAD, 'copy');
+        $conf['notify'] = 'admin@example.com';
+        media_save($file, 'media:mailed.png', false, AUTH_UPLOAD, 'copy');
+
+        $this->assertSame([['admin@example.com', true]], $mails);
+    }
+
+    private function assertPermissions(int $expected, string $file): void
+    {
+        clearstatcache();
+        $this->assertSame(decoct($expected), decoct((int)fileperms($file) & 0777));
+    }
+
+    public function testPermissionsOfTheFiles(): void
+    {
+        global $conf;
+        $conf['fetchsize'] = 1024 * 1024;
+        $conf['fmode'] = 0604;
+        $conf['fperm'] = 0606;
+        $id = 'media:permissions.jpg';
+
+        $this->assertSame($id, media_save(
+            ['name' => $this->copyFixture(self::JPEG)],
+            $id,
+            false,
+            AUTH_UPLOAD,
+            'copy'
+        ));
+        $this->assertPermissions(0604, mediaFN($id));
+        $this->assertPermissions(0604, mediaFN($id, media_saveOldRevision($id)));
+
+        $this->saveMeta($id, ['Iptc.Headline' => 'title']);
+        $this->assertPermissions(0606, mediaFN($id));
+        $this->assertPermissions(0606, media_resize_image(mediaFN($id), 'jpg', 10));
+
+        $download = io_mktmpdir() . '/image.png';
+        $this->assertTrue(media_image_download(self::$server->url . '/image.png', $download));
+        $this->assertPermissions(0606, $download);
     }
 
     public function testSaveEventCanStopTheUpload(): void
@@ -341,6 +496,7 @@ class MediaFileTest extends DokuWikiTest
 
     public function testRestoreOfADeletedFile(): void
     {
+        global $conf;
         $id = 'media:deleted.vtt';
         io_saveFile(mediaFN($id), 'old content');
         touch(mediaFN($id), 1_700_000_000);
@@ -352,6 +508,9 @@ class MediaFileTest extends DokuWikiTest
         $this->assertStringEqualsFile(mediaFN($id), 'old content');
 
         $this->assertFalse(media_restore($id, 1_600_000_000), 'missing revision');
+        $this->assertFalse(media_restore($id, 0), 'no revision');
+        $conf['mediarevisions'] = 0;
+        $this->assertFalse(media_restore($id, 1_700_000_000), 'revisions are disabled');
     }
 
     public function testCropImage(): void
@@ -362,6 +521,17 @@ class MediaFileTest extends DokuWikiTest
 
         $this->assertNotSame($file, $cropped);
         $this->assertSame([20, 10], array_slice((array)getimagesize($cropped), 0, 2));
+    }
+
+    public function testQualityOfJpegs(): void
+    {
+        global $conf;
+        $size = function (int $quality) use (&$conf): int {
+            $conf['jpg_quality'] = $quality;
+            return (int)filesize(media_resize_image($this->copyFixture(self::JPEG), 'jpg', 100));
+        };
+
+        $this->assertGreaterThan($size(10), $size(90));
     }
 
     public function testModImageReturnsTheOriginalOnErrors(): void
@@ -382,6 +552,20 @@ class MediaFileTest extends DokuWikiTest
             media_get_token('https://example.com/image.png', 0, 0),
             media_get_token('https://example.com/image.png', 10, 0)
         );
+    }
+
+    /**
+     * @return array<string, array{int, int, string}>
+     */
+    public static function provideTokens(): array
+    {
+        return ['width' => [200, 0, '63acde'], 'height' => [0, 100, 'e6c70e'], 'both' => [200, 100, '7f1bcb']];
+    }
+
+    #[DataProvider('provideTokens')]
+    public function testTokenOfResizedImages(int $width, int $height, string $token): void
+    {
+        $this->assertSame($token, media_get_token('wiki:image.png', $width, $height));
     }
 
     public function testGetFromUrlCachesTheDownload(): void
@@ -434,5 +618,39 @@ class MediaFileTest extends DokuWikiTest
             'media:video.cap.de.vtt' => ['captions', 'de'],
             'media:video.sub.en.vtt' => ['subtitles', 'en'],
         ], $tracks);
+    }
+
+    public function testAlternativefilesFindsOtherFormats(): void
+    {
+        io_saveFile(mediaFN('media:clip.v1.webm'), 'x');
+        io_saveFile(mediaFN('media:clip.v1.png'), 'x');
+
+        $this->assertSame(
+            ['image/png' => 'media:clip.v1.png', 'video/webm' => 'media:clip.v1.webm'],
+            media_alternativefiles('media:clip.v1.mp4', ['png', 'webm', 'ogv'])
+        );
+        $this->assertSame([], media_alternativefiles('media:other.mp4', ['webm']));
+    }
+
+    /**
+     * @return array<string, array{string, string|null, bool}>
+     */
+    public static function provideEmbeddedTypes(): array
+    {
+        return [
+            'video' => ['video/webm', 'video', true],
+            'audio' => ['audio/mpeg', 'audio', true],
+            'audio is no video' => ['audio/mpeg', 'video', false],
+            'video is no audio' => ['video/mp4', 'audio', false],
+            'any video' => ['video/ogg', null, true],
+            'any audio' => ['audio/wav', null, true],
+            'image' => ['image/png', null, false],
+        ];
+    }
+
+    #[DataProvider('provideEmbeddedTypes')]
+    public function testSupportedav(string $mime, ?string $type, bool $expected): void
+    {
+        $this->assertSame($expected, media_supportedav($mime, $type));
     }
 }
