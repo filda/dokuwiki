@@ -5,6 +5,14 @@
 # Extensions without a usable git repository are pinned by "archive" (URL of a zip) and "sha256".
 set -o errexit -o nounset
 
+# Downloads fail now and then with 504, one more attempt is enough
+retry() {
+    "$@" && return
+    echo "failed, next attempt in 30 s: $*" >&2
+    sleep 30
+    "$@"
+}
+
 HERE=$(dirname "$0")
 [ $# -gt 0 ] || set -- primary popular
 for set in "$@"; do
@@ -36,7 +44,7 @@ for set in "$@"; do
         rm --recursive --force "$dir"
         if [ "$method" = archive ]; then
             tmp=$(mktemp --directory)
-            curl --fail --silent --show-error --location --output "$tmp/archive.zip" "$url"
+            retry curl --fail --silent --show-error --location --output "$tmp/archive.zip" "$url"
             if ! echo "$pin  $tmp/archive.zip" | sha256sum --check --status; then
                 echo "$name: $url has changed, check the new version and update sha256 in extensions.json" >&2
                 exit 1
@@ -46,7 +54,7 @@ for set in "$@"; do
             rm --recursive --force "$tmp"
         else
             git init --quiet "$dir"
-            git -C "$dir" fetch --quiet --depth 1 "$url" "$pin"
+            retry git -C "$dir" fetch --quiet --depth 1 "$url" "$pin"
             git -C "$dir" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
             rm --recursive --force "$dir/.git"
         fi
