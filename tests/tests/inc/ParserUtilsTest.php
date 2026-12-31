@@ -183,7 +183,7 @@ class ParserUtilsTest extends DokuWikiTest
     public function testFailedCacheShowsAMessage(): void
     {
         global $conf;
-        $conf['cachedir'] = '/dev/null';
+        $conf['cachedir'] = $this->file; // no directory
 
         $this->assertStringContainsString('first', $this->text(p_cached_instructions($this->file)));
         $this->assertStringContainsString('Unable to save cache file.', implode("\n", $this->messages));

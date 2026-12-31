@@ -33,6 +33,9 @@ class WriterTest extends IoTestCase
     #[DataProvider('provideExtensions')]
     public function testModeOfExistingFilesIsKept(string $extension): void
     {
+        if (isWindows()) {
+            $this->markTestSkipped('Windows only knows read-only files');
+        }
         $file = $this->dir . '/file.txt' . $extension;
         touch($file);
         chmod($file, 0600);

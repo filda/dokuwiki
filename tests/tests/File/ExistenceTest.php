@@ -13,7 +13,9 @@ class ExistenceTest extends DokuWikiTest
 
         $this->assertTrue(Existence::page('existence:page#section'));
         $this->assertTrue(Existence::page('Existence:Page'));
-        $this->assertFalse(Existence::page('Existence:Page', '', false));
+        if (!isWindows()) { // file names are case-insensitive there
+            $this->assertFalse(Existence::page('Existence:Page', '', false));
+        }
         $this->assertFalse(Existence::page('existence:page', 123));
         $this->assertFalse(Existence::page('existence:none', 123, true, true));
     }

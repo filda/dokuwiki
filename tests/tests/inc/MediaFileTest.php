@@ -375,7 +375,10 @@ class MediaFileTest extends DokuWikiTest
     private function assertPermissions(int $expected, string $file): void
     {
         clearstatcache();
-        $this->assertSame(decoct($expected), decoct((int)fileperms($file) & 0777));
+        // Windows only knows read-only files
+        if (!isWindows()) {
+            $this->assertSame(decoct($expected), decoct((int)fileperms($file) & 0777));
+        }
     }
 
     public function testPermissionsOfTheFiles(): void

@@ -281,7 +281,7 @@ class StyleSheetTest extends DokuWikiTest
             null,
             function (Event $event) use (&$dependencies): void {
                 $this->assertInstanceOf(Cache::class, $event->data);
-                $dependencies = $event->data->depends['files'];
+                $dependencies = array_map(\TestUtils::w2u(...), $event->data->depends['files']);
             }
         );
         $this->userStyle('.fromuser { color: red; }');
