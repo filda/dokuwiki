@@ -43,6 +43,15 @@ class AuthSecretsTest extends DokuWikiTest
         $this->assertSame($text, auth_decrypt($encrypted, 'key'));
     }
 
+    public function testEncryptIsDifferentEveryTime(): void
+    {
+        $first = auth_encrypt('secret', 'key');
+        $second = auth_encrypt('secret', 'key');
+
+        $this->assertNotSame(substr($first, 0, 16), substr($second, 0, 16));
+        $this->assertNotSame(substr($first, 16), substr($second, 16));
+    }
+
     public function testDecryptDamagedText(): void
     {
         $this->expectLogMessage('BadDecryptionException');
