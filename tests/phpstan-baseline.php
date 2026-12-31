@@ -6310,6 +6310,96 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Manifest.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/AudioVideo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\AudioVideo\\:\\:getAlternativeFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/AudioVideo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\AudioVideo\\:\\:getTrackFiles\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/AudioVideo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset 2 on array\\{0\\: int\\<0, max\\>, 1\\: int\\<0, max\\>, 2\\: int, 3\\: string, mime\\: string, channels\\?\\: int, bits\\?\\: int\\}\\|false\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Media/ContentCheck.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/ContentCheck.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^If condition is always true\\.$#',
+	'identifier' => 'if.alwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/ImageDownload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
+	'identifier' => 'deadCode.unreachable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/ImageDownload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\-" between 0 and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'del\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'size\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'unl\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaFiles\\:\\:getReferences\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaFiles\\:\\:saveMeta\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$date of function addMediaLogEntry expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$rev of function mediaFN expects int\\|string, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Media/MediaFiles.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
 	'identifier' => 'binaryOp.invalid',
 	'count' => 1,
@@ -6332,6 +6422,192 @@ $ignoreErrors[] = [
 	'identifier' => 'constant.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaManager.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finishEvent\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finishEvent\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:notify\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:notify\\(\\) has parameter \\$current_rev with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:save\\(\\) has parameter \\$file with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:save\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:save\\(\\) should return array\\|string\\|false but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:saveOldRevision\\(\\) should return int but returns int\\<0, max\\>\\|false\\.$#',
+	'identifier' => 'return.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaSaver\\:\\:saveOldRevision\\(\\) should return int but returns string\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$date of function addMediaLogEntry expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 5,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$fn_tmp of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$rev of method dokuwiki\\\\ChangeLog\\\\ChangeLog\\:\\:getRevisionInfo\\(\\) expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$fn of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$rev of function mediaFN expects int\\|string, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$id of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#4 \\$imime of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#5 \\$overwrite of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects bool, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#6 \\$move of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#7 \\$sizechange of function addMediaLogEntry expects int\\|null, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Trying to invoke string but it might not be a callable\\.$#',
+	'identifier' => 'callable.nonCallable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'error\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'name\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'tmp_name\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^If condition is always true\\.$#',
+	'identifier' => 'if.alwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Media\\\\MediaUpload\\:\\:upload\\(\\) has parameter \\$file with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$file of function mimetype expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$from of function stream_copy_to_stream expects resource, resource\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$to of function stream_copy_to_stream expects resource, resource\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'items\' on mixed\\.$#',
@@ -13729,20 +14005,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type list\\<string\\>\\|false supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
 	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\-" between 0 and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
@@ -13753,33 +14017,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with array will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'data\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 3,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'del\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'error\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'name\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
@@ -13792,30 +14032,6 @@ $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'query\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'size\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'tmp_name\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'unl\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset 2 on array\\{0\\: int\\<0, max\\>, 1\\: int\\<0, max\\>, 2\\: int, 3\\: string, mime\\: string, channels\\?\\: int, bits\\?\\: int\\}\\|false\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
@@ -14035,24 +14251,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function media_save\\(\\) should return array\\|string\\|false but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_saveOldRevision\\(\\) should return int but returns int\\<0, max\\>\\|false\\.$#',
-	'identifier' => 'return.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_saveOldRevision\\(\\) should return int but returns string\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function media_searchform\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -14143,12 +14341,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^If condition is always true\\.$#',
-	'identifier' => 'if.alwaysTrue',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Negated boolean expression is always false\\.$#',
 	'identifier' => 'booleanNot.alwaysFalse',
 	'count' => 1,
@@ -14161,31 +14353,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$date of function addMediaLogEntry expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 6,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$dt of function dformat expects int\\|null, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function mimetype expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$fn_tmp of function media_upload_finish expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$from of function stream_copy_to_stream expects resource, resource\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
@@ -14209,21 +14377,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$rev of method dokuwiki\\\\ChangeLog\\\\ChangeLog\\:\\:getRevisionInfo\\(\\) expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$str of function preg_quote expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
@@ -14239,30 +14395,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$fn of function media_upload_finish expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$rev of function mediaFN expects int\\|string, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 4,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$to of function stream_copy_to_stream expects resource, resource\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$value of method dokuwiki\\\\Form\\\\Form\\:\\:setHiddenField\\(\\) expects string, int\\<min, \\-1\\>\\|int\\<1, max\\>\\|string given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -14275,37 +14407,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/media.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$id of function media_upload_finish expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#4 \\$imime of function media_upload_finish expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#5 \\$overwrite of function media_upload_finish expects bool, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#6 \\$move of function media_upload_finish expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#7 \\$sizechange of function addMediaLogEntry expects int\\|null, int\\<0, max\\>\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
@@ -14319,18 +14421,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Strict comparison using \\=\\=\\= between 0 and 0 will always evaluate to true\\.$#',
 	'identifier' => 'identical.alwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Trying to invoke string but it might not be a callable\\.$#',
-	'identifier' => 'callable.nonCallable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
-	'identifier' => 'deadCode.unreachable',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
 ];

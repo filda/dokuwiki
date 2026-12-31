@@ -1,0 +1,182 @@
+<?php
+
+namespace dokuwiki\Media;
+
+use JpegMeta;
+use dokuwiki\Extension\Event;
+use dokuwiki\Search\MetadataSearch;
+use dokuwiki\Utf8\PhpString;
+
+/**
+ * Changes of existing media files
+ */
+class MediaFiles
+{
+    /**
+     * Handles the saving of image meta data
+     *
+     * @author Andreas Gohr <andi@splitbrain.org>
+     * @author Kate Arzamastseva <pshns@ukr.net>
+     *
+     * @param string $id media id
+     * @param array $data
+     * @return false|string
+     */
+    public static function saveMeta($id, $data)
+    {
+        if (auth_quickaclcheck(mediaAclPath($id)) < AUTH_UPLOAD) return false;
+        if (!checkSecurityToken()) return false;
+        global $lang;
+        global $conf;
+        $src = mediaFN($id);
+
+        $meta = new JpegMeta($src);
+        $meta->_parseAll();
+
+        foreach ($data as $key => $val) {
+            $val = trim($val);
+            if (empty($val)) {
+                $meta->deleteField($key);
+            } else {
+                $meta->setField($key, $val);
+            }
+        }
+
+        $old = @filemtime($src);
+        if (!file_exists(mediaFN($id, $old)) && file_exists($src)) {
+            // add old revision to the attic
+            MediaSaver::saveOldRevision($id);
+        }
+        $filesize_old = filesize($src);
+        if ($meta->save()) {
+            if ($conf['fperm']) chmod($src, $conf['fperm']);
+            @clearstatcache(true, $src);
+            $new = @filemtime($src);
+            $filesize_new = filesize($src);
+            $sizechange = $filesize_new - $filesize_old;
+
+            // add a log entry to the media changelog
+            addMediaLogEntry($new, $id, DOKU_CHANGE_TYPE_EDIT, $lang['media_meta_edited'], '', null, $sizechange);
+
+            msg($lang['metasaveok'], 1);
+            return $id;
+        }
+        msg($lang['metasaveerr'], -1);
+        return false;
+    }
+
+    /**
+     * Convenience function to check if a media file is still in use
+     *
+     * @author Michael Klier <chi@chimeric.de>
+     *
+     * @param string $id media id
+     * @return array|bool
+     */
+    public static function getReferences($id)
+    {
+        global $conf;
+
+        if ($conf['refcheck']) {
+            $mediareferences = (new MetadataSearch())->mediause($id, true);
+            if ($mediareferences === []) {
+                return false;
+            }
+            return $mediareferences;
+        }
+        return false;
+    }
+
+    /**
+     * Handles media file deletions
+     *
+     * If configured, checks for media references before deletion
+     *
+     * @author             Andreas Gohr <andi@splitbrain.org>
+     *
+     * @param string $id media id
+     * @param null|int $auth no longer used
+     * @return int One of: 0,
+     *                     DOKU_MEDIA_DELETED,
+     *                     DOKU_MEDIA_DELETED | DOKU_MEDIA_EMPTY_NS,
+     *                     DOKU_MEDIA_NOT_AUTH,
+     *                     DOKU_MEDIA_INUSE
+     */
+    public static function delete($id, $auth = null)
+    {
+        global $lang;
+        $auth = auth_quickaclcheck(mediaAclPath($id));
+        if ($auth < AUTH_DELETE) return DOKU_MEDIA_NOT_AUTH;
+        if (self::getReferences($id)) return DOKU_MEDIA_INUSE;
+
+        $file = mediaFN($id);
+
+        // trigger an event - MEDIA_DELETE_FILE
+        $data = [];
+        $data['id']   = $id;
+        $data['name'] = PhpString::basename($file);
+        $data['path'] = $file;
+        $data['size'] = (file_exists($file)) ? filesize($file) : 0;
+
+        $data['unl'] = false;
+        $data['del'] = false;
+        $evt = new Event('MEDIA_DELETE_FILE', $data);
+        if ($evt->advise_before()) {
+            $old = @filemtime($file);
+            if (!file_exists(mediaFN($id, $old)) && file_exists($file)) {
+                // add old revision to the attic
+                MediaSaver::saveOldRevision($id);
+            }
+
+            $data['unl'] = @unlink($file);
+            if ($data['unl']) {
+                $sizechange = 0 - $data['size'];
+                addMediaLogEntry(time(), $id, DOKU_CHANGE_TYPE_DELETE, $lang['deleted'], '', null, $sizechange);
+
+                $data['del'] = io_sweepNS($id, 'mediadir');
+            }
+        }
+        $evt->advise_after();
+        unset($evt);
+
+        if ($data['unl'] && $data['del']) {
+            return DOKU_MEDIA_DELETED | DOKU_MEDIA_EMPTY_NS;
+        }
+
+        return $data['unl'] ? DOKU_MEDIA_DELETED : 0;
+    }
+
+    /**
+     * Restores an old revision of a media file
+     *
+     * @param string $image media id
+     * @param int    $rev   revision timestamp or empty string
+     * @return false|string the file's id, or false on error
+     *
+     * @author Kate Arzamastseva <pshns@ukr.net>
+     */
+    public static function restore($image, $rev)
+    {
+        global $conf;
+        if (!$conf['mediarevisions']) return false;
+        $image = cleanID($image);
+        if (auth_quickaclcheck(mediaAclPath($image)) < AUTH_UPLOAD) return false;
+        $removed = (!file_exists(mediaFN($image)) && file_exists(mediaMetaFN($image, '.changes')));
+        if (!$image || (!file_exists(mediaFN($image)) && !$removed)) return false;
+        if (!$rev || !file_exists(mediaFN($image, $rev))) return false;
+        [, $imime, ] = mimetype($image);
+        $res = MediaSaver::finish(
+            mediaFN($image, $rev),
+            mediaFN($image),
+            $image,
+            $imime,
+            true,
+            'copy'
+        );
+        if (is_array($res)) {
+            msg($res[0], $res[1]);
+            return false;
+        }
+        return $res;
+    }
+}

@@ -7,25 +7,25 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\Ui\MediaRevisions;
-use dokuwiki\Cache\CacheImageMod;
-use splitbrain\slika\Exception;
-use dokuwiki\PassHash;
-use dokuwiki\ChangeLog\MediaChangeLog;
 use dokuwiki\Extension\Event;
 use dokuwiki\File\MediaFile;
 use dokuwiki\Form\Form;
-use dokuwiki\HTTP\DokuHTTPClient;
-use dokuwiki\Logger;
-use dokuwiki\Subscriptions\MediaSubscriptionSender;
+use dokuwiki\Media\AudioVideo;
+use dokuwiki\Media\ContentCheck;
+use dokuwiki\Media\FetchToken;
+use dokuwiki\Media\ImageDownload;
+use dokuwiki\Media\ImageModifier;
+use dokuwiki\Media\MediaFiles;
+use dokuwiki\Media\MediaSaver;
+use dokuwiki\Media\MediaSource;
+use dokuwiki\Media\MediaUpload;
+use dokuwiki\Search\MetadataSearch;
+use dokuwiki\Ui\MediaDiff;
+use dokuwiki\Ui\MediaRevisions;
 use dokuwiki\Ui\Media\Display;
 use dokuwiki\Ui\Media\DisplayRow;
 use dokuwiki\Ui\Media\DisplayTile;
-use dokuwiki\Search\MetadataSearch;
-use dokuwiki\Ui\MediaDiff;
-use dokuwiki\Utf8\PhpString;
 use dokuwiki\Utf8\Sort;
-use splitbrain\slika\Slika;
 
 /**
  * Lists pages which currently use a media file selected for deletion
@@ -69,45 +69,7 @@ function media_filesinuse($data, $id)
  */
 function media_metasave($id, $data)
 {
-    if (auth_quickaclcheck(mediaAclPath($id)) < AUTH_UPLOAD) return false;
-    if (!checkSecurityToken()) return false;
-    global $lang;
-    global $conf;
-    $src = mediaFN($id);
-
-    $meta = new JpegMeta($src);
-    $meta->_parseAll();
-
-    foreach ($data as $key => $val) {
-        $val = trim($val);
-        if (empty($val)) {
-            $meta->deleteField($key);
-        } else {
-            $meta->setField($key, $val);
-        }
-    }
-
-    $old = @filemtime($src);
-    if (!file_exists(mediaFN($id, $old)) && file_exists($src)) {
-        // add old revision to the attic
-        media_saveOldRevision($id);
-    }
-    $filesize_old = filesize($src);
-    if ($meta->save()) {
-        if ($conf['fperm']) chmod($src, $conf['fperm']);
-        @clearstatcache(true, $src);
-        $new = @filemtime($src);
-        $filesize_new = filesize($src);
-        $sizechange = $filesize_new - $filesize_old;
-
-        // add a log entry to the media changelog
-        addMediaLogEntry($new, $id, DOKU_CHANGE_TYPE_EDIT, $lang['media_meta_edited'], '', null, $sizechange);
-
-        msg($lang['metasaveok'], 1);
-        return $id;
-    }
-    msg($lang['metasaveerr'], -1);
-    return false;
+    return MediaFiles::saveMeta($id, $data);
 }
 
 /**
@@ -120,8 +82,7 @@ function media_metasave($id, $data)
  */
 function media_isexternal($id)
 {
-    if (preg_match('#^(?:https?|ftp)://#i', $id)) return true;
-    return false;
+    return MediaSource::isExternal($id);
 }
 
 /**
@@ -134,10 +95,7 @@ function media_isexternal($id)
  */
 function media_ispublic($id)
 {
-    if (media_isexternal($id)) return true;
-    $id = cleanID($id);
-    if (auth_aclcheck(mediaAclPath($id), '', []) >= AUTH_READ) return true;
-    return false;
+    return MediaSource::isPublic($id);
 }
 
 /**
@@ -227,16 +185,7 @@ function media_metaform($id, $auth)
  */
 function media_inuse($id)
 {
-    global $conf;
-
-    if ($conf['refcheck']) {
-        $mediareferences = (new MetadataSearch())->mediause($id, true);
-        if ($mediareferences === []) {
-            return false;
-        }
-        return $mediareferences;
-    }
-    return false;
+    return MediaFiles::getReferences($id);
 }
 
 /**
@@ -256,46 +205,7 @@ function media_inuse($id)
  */
 function media_delete($id, $auth = null)
 {
-    global $lang;
-    $auth = auth_quickaclcheck(mediaAclPath($id));
-    if ($auth < AUTH_DELETE) return DOKU_MEDIA_NOT_AUTH;
-    if (media_inuse($id)) return DOKU_MEDIA_INUSE;
-
-    $file = mediaFN($id);
-
-    // trigger an event - MEDIA_DELETE_FILE
-    $data = [];
-    $data['id']   = $id;
-    $data['name'] = PhpString::basename($file);
-    $data['path'] = $file;
-    $data['size'] = (file_exists($file)) ? filesize($file) : 0;
-
-    $data['unl'] = false;
-    $data['del'] = false;
-    $evt = new Event('MEDIA_DELETE_FILE', $data);
-    if ($evt->advise_before()) {
-        $old = @filemtime($file);
-        if (!file_exists(mediaFN($id, $old)) && file_exists($file)) {
-            // add old revision to the attic
-            media_saveOldRevision($id);
-        }
-
-        $data['unl'] = @unlink($file);
-        if ($data['unl']) {
-            $sizechange = 0 - $data['size'];
-            addMediaLogEntry(time(), $id, DOKU_CHANGE_TYPE_DELETE, $lang['deleted'], '', null, $sizechange);
-
-            $data['del'] = io_sweepNS($id, 'mediadir');
-        }
-    }
-    $evt->advise_after();
-    unset($evt);
-
-    if ($data['unl'] && $data['del']) {
-        return DOKU_MEDIA_DELETED | DOKU_MEDIA_EMPTY_NS;
-    }
-
-    return $data['unl'] ? DOKU_MEDIA_DELETED : 0;
+    return MediaFiles::delete($id, $auth);
 }
 
 /**
@@ -308,38 +218,7 @@ function media_delete($id, $auth = null)
  */
 function media_upload_xhr($ns, $auth = null)
 {
-    if (!checkSecurityToken()) return false;
-    global $INPUT;
-
-    $id = $INPUT->get->str('qqfile');
-    [$ext, $mime] = mimetype($id);
-    $input = fopen("php://input", "r");
-    if (!($tmp = io_mktmpdir())) return false;
-    $path = $tmp . '/' . md5($id);
-    $target = fopen($path, "w");
-    $realSize = stream_copy_to_stream($input, $target);
-    fclose($target);
-    fclose($input);
-    if ($INPUT->server->has('CONTENT_LENGTH') && ($realSize != $INPUT->server->int('CONTENT_LENGTH'))) {
-        unlink($path);
-        return false;
-    }
-
-    $target = cleanID($ns . ':' . $id);
-    $res = media_save(
-        ['name' => $path, 'mime' => $mime, 'ext'  => $ext],
-        $target,
-        ($INPUT->get->str('ow') == 'true'),
-        auth_quickaclcheck(mediaAclPath($target)),
-        'copy'
-    );
-    unlink($path);
-    if ($tmp) io_rmdir($tmp, true);
-    if (is_array($res)) {
-        msg($res[0], $res[1]);
-        return false;
-    }
-    return $res;
+    return MediaUpload::uploadXhr($ns, $auth);
 }
 
 /**
@@ -356,47 +235,7 @@ function media_upload_xhr($ns, $auth = null)
  */
 function media_upload($ns, $auth = null, $file = false)
 {
-    if (!checkSecurityToken()) return false;
-    global $lang;
-    global $INPUT;
-
-    // get file and id
-    $id   = $INPUT->post->str('mediaid');
-    if (!$file) $file = $_FILES['upload'];
-    if (empty($id)) $id = $file['name'];
-
-    // check for errors (messages are done in lib/exe/mediamanager.php)
-    if ($file['error']) return false;
-
-    // check extensions
-    [$fext, $fmime] = mimetype($file['name']);
-    [$iext, $imime] = mimetype($id);
-    if ($fext && !$iext) {
-        // no extension specified in id - read original one
-        $id   .= '.' . $fext;
-        $imime = $fmime;
-    } elseif ($fext && $fext != $iext) {
-        // extension was changed, print warning
-        msg(sprintf($lang['mediaextchange'], $fext, $iext));
-    }
-
-    $target = cleanID($ns . ':' . $id);
-    $res = media_save(
-        [
-            'name' => $file['tmp_name'],
-            'mime' => $imime,
-            'ext' => $iext
-        ],
-        $target,
-        $INPUT->post->bool('ow'),
-        auth_quickaclcheck(mediaAclPath($target)),
-        'copy_uploaded_file'
-    );
-    if (is_array($res)) {
-        msg($res[0], $res[1]);
-        return false;
-    }
-    return $res;
+    return MediaUpload::upload($ns, $auth, $file);
 }
 
 /**
@@ -412,10 +251,7 @@ function media_upload($ns, $auth = null, $file = false)
  */
 function copy_uploaded_file($from, $to)
 {
-    if (!is_uploaded_file($from)) return false;
-    $ok = copy($from, $to);
-    @unlink($from);
-    return $ok;
+    return MediaUpload::copyUploadedFile($from, $to);
 }
 
 /**
@@ -442,68 +278,7 @@ function copy_uploaded_file($from, $to)
  */
 function media_save($file, $id, $ow, $auth, $move)
 {
-    if ($auth < AUTH_UPLOAD) {
-        return ["You don't have permissions to upload files.", -1];
-    }
-
-    if (!isset($file['mime']) || !isset($file['ext'])) {
-        [$ext, $mime] = mimetype($id);
-        if (!isset($file['mime'])) {
-            $file['mime'] = $mime;
-        }
-        if (!isset($file['ext'])) {
-            $file['ext'] = $ext;
-        }
-    }
-
-    global $lang, $conf;
-
-    // get filename
-    $id   = cleanID($id);
-    $fn   = mediaFN($id);
-
-    // get filetype regexp
-    $types = array_keys(getMimeTypes());
-    $types = array_map(
-        static fn($q) => preg_quote($q, "/"),
-        $types
-    );
-    $regex = implode('|', $types);
-
-    // because a temp file was created already
-    if (!preg_match('/\.(' . $regex . ')$/i', $fn)) {
-        return [$lang['uploadwrong'], -1];
-    }
-
-    //check for overwrite
-    $overwrite = file_exists($fn);
-    $auth_ow = (($conf['mediarevisions']) ? AUTH_UPLOAD : AUTH_DELETE);
-    if ($overwrite && (!$ow || $auth < $auth_ow)) {
-        return [$lang['uploadexist'], 0];
-    }
-    // check for valid content
-    $ok = media_contentcheck($file['name'], $file['mime']);
-    if ($ok == -1) {
-        return [sprintf($lang['uploadbadcontent'], '.' . $file['ext']), -1];
-    }
-    if ($ok == -2) {
-        return [$lang['uploadspam'], -1];
-    }
-    if ($ok == -3) {
-        return [$lang['uploadxss'], -1];
-    }
-
-    // prepare event data
-    $data = [];
-    $data[0] = $file['name'];
-    $data[1] = $fn;
-    $data[2] = $id;
-    $data[3] = $file['mime'];
-    $data[4] = $overwrite;
-    $data[5] = $move;
-
-    // trigger event
-    return Event::createAndTrigger('MEDIA_UPLOAD_FINISH', $data, '_media_upload_action', true);
+    return MediaSaver::save($file, $id, $ow, $auth, $move);
 }
 
 /**
@@ -516,11 +291,7 @@ function media_save($file, $id, $ow, $auth, $move)
  */
 function _media_upload_action($data)
 {
-    // fixme do further sanity tests of given data?
-    if (is_array($data) && count($data) === 6) {
-        return media_upload_finish($data[0], $data[1], $data[2], $data[3], $data[4], $data[5]);
-    }
-    return false; //callback error
+    return MediaSaver::finishEvent($data);
 }
 
 /**
@@ -540,51 +311,7 @@ function _media_upload_action($data)
  */
 function media_upload_finish($fn_tmp, $fn, $id, $imime, $overwrite, $move = 'move_uploaded_file')
 {
-    global $conf;
-    global $lang;
-    global $REV;
-
-    $old = @filemtime($fn);
-    if (!file_exists(mediaFN($id, $old)) && file_exists($fn)) {
-        // add old revision to the attic if missing
-        media_saveOldRevision($id);
-    }
-
-    // prepare directory
-    io_createNamespace($id, 'media');
-
-    $filesize_old = file_exists($fn) ? filesize($fn) : 0;
-
-    if ($move($fn_tmp, $fn)) {
-        @clearstatcache(true, $fn);
-        $new = @filemtime($fn);
-        // Set the correct permission here.
-        // Always chmod media because they may be saved with different permissions than expected from the php umask.
-        // (Should normally chmod to $conf['fperm'] only if $conf['fperm'] is set.)
-        chmod($fn, $conf['fmode']);
-        msg($lang['uploadsucc'], 1);
-        media_notify($id, $fn, $imime, $old, $new);
-        // add a log entry to the media changelog
-        $filesize_new = filesize($fn);
-        $sizechange = $filesize_new - $filesize_old;
-        if ($REV) {
-            addMediaLogEntry(
-                $new,
-                $id,
-                DOKU_CHANGE_TYPE_REVERT,
-                sprintf($lang['restored'], dformat($REV)),
-                $REV,
-                null,
-                $sizechange
-            );
-        } elseif ($overwrite) {
-            addMediaLogEntry($new, $id, DOKU_CHANGE_TYPE_EDIT, '', '', null, $sizechange);
-        } else {
-            addMediaLogEntry($new, $id, DOKU_CHANGE_TYPE_CREATE, $lang['created'], '', null, $sizechange);
-        }
-        return $id;
-    }
-    return [$lang['uploadfail'], -1];
+    return MediaSaver::finish($fn_tmp, $fn, $id, $imime, $overwrite, $move);
 }
 
 /**
@@ -598,39 +325,7 @@ function media_upload_finish($fn_tmp, $fn, $id, $imime, $overwrite, $move = 'mov
  */
 function media_saveOldRevision($id)
 {
-    global $conf, $lang;
-
-    $oldf = mediaFN($id);
-    if (!file_exists($oldf)) return '';
-    $date = filemtime($oldf);
-    if (!$conf['mediarevisions']) return $date;
-
-    $medialog = new MediaChangeLog($id);
-    if (!$medialog->getRevisionInfo($date)) {
-        // there was an external edit,
-        // there is no log entry for current version of file
-        $sizechange = filesize($oldf);
-        if (!file_exists(mediaMetaFN($id, '.changes'))) {
-            addMediaLogEntry($date, $id, DOKU_CHANGE_TYPE_CREATE, $lang['created'], '', null, $sizechange);
-        } else {
-            $oldRev = $medialog->getRevisions(-1, 1); // from changelog
-            $oldRev = (int) (empty($oldRev) ? 0 : $oldRev[0]);
-            $filesize_old = filesize(mediaFN($id, $oldRev));
-            $sizechange -= $filesize_old;
-
-            addMediaLogEntry($date, $id, DOKU_CHANGE_TYPE_EDIT, '', '', null, $sizechange);
-        }
-    }
-
-    $newf = mediaFN($id, $date);
-    io_makeFileDir($newf);
-    if (copy($oldf, $newf)) {
-        // Set the correct permission here.
-        // Always chmod media because they may be saved with different permissions than expected from the php umask.
-        // (Should normally chmod to $conf['fperm'] only if $conf['fperm'] is set.)
-        chmod($newf, $conf['fmode']);
-    }
-    return $date;
+    return MediaSaver::saveOldRevision($id);
 }
 
 /**
@@ -650,35 +345,7 @@ function media_saveOldRevision($id)
  */
 function media_contentcheck($file, $mime)
 {
-    global $conf;
-    if ($conf['iexssprotect']) {
-        $fh = @fopen($file, 'rb');
-        if ($fh) {
-            $bytes = fread($fh, 256);
-            fclose($fh);
-            if (preg_match('/<(script|a|img|html|body|iframe)[\s>]/i', $bytes)) {
-                return -3; //XSS: possibly malicious content
-            }
-        }
-    }
-    if (str_starts_with($mime, 'image/')) {
-        $info = @getimagesize($file);
-        if ($mime == 'image/gif' && $info[2] != 1) {
-            return -1; // uploaded content did not match the file extension
-        } elseif ($mime == 'image/jpeg' && $info[2] != 2) {
-            return -1;
-        } elseif ($mime == 'image/png' && $info[2] != 3) {
-            return -1;
-        }
-        # fixme maybe check other images types as well
-    } elseif (str_starts_with($mime, 'text/')) {
-        global $TEXT;
-        $TEXT = io_readFile($file);
-        if (checkwordblock()) {
-            return -2; //blocked by the spam blacklist
-        }
-    }
-    return 0;
+    return ContentCheck::check($file, $mime);
 }
 
 /**
@@ -693,11 +360,7 @@ function media_contentcheck($file, $mime)
  */
 function media_notify($id, $file, $mime, $old_rev = false, $current_rev = false)
 {
-    global $conf;
-    if (empty($conf['notify'])) return; //notify enabled?
-
-    $subscription = new MediaSubscriptionSender();
-    $subscription->sendMediaDiff($conf['notify'], 'uploadmail', $id, $old_rev, $current_rev);
+    MediaSaver::notify($id, $file, $mime, $old_rev, $current_rev);
 }
 
 /**
@@ -1239,27 +902,7 @@ function media_details($image, $auth, $rev = '', $meta = false)
  */
 function media_restore($image, $rev)
 {
-    global $conf;
-    if (!$conf['mediarevisions']) return false;
-    $image = cleanID($image);
-    if (auth_quickaclcheck(mediaAclPath($image)) < AUTH_UPLOAD) return false;
-    $removed = (!file_exists(mediaFN($image)) && file_exists(mediaMetaFN($image, '.changes')));
-    if (!$image || (!file_exists(mediaFN($image)) && !$removed)) return false;
-    if (!$rev || !file_exists(mediaFN($image, $rev))) return false;
-    [, $imime, ] = mimetype($image);
-    $res = media_upload_finish(
-        mediaFN($image, $rev),
-        mediaFN($image),
-        $image,
-        $imime,
-        true,
-        'copy'
-    );
-    if (is_array($res)) {
-        msg($res[0], $res[1]);
-        return false;
-    }
-    return $res;
+    return MediaFiles::restore($image, $rev);
 }
 
 /**
@@ -1674,33 +1317,7 @@ function media_nstree_li($item)
  */
 function media_mod_image($file, $ext, $w, $h = 0, $crop = false, $upscale = true)
 {
-    global $conf;
-    if (!$h) $h = 0;
-    // we wont scale up to infinity
-    if ($w > 2000 || $h > 2000) return $file;
-
-    $operation = $crop ? 'crop' : 'resize';
-
-    $options = [
-        'quality' => $conf['jpg_quality'],
-        'imconvert' => $conf['im_convert'],
-    ];
-
-    $cache = new CacheImageMod($file, $w, $h, $ext, $crop, $upscale);
-    if (!$cache->useCache()) {
-        try {
-            Slika::run($file, $options)
-                 ->autorotate()
-                 ->$operation($w, $h, $upscale)
-                 ->save($cache->cache, $ext);
-            if ($conf['fperm']) @chmod($cache->cache, $conf['fperm']);
-        } catch (Exception $e) {
-            Logger::debug($e->getMessage());
-            return $file;
-        }
-    }
-
-    return $cache->cache;
+    return ImageModifier::modify($file, $ext, $w, $h, $crop, $upscale);
 }
 
 /**
@@ -1717,7 +1334,7 @@ function media_mod_image($file, $ext, $w, $h = 0, $crop = false, $upscale = true
  */
 function media_resize_image($file, $ext, $w, $h = 0, $upscale = true)
 {
-    return media_mod_image($file, $ext, $w, $h, false, $upscale);
+    return ImageModifier::resize($file, $ext, $w, $h, $upscale);
 }
 
 /**
@@ -1733,7 +1350,7 @@ function media_resize_image($file, $ext, $w, $h = 0, $upscale = true)
  */
 function media_crop_image($file, $ext, $w, $h = 0)
 {
-    return media_mod_image($file, $ext, $w, $h, true);
+    return ImageModifier::crop($file, $ext, $w, $h);
 }
 
 /**
@@ -1750,16 +1367,7 @@ function media_crop_image($file, $ext, $w, $h = 0)
  */
 function media_get_token($id, $w, $h)
 {
-    // token is only required for modified images
-    if ($w || $h || media_isexternal($id)) {
-        $token = $id;
-        if ($w) $token .= '.' . $w;
-        if ($h) $token .= '.' . $h;
-
-        return substr(PassHash::hmac('md5', $token, auth_cookiesalt()), 0, 6);
-    }
-
-    return '';
+    return FetchToken::get($id, $w, $h);
 }
 
 /**
@@ -1778,31 +1386,7 @@ function media_get_token($id, $w, $h)
  */
 function media_get_from_URL($url, $ext, $cache)
 {
-    global $conf;
-
-    // if no cache or fetchsize just redirect
-    if ($cache == 0)           return false;
-    if (!$conf['fetchsize']) return false;
-
-    $local = getCacheName(strtolower($url), ".media.$ext");
-    $mtime = @filemtime($local); // 0 if not exists
-
-    //decide if download needed:
-    if (
-        ($mtime == 0) || // cache does not exist
-        ($cache != -1 && $mtime < time() - $cache) // 'recache' and cache has expired
-    ) {
-        if (media_image_download($url, $local)) {
-            return $local;
-        }
-        return false;
-    }
-
-    //if cache exists use it else
-    if ($mtime) return $local;
-
-    //else return false
-    return false;
+    return ImageDownload::get($url, $ext, $cache);
 }
 
 /**
@@ -1816,32 +1400,7 @@ function media_get_from_URL($url, $ext, $cache)
  */
 function media_image_download($url, $file)
 {
-    global $conf;
-    $http = new DokuHTTPClient();
-    $http->keep_alive = false; // we do single ops here, no need for keep-alive
-
-    $http->max_bodysize = $conf['fetchsize'];
-    $http->timeout = 25; //max. 25 sec
-    $http->header_regexp = '!\r\nContent-Type: image/(jpe?g|gif|png)!i';
-
-    $data = $http->get($url);
-    if (!$data) return false;
-
-    $fileexists = file_exists($file);
-    $fp = @fopen($file, "w");
-    if (!$fp) return false;
-    fwrite($fp, $data);
-    fclose($fp);
-    if (!$fileexists && $conf['fperm']) chmod($file, $conf['fperm']);
-
-    // check if it is really an image
-    $info = @getimagesize($file);
-    if (!$info) {
-        @unlink($file);
-        return false;
-    }
-
-    return true;
+    return ImageDownload::download($url, $file);
 }
 
 /**
@@ -1856,20 +1415,7 @@ function media_image_download($url, $file)
  */
 function media_alternativefiles($src, $exts)
 {
-
-    $files = [];
-    [$srcExt, /* srcMime */] = mimetype($src);
-    $filebase = substr($src, 0, -1 * (strlen($srcExt) + 1));
-
-    foreach ($exts as $ext) {
-        $fileid = $filebase . '.' . $ext;
-        $file = mediaFN($fileid);
-        if (file_exists($file)) {
-            [/* fileExt */, $fileMime] = mimetype($file);
-            $files[$fileMime] = $fileid;
-        }
-    }
-    return $files;
+    return AudioVideo::getAlternativeFiles($src, $exts);
 }
 
 /**
@@ -1883,24 +1429,7 @@ function media_alternativefiles($src, $exts)
  */
 function media_supportedav($mime, $type = null)
 {
-    $supportedAudio = [
-        'ogg' => 'audio/ogg',
-        'mp3' => 'audio/mpeg',
-        'wav' => 'audio/wav'
-    ];
-    $supportedVideo = [
-        'webm' => 'video/webm',
-        'ogv' => 'video/ogg',
-        'mp4' => 'video/mp4'
-    ];
-    if ($type == 'audio') {
-        $supportedAv = $supportedAudio;
-    } elseif ($type == 'video') {
-        $supportedAv = $supportedVideo;
-    } else {
-        $supportedAv = array_merge($supportedAudio, $supportedVideo);
-    }
-    return in_array($mime, $supportedAv);
+    return AudioVideo::isSupported($mime, $type);
 }
 
 /**
@@ -1915,25 +1444,7 @@ function media_supportedav($mime, $type = null)
  */
 function media_trackfiles($src)
 {
-    $kinds = [
-        'sub' => 'subtitles',
-        'cap' => 'captions',
-        'des' => 'descriptions',
-        'cha' => 'chapters',
-        'met' => 'metadata'
-    ];
-
-    $files = [];
-    $re = '/\\.(sub|cap|des|cha|met)\\.([^.]+)\\.vtt$/';
-    $baseid = pathinfo($src, PATHINFO_FILENAME);
-    $pattern = mediaFN($baseid) . '.*.*.vtt';
-    $list = glob($pattern);
-    foreach ($list as $track) {
-        if (preg_match($re, $track, $matches)) {
-            $files[$baseid . '.' . $matches[1] . '.' . $matches[2] . '.vtt'] = [$kinds[$matches[1]], $matches[2]];
-        }
-    }
-    return $files;
+    return AudioVideo::getTrackFiles($src);
 }
 
 /* vim: set expandtab tabstop=4 shiftwidth=4 softtabstop=4: */
