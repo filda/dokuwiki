@@ -145,7 +145,7 @@ class JavaScriptTest extends DokuWikiTest
 
         $this->assertSame(
             ["$this->dir/user.js", ...getConfigFiles('main'), DOKU_INC . 'inc/Js/JavaScript.php'],
-            $dependencies
+            array_map(\TestUtils::w2u(...), $dependencies)
         );
     }
 
@@ -268,17 +268,25 @@ class JavaScriptTest extends DokuWikiTest
     {
         $this->script('part.js', 'part();');
         $this->script('lib.min.js', 'lib( 1 );');
-        $absolute = $this->script('absolute.js', 'absolute();');
         $this->userScript(
             "/* DOKUWIKI:include part.js */\n/* DOKUWIKI:include part.js */\n/* DOKUWIKI:include lib.min.js */\n" .
-            "/* DOKUWIKI:include $absolute */\n/* DOKUWIKI:include missing.js */\nend();"
+            "/* DOKUWIKI:include missing.js */\nend();"
         );
         $js = $this->getUserJs();
 
         $this->assertSame(2, substr_count($js, 'part();'));
         $this->assertStringContainsString('lib( 1 );', $js);
-        $this->assertStringContainsString('absolute();', $js);
         $this->assertStringContainsString('end();', $js);
+    }
+
+    public function testIncludeAbsolutePath(): void
+    {
+        if (isWindows()) {
+            $this->markTestSkipped('paths with a drive letter are not supported');
+        }
+        $this->userScript('/* DOKUWIKI:include ' . $this->script('absolute.js', 'absolute();') . ' */');
+
+        $this->assertStringContainsString('absolute();', $this->getUserJs());
     }
 
     public function testIncludeOnce(): void

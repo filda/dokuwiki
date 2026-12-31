@@ -82,7 +82,7 @@ class InstructionCacheTest extends DokuWikiTest
     {
         global $conf;
         $this->collectMessages();
-        $conf['cachedir'] = '/dev/null';
+        $conf['cachedir'] = $this->file; // no directory
 
         $this->assertStringContainsString('first', $this->text((new InstructionCache())->get($this->file)));
         $this->assertStringContainsString('Unable to save cache file.', implode("\n", $this->messages));

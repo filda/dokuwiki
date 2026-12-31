@@ -148,7 +148,7 @@ class MetadataFunctionsTest extends DokuWikiTest
     public function testFailedSaveShowsAMessage(): void
     {
         global $conf;
-        $conf['metadir'] = '/dev/null';
+        $conf['metadir'] = wikiFN($this->page); // no directory
 
         $this->assertSame('Heading', p_get_metadata($this->page, 'title'));
         $this->assertStringContainsString('Unable to save metadata file.', implode("\n", $this->messages));
