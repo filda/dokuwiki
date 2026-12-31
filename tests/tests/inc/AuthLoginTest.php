@@ -240,6 +240,59 @@ class AuthLoginTest extends DokuWikiTest
         $this->assertSame('jane', $_SERVER['REMOTE_USER']);
     }
 
+    /**
+     * @return array<string, array{mixed}>
+     */
+    public static function provideDamagedSessions(): array
+    {
+        return ['text' => ['text'], 'user only' => [['user' => 'jane']]];
+    }
+
+    #[DataProvider('provideDamagedSessions')]
+    public function testCookieWithDamagedSessionRechecksPassword(mixed $session): void
+    {
+        $this->setLoginCookie('jane', 'secret');
+        $_SESSION[DOKU_COOKIE] = ['auth' => $session];
+
+        $this->assertTrue(auth_login('', ''));
+        $this->assertSame('jane', $this->authSession()['user']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideSessionKeys(): array
+    {
+        return ['time' => ['time'], 'browser' => ['buid'], 'user data' => ['info']];
+    }
+
+    #[DataProvider('provideSessionKeys')]
+    public function testCookieWithIncompleteSessionRechecksPassword(string $missing): void
+    {
+        global $USERINFO;
+        $encrypted = $this->setLoginCookie('jane', 'secret');
+        $session = [
+            'user' => 'jane',
+            'pass' => $this->sessionPass($encrypted),
+            'buid' => auth_browseruid(),
+            'info' => ['name' => 'From Session'],
+            'time' => time(),
+        ];
+        unset($session[$missing]);
+        $_SESSION[DOKU_COOKIE] = ['auth' => $session];
+
+        $this->assertTrue(auth_login('', ''));
+        $this->assertSame('Jane Doe', $USERINFO['name']);
+    }
+
+    public function testCookieThatIsAnArray(): void
+    {
+        $_COOKIE[DOKU_COOKIE] = ['jane'];
+
+        $this->assertSame([null, null, null], auth_getCookie());
+        $this->assertFalse(auth_login('', ''));
+    }
+
     public function testCookieEncryptedWithOtherSecretIsRejected(): void
     {
         $encrypted = auth_encrypt('secret', 'another secret');

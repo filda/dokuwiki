@@ -27,6 +27,8 @@ class ActionCleanTest extends DokuWikiTest
             'first of several buttons' => [['preview' => 'Preview', 'save' => 'Save'], 'preview'],
             'list' => [['save'], 'show'],
             'nothing' => [null, 'show'],
+            'empty list' => [[], 'show'],
+            'object' => [new \stdClass(), 'show'],
             'empty' => ['', 'show'],
             'only bad characters' => ['-/0', 'show'],
             'number' => [12, '12'],
