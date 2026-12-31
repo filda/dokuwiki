@@ -411,27 +411,27 @@ function html_debug()
     echo 'The best way to do this is to save this page in your browser</p>';
 
     echo '<b>$INFO:</b><pre>';
-    print_r($nfo);
+    echo hsc(print_r($nfo, true));
     echo '</pre>';
 
     echo '<b>$_SERVER:</b><pre>';
-    print_r($_SERVER);
+    echo hsc(print_r($_SERVER, true));
     echo '</pre>';
 
     echo '<b>$conf:</b><pre>';
-    print_r($cnf);
+    echo hsc(print_r($cnf, true));
     echo '</pre>';
 
     echo '<b>DOKU_BASE:</b><pre>';
-    echo DOKU_BASE;
+    echo hsc(DOKU_BASE);
     echo '</pre>';
 
     echo '<b>abs DOKU_BASE:</b><pre>';
-    echo DOKU_URL;
+    echo hsc(DOKU_URL);
     echo '</pre>';
 
     echo '<b>rel DOKU_BASE:</b><pre>';
-    echo dirname($_SERVER['PHP_SELF']) . '/';
+    echo hsc(dirname($_SERVER['PHP_SELF']) . '/');
     echo '</pre>';
 
     echo '<b>PHP Version:</b><pre>';
@@ -455,16 +455,16 @@ function html_debug()
     }
 
     echo '<b>$_SESSION:</b><pre>';
-    print_r($ses);
+    echo hsc(print_r($ses, true));
     echo '</pre>';
 
     echo '<b>Environment:</b><pre>';
-    print_r($_ENV);
+    echo hsc(print_r($_ENV, true));
     echo '</pre>';
 
     echo '<b>PHP settings:</b><pre>';
     $inis = ini_get_all();
-    print_r($inis);
+    echo hsc(print_r($inis, true));
     echo '</pre>';
 
     if (function_exists('apache_get_version')) {
@@ -475,7 +475,7 @@ function html_debug()
             $apache['modules'] = apache_get_modules();
         }
         echo '<b>Apache</b><pre>';
-        print_r($apache);
+        echo hsc(print_r($apache, true));
         echo '</pre>';
     }
 

@@ -172,6 +172,16 @@ class HealthCheckTest extends DokuWikiTest
         ], $this->check(['time' => null]));
     }
 
+    public function testUserDataIsShownAsText(): void
+    {
+        $this->info['userinfo'] = ['name' => '<b>Jane</b>', 'grps' => ['user', '<i>admin</i>']];
+
+        $messages = $this->check();
+
+        $this->assertArrayHasKey('You are currently logged in as jane (&lt;b&gt;Jane&lt;/b&gt;)', $messages);
+        $this->assertArrayHasKey('You are part of the groups user, &lt;i&gt;admin&lt;/i&gt;', $messages);
+    }
+
     public function testOldPhp(): void
     {
         $this->assertMessage(
