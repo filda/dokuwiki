@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
 
@@ -31,6 +31,8 @@ jobs:
     name: Tag Release
     if: github.ref == 'refs/heads/stable'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -48,7 +50,7 @@ jobs:
 
       - name: Check if a tag already exists
         run: |
-          if git rev-parse "release-${{ env.current_version }}" >/dev/null 2>&1; then
+          if git rev-parse "release-$current_version" >/dev/null 2>&1; then
             echo "::error::Tag already exists, be sure to update the VERSION file for a hotfix"
             exit 1
           fi
@@ -73,6 +75,8 @@ jobs:
     # also when tag was skipped outside stable
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -90,7 +94,7 @@ jobs:
           php .github/release.php current >> "$GITHUB_ENV"
 
       - name: Build Archives
-        run: .github/release-archives.sh "${{ env.current_file }}"
+        run: .github/release-archives.sh "$current_file"
 
       - name: Keep the test tgz
         if: github.ref != 'refs/heads/stable'
@@ -110,7 +114,7 @@ jobs:
 
       - name: Release to Github
         if: github.ref == 'refs/heads/stable'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: DokuWiki ${{ env.current_raw }} [${{ env.current_update }}]
           tag_name: release-${{ env.current_version }}

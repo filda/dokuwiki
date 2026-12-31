@@ -87,16 +87,20 @@ jobs:
         run: composer install --no-dev --no-interaction --no-progress --prefer-dist
 
       - name: Prepare Environment
+        env:
+          VERSION: ${{ inputs.version }}
+          CODENAME: ${{ inputs.codename }}
+          TYPE: ${{ inputs.type }}
         run: |
           php .github/release.php new \
-              --date "${{ inputs.version }}" \
-              --name "${{ inputs.codename }}" \
-              --type "${{ inputs.type }}" \
+              --date "$VERSION" \
+              --name "$CODENAME" \
+              --type "$TYPE" \
               >> "$GITHUB_ENV"
 
       - name: Check if a tag of the new release already exists
         run: |
-          if git rev-parse "release-${{ env.next_version }}" >/dev/null 2>&1; then
+          if git rev-parse "release-$next_version" >/dev/null 2>&1; then
             echo "::error::Tag already exists, you may need to build a hotfix instead"
             exit 1
           fi
@@ -113,9 +117,9 @@ jobs:
             git commit --allow-empty --message=tmp
             echo "first=1" >> "$GITHUB_ENV"
           fi
-          echo '${{ env.next_raw }}' > VERSION
+          echo "$next_raw" > VERSION
           git add VERSION data/deleted.files
-          git commit --amend -m 'Release preparations for ${{ env.next_raw }}'
+          git commit --amend -m "Release preparations for $next_raw"
           git log -1
 
       - name: Build and install the release archive
@@ -135,12 +139,12 @@ jobs:
       - name: Push release branch
         if: ${{ !env.first }}
         run: |
-          git checkout -B auto-${{ env.next_version }}
-          git push --set-upstream origin auto-${{ env.next_version }}
+          git checkout -B "auto-$next_version"
+          git push --set-upstream origin "auto-$next_version"
 
       - name: Create pull request
         if: ${{ !env.first }}
-        uses: repo-sync/pull-request@v2
+        uses: repo-sync/pull-request@7e79a9f5dc3ad0ce53138f01df2fad14a04831c5 # v2.12.1
         with:
           source_branch: auto-${{ env.next_version }}
           destination_branch: stable
