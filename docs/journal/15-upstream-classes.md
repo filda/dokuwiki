@@ -1,6 +1,6 @@
 # 15. Upstream moves too
 
-*29–30 December 2026*
+*29–31 December 2026*
 
 Four days after the [first batch](14-upstream.md), the weekly job opened its first issue: nine new commits.
 Three were marked as security, and three belonged to something bigger. Upstream had started to modernize the
@@ -32,13 +32,16 @@ complain about goes into the baselines. A corrected copy would conflict with eve
   by hand on the first day, it was easy to see where that would lead.
 - **Upstream is not only a source of fixes.** It cleans up the same corners as we do. Each class we take over is
   one we don't have to write, and one less difference between us.
-- **New features bring new bugs.** While checking the new code we found a problem in it that is not
-  in any DokuWiki release yet. We fixed it here, and Filip sent the patch to upstream. That is the best
-  moment to report a bug, before anybody has it.
+- **New features bring new bugs.** The new cache wrote password hashes into files, a second copy outside the
+  users file. No DokuWiki release had it yet, which is the best moment to report a bug. We fixed it here, and
+  Filip sent the patch to upstream.
+- **A report can find more than its bug.** Upstream took the patch within a day, and while at it found a typo with
+  a similar effect in `authpdo`. That one was older and already released. We had missed it, because DWA
+  no longer has the plugin.
 - **A cache changes the tests as well.** User data now survives from one test to the next. Our tests run in
   random order, so some would have failed only now and then. The setup clears the cache before each test.
 - **Two refactorings at once collide.** While these pull requests waited, our own work on the same files was
   merged, and both had to be rebased. Small pull requests and quick merges help more than clever planning.
-- **"Nobody uses it" needs a second look.** Before the fix, Filip wanted proof that nothing reads the value
-  we wanted to remove. Nothing in the core and in the plugins under test does. But the value was
+- **"Nobody uses it" needs a second look.** Before the fix, Filip wanted proof that nothing reads the hash
+  from the user data. Nothing in the core and in the plugins under test does. But the value was
   older than the new cache, so a plugin we don't know could have relied on it for years.
