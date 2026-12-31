@@ -67,9 +67,11 @@
             "phpunit --configuration=tests/phpunit.xml"
         ],
         "coverage": [
+            "Composer\\Config::disableProcessTimeout",
             "@php -d pcov.directory=. vendor/bin/phpunit --configuration=tests/phpunit.xml --coverage-html=tests/coverage"
         ],
         "coverage-clover": [
+            "Composer\\Config::disableProcessTimeout",
             "@php -d pcov.directory=. vendor/bin/phpunit --configuration=tests/phpunit.xml --coverage-clover=tests/coverage/clover.xml"
         ],
         "autofix": [
