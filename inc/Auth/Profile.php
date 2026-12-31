@@ -50,7 +50,7 @@ class Profile
         $changes['mail'] = $this->input->post->str('email');
 
         // check misspelled passwords
-        if ($changes['pass'] != $this->input->post->str('passchk')) {
+        if ($changes['pass'] !== $this->input->post->str('passchk')) {
             msg($lang['regbadpass'], -1);
             return false;
         }

@@ -59,7 +59,7 @@ class Registration
         } elseif (empty($pass) || empty($passchk)) {
             msg($lang['regmissing'], -1); // complain about missing passwords
             return false;
-        } elseif ($pass != $passchk) {
+        } elseif ($pass !== $passchk) {
             msg($lang['regbadpass'], -1); // complain about misspelled passwords
             return false;
         }

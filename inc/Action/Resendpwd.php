@@ -108,7 +108,7 @@ class Resendpwd extends AbstractAclAction
 
                 // password given correctly?
                 if (!$pass) return false;
-                if ($pass != $INPUT->str('passchk')) {
+                if ($pass !== $INPUT->str('passchk')) {
                     msg($lang['regbadpass'], -1);
                     return false;
                 }
