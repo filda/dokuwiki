@@ -22,14 +22,7 @@ class Cipher
     public function encrypt(string $data): string
     {
         $iv = random_bytes(self::BLOCK_SIZE);
-
-        /*
-        this uses the encrypted IV as IV as suggested in
-        http://csrc.nist.gov/publications/nistpubs/800-38a/sp800-38a.pdf, Appendix C
-        for unique but necessarily random IVs. The resulting ciphertext is
-        compatible to ciphertext that was created using a "normal" IV.
-        */
-        return $this->getCipher($iv)->encrypt($iv . $data);
+        return $iv . $this->getCipher($iv)->encrypt($data);
     }
 
     /**
