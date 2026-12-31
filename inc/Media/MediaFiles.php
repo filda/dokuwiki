@@ -13,6 +13,32 @@ use dokuwiki\Utf8\PhpString;
 class MediaFiles
 {
     /**
+     * @param MediaSaver $saver
+     * @param bool $checkReferences true to keep the files that are used in a page
+     * @param bool $keepRevisions false when old versions are not kept
+     * @param int $permissions of the files, 0 to keep the ones of the system
+     */
+    public function __construct(
+        private readonly MediaSaver $saver,
+        private readonly bool $checkReferences,
+        private readonly bool $keepRevisions,
+        private readonly int $permissions
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self(
+            MediaSaver::fromConfig(),
+            (bool)$conf['refcheck'],
+            (bool)$conf['mediarevisions'],
+            (int)$conf['fperm']
+        );
+    }
+
+    /**
      * Handles the saving of image meta data
      *
      * @author Andreas Gohr <andi@splitbrain.org>
@@ -22,12 +48,11 @@ class MediaFiles
      * @param array $data
      * @return false|string
      */
-    public static function saveMeta($id, $data)
+    public function saveMeta($id, $data)
     {
         if (auth_quickaclcheck(mediaAclPath($id)) < AUTH_UPLOAD) return false;
         if (!checkSecurityToken()) return false;
         global $lang;
-        global $conf;
         $src = mediaFN($id);
 
         $meta = new JpegMeta($src);
@@ -45,11 +70,11 @@ class MediaFiles
         $old = @filemtime($src);
         if (!file_exists(mediaFN($id, $old)) && file_exists($src)) {
             // add old revision to the attic
-            MediaSaver::saveOldRevision($id);
+            $this->saver->saveOldRevision($id);
         }
         $filesize_old = filesize($src);
         if ($meta->save()) {
-            if ($conf['fperm']) chmod($src, $conf['fperm']);
+            if ($this->permissions) chmod($src, $this->permissions);
             @clearstatcache(true, $src);
             $new = @filemtime($src);
             $filesize_new = filesize($src);
@@ -73,11 +98,9 @@ class MediaFiles
      * @param string $id media id
      * @return array|bool
      */
-    public static function getReferences($id)
+    public function getReferences($id)
     {
-        global $conf;
-
-        if ($conf['refcheck']) {
+        if ($this->checkReferences) {
             $mediareferences = (new MetadataSearch())->mediause($id, true);
             if ($mediareferences === []) {
                 return false;
@@ -102,12 +125,12 @@ class MediaFiles
      *                     DOKU_MEDIA_NOT_AUTH,
      *                     DOKU_MEDIA_INUSE
      */
-    public static function delete($id, $auth = null)
+    public function delete($id, $auth = null)
     {
         global $lang;
         $auth = auth_quickaclcheck(mediaAclPath($id));
         if ($auth < AUTH_DELETE) return DOKU_MEDIA_NOT_AUTH;
-        if (self::getReferences($id)) return DOKU_MEDIA_INUSE;
+        if ($this->getReferences($id)) return DOKU_MEDIA_INUSE;
 
         $file = mediaFN($id);
 
@@ -125,7 +148,7 @@ class MediaFiles
             $old = @filemtime($file);
             if (!file_exists(mediaFN($id, $old)) && file_exists($file)) {
                 // add old revision to the attic
-                MediaSaver::saveOldRevision($id);
+                $this->saver->saveOldRevision($id);
             }
 
             $data['unl'] = @unlink($file);
@@ -155,17 +178,16 @@ class MediaFiles
      *
      * @author Kate Arzamastseva <pshns@ukr.net>
      */
-    public static function restore($image, $rev)
+    public function restore($image, $rev)
     {
-        global $conf;
-        if (!$conf['mediarevisions']) return false;
+        if (!$this->keepRevisions) return false;
         $image = cleanID($image);
         if (auth_quickaclcheck(mediaAclPath($image)) < AUTH_UPLOAD) return false;
         $removed = (!file_exists(mediaFN($image)) && file_exists(mediaMetaFN($image, '.changes')));
         if (!$image || (!file_exists(mediaFN($image)) && !$removed)) return false;
         if (!$rev || !file_exists(mediaFN($image, $rev))) return false;
         [, $imime, ] = mimetype($image);
-        $res = MediaSaver::finish(
+        $res = $this->saver->finish(
             mediaFN($image, $rev),
             mediaFN($image),
             $image,

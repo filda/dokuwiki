@@ -13,6 +13,25 @@ use splitbrain\slika\Slika;
 class ImageModifier
 {
     /**
+     * @param int $quality of JPEG images in percent
+     * @param string $imConvert path of the ImageMagick program, empty for libGD
+     * @param int $permissions of the files, 0 to keep the ones of the system
+     */
+    public function __construct(
+        private readonly int $quality,
+        private readonly string $imConvert,
+        private readonly int $permissions
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((int)$conf['jpg_quality'], (string)$conf['im_convert'], (int)$conf['fperm']);
+    }
+
+    /**
      * Resizes or crop the given image to the given size
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
@@ -25,9 +44,8 @@ class ImageModifier
      * @param bool   $upscale when false, a smaller image is kept at its original size
      * @return string path to resized or original size if failed
      */
-    public static function modify($file, $ext, $w, $h = 0, $crop = false, $upscale = true)
+    public function modify($file, $ext, $w, $h = 0, $crop = false, $upscale = true)
     {
-        global $conf;
         if (!$h) $h = 0;
         // we wont scale up to infinity
         if ($w > 2000 || $h > 2000) return $file;
@@ -35,8 +53,8 @@ class ImageModifier
         $operation = $crop ? 'crop' : 'resize';
 
         $options = [
-            'quality' => $conf['jpg_quality'],
-            'imconvert' => $conf['im_convert'],
+            'quality' => $this->quality,
+            'imconvert' => $this->imConvert,
         ];
 
         $cache = new CacheImageMod($file, $w, $h, $ext, $crop, $upscale);
@@ -46,7 +64,7 @@ class ImageModifier
                      ->autorotate()
                      ->$operation($w, $h, $upscale)
                      ->save($cache->cache, $ext);
-                if ($conf['fperm']) @chmod($cache->cache, $conf['fperm']);
+                if ($this->permissions) @chmod($cache->cache, $this->permissions);
             } catch (Exception $e) {
                 Logger::debug($e->getMessage());
                 return $file;
@@ -68,9 +86,9 @@ class ImageModifier
      * @param bool   $upscale when false, a smaller image is kept at its original size
      * @return string path to resized or original size if failed
      */
-    public static function resize($file, $ext, $w, $h = 0, $upscale = true)
+    public function resize($file, $ext, $w, $h = 0, $upscale = true)
     {
-        return self::modify($file, $ext, $w, $h, false, $upscale);
+        return $this->modify($file, $ext, $w, $h, false, $upscale);
     }
 
     /**
@@ -84,8 +102,8 @@ class ImageModifier
      * @param int    $h    desired height
      * @return string path to resized or original size if failed
      */
-    public static function crop($file, $ext, $w, $h = 0)
+    public function crop($file, $ext, $w, $h = 0)
     {
-        return self::modify($file, $ext, $w, $h, true);
+        return $this->modify($file, $ext, $w, $h, true);
     }
 }
