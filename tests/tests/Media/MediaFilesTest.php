@@ -93,10 +93,11 @@ class MediaFilesTest extends DokuWikiTest
 
         $this->assertFalse($files->getReferences('saver:used.png'));
 
-        io_saveFile(mediaFN(self::ID), 'new');
-        io_saveFile(mediaFN(self::ID, 1_700_000_000), 'old');
-        $this->assertFalse($files->restore(self::ID, 1_700_000_000));
-        $this->assertStringEqualsFile(mediaFN(self::ID), 'new');
+        $id = 'saver:restored.vtt';
+        io_saveFile(mediaFN($id), 'new');
+        io_saveFile(mediaFN($id, 1_700_000_000), 'old');
+        $this->assertFalse($files->restore($id, 1_700_000_000));
+        $this->assertStringEqualsFile(mediaFN($id), 'new');
     }
 
     public function testImages(): void
