@@ -85,6 +85,21 @@ class PasswordResetMailTest extends ActionTestCase
         $this->assertCount(1, $this->mails);
     }
 
+    public function testNewPasswordsAreComparedAsText(): void
+    {
+        global $lang;
+        io_saveFile($this->tokenFile(self::TOKEN), 'jane');
+
+        $this->assertSame('resendpwd', $this->dispatch(
+            'resendpwd',
+            ['pwauth' => self::TOKEN, 'pass' => '0123', 'passchk' => '123'],
+            'POST'
+        ));
+        $this->assertSame([$lang['regbadpass']], $this->messages);
+        $this->assertSame([], $this->authPlugin->calls);
+        $this->assertFileExists($this->tokenFile(self::TOKEN));
+    }
+
     public function testEachRequestHasItsOwnToken(): void
     {
         $this->requestReset();

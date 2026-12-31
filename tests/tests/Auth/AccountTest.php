@@ -3,6 +3,7 @@
 namespace dokuwiki\test\Auth;
 
 use dokuwiki\Auth\Profile;
+use dokuwiki\Auth\Registration;
 use dokuwiki\Extension\Event;
 use dokuwiki\Input\Input;
 use dokuwiki\test\mock\AuthRecordingPlugin;
@@ -10,7 +11,7 @@ use dokuwiki\test\mock\MessageCollector;
 use DokuWikiTest;
 
 /**
- * Changes that a plugin or a wrong password prevents
+ * Changes that a plugin, a typing error or a wrong password prevents
  */
 class AccountTest extends DokuWikiTest
 {
@@ -23,6 +24,7 @@ class AccountTest extends DokuWikiTest
         parent::setUp();
         global $auth;
         $this->backend = new AuthRecordingPlugin([
+            'addUser' => true,
             'delUser' => true,
             'modPass' => true,
             'modName' => true,
@@ -43,6 +45,37 @@ class AccountTest extends DokuWikiTest
         $_REQUEST = $_POST;
         $GLOBALS['INPUT'] = new Input();
         return $GLOBALS['INPUT'];
+    }
+
+    public function testRegistrationComparesThePasswordsAsText(): void
+    {
+        global $lang;
+        $input = $this->post([
+            'login' => 'john',
+            'fullname' => 'John',
+            'email' => 'john@example.com',
+            'pass' => '0123',
+            'passchk' => '123',
+        ]);
+
+        $this->assertFalse((new Registration($this->backend, $input, false))->register());
+        $this->assertSame([$lang['regbadpass']], $this->messages);
+        $this->assertSame([], $this->backend->calls);
+    }
+
+    public function testProfileComparesThePasswordsAsText(): void
+    {
+        global $lang;
+        $input = $this->post([
+            'fullname' => 'Jane',
+            'email' => 'jane@example.com',
+            'newpass' => '1e1',
+            'passchk' => '10',
+        ]);
+
+        $this->assertFalse((new Profile($this->backend, $input, false))->update());
+        $this->assertSame([$lang['regbadpass']], $this->messages);
+        $this->assertSame([], $this->backend->calls);
     }
 
     public function testPluginPreventsTheChanges(): void
