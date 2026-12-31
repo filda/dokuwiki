@@ -107,12 +107,14 @@ class AclRules
                 continue;
             }
 
-            // rules cannot make somebody an admin
-            $permission = ($parts[2] ?? '') > AUTH_DELETE ? AUTH_DELETE : ($parts[2] ?? '');
-            if ($permission > $highest) {
-                $highest = $permission;
+            $permission = $parts[2] ?? '';
+            if ($permission === '') {
+                continue;
             }
+
+            // rules cannot make somebody an admin, a word instead of a number allows nothing
+            $highest = max($highest, min((int)$permission, AUTH_DELETE));
         }
-        return $highest === -1 ? null : (int)$highest;
+        return $highest === -1 ? null : $highest;
     }
 }

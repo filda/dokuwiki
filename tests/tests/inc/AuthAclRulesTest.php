@@ -135,6 +135,11 @@ class AuthAclRulesTest extends DokuWikiTest
             'numeric names' => ['page', ["*\t@ALL\t0", "*\t1e3\t8"], '1000', '', AUTH_NONE],
             'rule for others does not hide the parent' => ['a:x', ["*\t@ALL\t1", "a:*\tbob\t0"], 'jane', '', AUTH_READ],
             'nothing allowed on the page' => ['a:x', ["*\t@ALL\t8", "a:x\tjane\t0"], 'jane', '', AUTH_NONE],
+            'word instead of a number' => ['page', ["*\t@ALL\tread"], 'jane', '', AUTH_NONE],
+            'word next to a number' => ['page', ["*\t@ALL\tnone", "*\tjane\t2"], 'jane', '', AUTH_EDIT],
+            'word hides the parent' => ['a:x', ["*\t@ALL\t8", "a:*\t@ALL\tnone"], 'jane', '', AUTH_NONE],
+            'admin is not possible' => ['page', ["*\t@ALL\t255"], 'jane', '', AUTH_DELETE],
+            'negative number' => ['a:x', ["*\t@ALL\t1", "a:*\t@ALL\t-1"], 'jane', '', AUTH_READ],
             'superuser' => ['page', ["*\t@ALL\t0"], 'boss', '', AUTH_ADMIN],
             'superuser by group' => ['page', [], 'jane', 'admin', AUTH_ADMIN],
         ];
