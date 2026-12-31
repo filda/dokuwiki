@@ -104,6 +104,8 @@ class WriterTest extends IoTestCase
     {
         file_put_contents($this->dir . '/file', "a\n");
 
+        $this->expectLogMessage('io_replaceInFile() $oldline parameter cannot be empty');
+
         $this->assertFalse($this->writer()->replaceLines($this->dir . '/file', '', 'b'));
         $this->assertStringEqualsFile($this->dir . '/file', "a\n");
     }
