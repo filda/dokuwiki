@@ -19,14 +19,14 @@ class ActionName
     {
         // check if the action was given as array key
         if (is_array($act)) {
-            [$act] = array_keys($act);
+            $act = array_key_first($act);
         }
 
         // no action given
-        if ($act === null) return 'show';
+        if (!is_scalar($act)) return 'show';
 
         //remove all bad chars
-        $act = strtolower($act);
+        $act = strtolower((string)$act);
         $act = preg_replace('/[^1-9a-z_]+/', '', $act);
 
         if ($act == 'export_html') $act = 'export_xhtml';

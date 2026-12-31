@@ -116,8 +116,13 @@ class Login
             if (Session::getInstance()->has('auth')) {
                 $session = Session::getInstance()->get('auth');
                 if (
-                    isset($session['user']) &&
-                    isset($session['pass']) &&
+                    isset(
+                        $session['user'],
+                        $session['pass'],
+                        $session['time'],
+                        $session['buid'],
+                        $session['info']
+                    ) &&
                     $this->auth->useSessionCache($user) &&
                     ($session['time'] >= @filemtime($this->purgeFile)) &&
                     ($session['time'] >= time() - $this->timeout) &&
@@ -213,7 +218,7 @@ class Login
 
         // set session
         $session = Session::getInstance();
-        $session->set('auth', array_merge($session->get('auth', []), [
+        $session->set('auth', array_merge((array)$session->get('auth', []), [
             'user' => $user,
             'pass' => sha1($pass), // NOSONAR still crypted
             'buid' => auth_browseruid(),

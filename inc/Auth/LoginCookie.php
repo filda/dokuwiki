@@ -14,7 +14,7 @@ class LoginCookie
      */
     public static function get()
     {
-        if (!isset($_COOKIE[DOKU_COOKIE])) {
+        if (!is_string($_COOKIE[DOKU_COOKIE] ?? null)) {
             return [null, null, null];
         }
         [$user, $sticky, $pass] = sexplode('|', $_COOKIE[DOKU_COOKIE], 3, '');

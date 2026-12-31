@@ -20713,12 +20713,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/ActionName.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/ActionName.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'buid\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -20755,12 +20749,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Auth/Login.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Auth/Login.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Constant DOKU_REL not found\\.$#',
 	'identifier' => 'constant.notFound',
 	'count' => 1,
@@ -20787,12 +20775,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Auth\\\\LoginCookie\\:\\:get\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/Auth/LoginCookie.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Auth/LoginCookie.php',
 ];
