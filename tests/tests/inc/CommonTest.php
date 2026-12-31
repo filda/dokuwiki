@@ -56,6 +56,7 @@ class CommonTest extends DokuWikiTest
         // PHP keeps the ID of a closed session and ignores the cookie, only destroying the session forgets it
         Session::getInstance()->open();
         session_destroy();
+        ini_set('session.use_strict_mode', '0'); // on since PHP 8.6, replaces unknown session IDs
 
         $_COOKIE[(string)session_name()] = $sessionId;
         Session::getInstance()->open();
