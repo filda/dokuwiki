@@ -160,6 +160,8 @@ class ViewActionsTest extends ActionTestCase
     private function sentExport(string $act): array
     {
         global $ACT;
+        // a page cached in the same second as the settings are written is rendered again, with other footnote numbers
+        $this->waitForTick();
         $ACT = $act;
         $export = new class ($act) extends Export {
             /** @var array<mixed> */
