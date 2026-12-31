@@ -10,6 +10,21 @@ use dokuwiki\HTTP\DokuHTTPClient;
 class ImageDownload
 {
     /**
+     * @param int $maxSize in bytes, 0 to download nothing
+     * @param int $permissions of the files, 0 to keep the ones of the system
+     */
+    public function __construct(private readonly int $maxSize, private readonly int $permissions)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((int)$conf['fetchsize'], (int)$conf['fperm']);
+    }
+
+    /**
      * Download a remote file and return local filename
      *
      * returns false if download fails. Uses cached file if available and
@@ -23,13 +38,11 @@ class ImageDownload
      * @param int    $cache cachetime in seconds
      * @return false|string path to cached file
      */
-    public static function get($url, $ext, $cache)
+    public function get($url, $ext, $cache)
     {
-        global $conf;
-
         // if no cache or fetchsize just redirect
         if ($cache == 0)           return false;
-        if (!$conf['fetchsize']) return false;
+        if (!$this->maxSize) return false;
 
         $local = getCacheName(strtolower($url), ".media.$ext");
         $mtime = @filemtime($local); // 0 if not exists
@@ -39,7 +52,7 @@ class ImageDownload
             ($mtime == 0) || // cache does not exist
             ($cache != -1 && $mtime < time() - $cache) // 'recache' and cache has expired
         ) {
-            if (self::download($url, $local)) {
+            if ($this->download($url, $local)) {
                 return $local;
             }
             return false;
@@ -61,13 +74,12 @@ class ImageDownload
      * @param string $file path to file in which to put the downloaded content
      * @return bool
      */
-    public static function download($url, $file)
+    public function download($url, $file)
     {
-        global $conf;
         $http = new DokuHTTPClient();
         $http->keep_alive = false; // we do single ops here, no need for keep-alive
 
-        $http->max_bodysize = $conf['fetchsize'];
+        $http->max_bodysize = $this->maxSize;
         $http->timeout = 25; //max. 25 sec
         $http->header_regexp = '!\r\nContent-Type: image/(jpe?g|gif|png)!i';
 
@@ -79,7 +91,7 @@ class ImageDownload
         if (!$fp) return false;
         fwrite($fp, $data);
         fclose($fp);
-        if (!$fileexists && $conf['fperm']) chmod($file, $conf['fperm']);
+        if (!$fileexists && $this->permissions) chmod($file, $this->permissions);
 
         // check if it is really an image
         $info = @getimagesize($file);

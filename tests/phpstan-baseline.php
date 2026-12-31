@@ -6496,7 +6496,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$fn_tmp of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'message' => '#^Parameter \\#1 \\$fn_tmp of method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
@@ -6508,7 +6508,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$fn of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'message' => '#^Parameter \\#2 \\$fn of method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
@@ -6520,25 +6520,25 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$id of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'message' => '#^Parameter \\#3 \\$id of method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#4 \\$imime of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'message' => '#^Parameter \\#4 \\$imime of method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#5 \\$overwrite of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects bool, mixed given\\.$#',
+	'message' => '#^Parameter \\#5 \\$overwrite of method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects bool, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#6 \\$move of static method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
+	'message' => '#^Parameter \\#6 \\$move of method dokuwiki\\\\Media\\\\MediaSaver\\:\\:finish\\(\\) expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
@@ -6554,6 +6554,18 @@ $ignoreErrors[] = [
 	'identifier' => 'callable.nonCallable',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Media/MediaSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\.\\=" between mixed and non\\-falsy\\-string results in an error\\.$#',
+	'identifier' => 'assignOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'error\' on mixed\\.$#',
@@ -6588,7 +6600,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$file of function mimetype expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
-	'count' => 1,
+	'count' => 2,
 	'path' => __DIR__ . '/../inc/Media/MediaUpload.php',
 ];
 $ignoreErrors[] = [

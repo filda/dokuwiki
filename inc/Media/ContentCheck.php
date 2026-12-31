@@ -8,6 +8,20 @@ namespace dokuwiki\Media;
 class ContentCheck
 {
     /**
+     * @param bool $rejectHtml true to reject files that look like HTML to a browser
+     */
+    public function __construct(private readonly bool $rejectHtml)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((bool)$conf['iexssprotect']);
+    }
+
+    /**
      * This function checks if the uploaded content is really what the
      * mimetype says it is. We also do spam checking for text types here.
      *
@@ -22,10 +36,9 @@ class ContentCheck
      * @param string $mime mimetype
      * @return int
      */
-    public static function check($file, $mime)
+    public function check($file, $mime)
     {
-        global $conf;
-        if ($conf['iexssprotect']) {
+        if ($this->rejectHtml) {
             $fh = @fopen($file, 'rb');
             if ($fh) {
                 $bytes = fread($fh, 256);

@@ -12,6 +12,35 @@ use dokuwiki\Subscriptions\MediaSubscriptionSender;
 class MediaSaver
 {
     /**
+     * @param ContentCheck $contentCheck
+     * @param bool $keepRevisions false to replace the old versions
+     * @param int $permissions of the files
+     * @param string $notify mail addresses that are told about new files
+     * @param int $restoredRevision the revision that is saved again, 0 for a new file
+     */
+    public function __construct(
+        private readonly ContentCheck $contentCheck,
+        private readonly bool $keepRevisions,
+        private readonly int $permissions,
+        private readonly string $notify,
+        private readonly int $restoredRevision
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf, $REV;
+
+        return new self(
+            ContentCheck::fromConfig(),
+            (bool)$conf['mediarevisions'],
+            (int)$conf['fmode'],
+            (string)$conf['notify'],
+            (int)$REV
+        );
+    }
+
+    /**
      * This generates an action event and delegates to _media_upload_action().
      * Action plugins are allowed to pre/postprocess the uploaded file.
      * (The triggered event is preventable.)
@@ -33,7 +62,7 @@ class MediaSaver
      * @param string $move name of functions that performs move/copy/..
      * @return false|array|string
      */
-    public static function save($file, $id, $ow, $auth, $move)
+    public function save($file, $id, $ow, $auth, $move)
     {
         if ($auth < AUTH_UPLOAD) {
             return ["You don't have permissions to upload files.", -1];
@@ -49,7 +78,7 @@ class MediaSaver
             }
         }
 
-        global $lang, $conf;
+        global $lang;
 
         // get filename
         $id   = cleanID($id);
@@ -70,12 +99,12 @@ class MediaSaver
 
         //check for overwrite
         $overwrite = file_exists($fn);
-        $auth_ow = (($conf['mediarevisions']) ? AUTH_UPLOAD : AUTH_DELETE);
+        $auth_ow = (($this->keepRevisions) ? AUTH_UPLOAD : AUTH_DELETE);
         if ($overwrite && (!$ow || $auth < $auth_ow)) {
             return [$lang['uploadexist'], 0];
         }
         // check for valid content
-        $ok = ContentCheck::check($file['name'], $file['mime']);
+        $ok = $this->contentCheck->check($file['name'], $file['mime']);
         if ($ok == -1) {
             return [sprintf($lang['uploadbadcontent'], '.' . $file['ext']), -1];
         }
@@ -96,7 +125,7 @@ class MediaSaver
         $data[5] = $move;
 
         // trigger event
-        return Event::createAndTrigger('MEDIA_UPLOAD_FINISH', $data, '_media_upload_action', true);
+        return Event::createAndTrigger('MEDIA_UPLOAD_FINISH', $data, $this->finishEvent(...), true);
     }
 
     /**
@@ -107,11 +136,11 @@ class MediaSaver
      * @param array $data event data
      * @return false|array|string
      */
-    public static function finishEvent($data)
+    public function finishEvent($data)
     {
         // fixme do further sanity tests of given data?
         if (is_array($data) && count($data) === 6) {
-            return self::finish($data[0], $data[1], $data[2], $data[3], $data[4], $data[5]);
+            return $this->finish($data[0], $data[1], $data[2], $data[3], $data[4], $data[5]);
         }
         return false; //callback error
     }
@@ -131,16 +160,14 @@ class MediaSaver
      * @param string $move      function name
      * @return array|string
      */
-    public static function finish($fn_tmp, $fn, $id, $imime, $overwrite, $move = 'move_uploaded_file')
+    public function finish($fn_tmp, $fn, $id, $imime, $overwrite, $move = 'move_uploaded_file')
     {
-        global $conf;
         global $lang;
-        global $REV;
 
         $old = @filemtime($fn);
         if (!file_exists(mediaFN($id, $old)) && file_exists($fn)) {
             // add old revision to the attic if missing
-            self::saveOldRevision($id);
+            $this->saveOldRevision($id);
         }
 
         // prepare directory
@@ -154,19 +181,19 @@ class MediaSaver
             // Set the correct permission here.
             // Always chmod media because they may be saved with different permissions than expected from the php umask.
             // (Should normally chmod to $conf['fperm'] only if $conf['fperm'] is set.)
-            chmod($fn, $conf['fmode']);
+            chmod($fn, $this->permissions);
             msg($lang['uploadsucc'], 1);
-            self::notify($id, $fn, $imime, $old, $new);
+            $this->notify($id, $fn, $imime, $old, $new);
             // add a log entry to the media changelog
             $filesize_new = filesize($fn);
             $sizechange = $filesize_new - $filesize_old;
-            if ($REV) {
+            if ($this->restoredRevision) {
                 addMediaLogEntry(
                     $new,
                     $id,
                     DOKU_CHANGE_TYPE_REVERT,
-                    sprintf($lang['restored'], dformat($REV)),
-                    $REV,
+                    sprintf($lang['restored'], dformat($this->restoredRevision)),
+                    $this->restoredRevision,
                     null,
                     $sizechange
                 );
@@ -189,14 +216,14 @@ class MediaSaver
      * @param string $id
      * @return int - revision date
      */
-    public static function saveOldRevision($id)
+    public function saveOldRevision($id)
     {
-        global $conf, $lang;
+        global $lang;
 
         $oldf = mediaFN($id);
         if (!file_exists($oldf)) return '';
         $date = filemtime($oldf);
-        if (!$conf['mediarevisions']) return $date;
+        if (!$this->keepRevisions) return $date;
 
         $medialog = new MediaChangeLog($id);
         if (!$medialog->getRevisionInfo($date)) {
@@ -221,7 +248,7 @@ class MediaSaver
             // Set the correct permission here.
             // Always chmod media because they may be saved with different permissions than expected from the php umask.
             // (Should normally chmod to $conf['fperm'] only if $conf['fperm'] is set.)
-            chmod($newf, $conf['fmode']);
+            chmod($newf, $this->permissions);
         }
         return $date;
     }
@@ -236,12 +263,11 @@ class MediaSaver
      * @param string   $mime    mime type
      * @param bool|int $old_rev revision timestamp or false
      */
-    public static function notify($id, $file, $mime, $old_rev = false, $current_rev = false)
+    public function notify($id, $file, $mime, $old_rev = false, $current_rev = false)
     {
-        global $conf;
-        if (empty($conf['notify'])) return; //notify enabled?
+        if (empty($this->notify)) return; //notify enabled?
 
         $subscription = new MediaSubscriptionSender();
-        $subscription->sendMediaDiff($conf['notify'], 'uploadmail', $id, $old_rev, $current_rev);
+        $subscription->sendMediaDiff($this->notify, 'uploadmail', $id, $old_rev, $current_rev);
     }
 }

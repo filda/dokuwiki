@@ -2,11 +2,25 @@
 
 namespace dokuwiki\Media;
 
+use dokuwiki\Input\Input;
+
 /**
  * Takes the uploaded media files from the request
  */
 class MediaUpload
 {
+    public function __construct(private readonly Input $input, private readonly MediaSaver $saver)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $INPUT;
+
+        return new self($INPUT, MediaSaver::fromConfig());
+    }
+
     /**
      * Handle file uploads via XMLHttpRequest
      *
@@ -15,12 +29,11 @@ class MediaUpload
      *                       the resolved target id
      * @return false|string false on error, id of the new file on success
      */
-    public static function uploadXhr($ns, $auth = null)
+    public function uploadXhr($ns, $auth = null)
     {
         if (!checkSecurityToken()) return false;
-        global $INPUT;
 
-        $id = $INPUT->get->str('qqfile');
+        $id = $this->input->get->str('qqfile');
         [$ext, $mime] = mimetype($id);
         $input = fopen("php://input", "r");
         if (!($tmp = io_mktmpdir())) return false;
@@ -29,16 +42,16 @@ class MediaUpload
         $realSize = stream_copy_to_stream($input, $target);
         fclose($target);
         fclose($input);
-        if ($INPUT->server->has('CONTENT_LENGTH') && ($realSize != $INPUT->server->int('CONTENT_LENGTH'))) {
+        if ($this->input->server->has('CONTENT_LENGTH') && ($realSize != $this->input->server->int('CONTENT_LENGTH'))) {
             unlink($path);
             return false;
         }
 
         $target = cleanID($ns . ':' . $id);
-        $res = MediaSaver::save(
+        $res = $this->saver->save(
             ['name' => $path, 'mime' => $mime, 'ext'  => $ext],
             $target,
-            ($INPUT->get->str('ow') == 'true'),
+            ($this->input->get->str('ow') == 'true'),
             auth_quickaclcheck(mediaAclPath($target)),
             'copy'
         );
@@ -63,14 +76,13 @@ class MediaUpload
      * @param bool|array $file  $_FILES member, $_FILES['upload'] if false
      * @return false|string false on error, id of the new file on success
      */
-    public static function upload($ns, $auth = null, $file = false)
+    public function upload($ns, $auth = null, $file = false)
     {
         if (!checkSecurityToken()) return false;
         global $lang;
-        global $INPUT;
 
         // get file and id
-        $id   = $INPUT->post->str('mediaid');
+        $id   = $this->input->post->str('mediaid');
         if (!$file) $file = $_FILES['upload'];
         if (empty($id)) $id = $file['name'];
 
@@ -90,14 +102,14 @@ class MediaUpload
         }
 
         $target = cleanID($ns . ':' . $id);
-        $res = MediaSaver::save(
+        $res = $this->saver->save(
             [
                 'name' => $file['tmp_name'],
                 'mime' => $imime,
                 'ext' => $iext
             ],
             $target,
-            $INPUT->post->bool('ow'),
+            $this->input->post->bool('ow'),
             auth_quickaclcheck(mediaAclPath($target)),
             'copy_uploaded_file'
         );

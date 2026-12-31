@@ -69,7 +69,7 @@ function media_filesinuse($data, $id)
  */
 function media_metasave($id, $data)
 {
-    return MediaFiles::saveMeta($id, $data);
+    return MediaFiles::fromConfig()->saveMeta($id, $data);
 }
 
 /**
@@ -185,7 +185,7 @@ function media_metaform($id, $auth)
  */
 function media_inuse($id)
 {
-    return MediaFiles::getReferences($id);
+    return MediaFiles::fromConfig()->getReferences($id);
 }
 
 /**
@@ -205,7 +205,7 @@ function media_inuse($id)
  */
 function media_delete($id, $auth = null)
 {
-    return MediaFiles::delete($id, $auth);
+    return MediaFiles::fromConfig()->delete($id, $auth);
 }
 
 /**
@@ -218,7 +218,7 @@ function media_delete($id, $auth = null)
  */
 function media_upload_xhr($ns, $auth = null)
 {
-    return MediaUpload::uploadXhr($ns, $auth);
+    return MediaUpload::fromRequest()->uploadXhr($ns, $auth);
 }
 
 /**
@@ -235,7 +235,7 @@ function media_upload_xhr($ns, $auth = null)
  */
 function media_upload($ns, $auth = null, $file = false)
 {
-    return MediaUpload::upload($ns, $auth, $file);
+    return MediaUpload::fromRequest()->upload($ns, $auth, $file);
 }
 
 /**
@@ -278,7 +278,7 @@ function copy_uploaded_file($from, $to)
  */
 function media_save($file, $id, $ow, $auth, $move)
 {
-    return MediaSaver::save($file, $id, $ow, $auth, $move);
+    return MediaSaver::fromConfig()->save($file, $id, $ow, $auth, $move);
 }
 
 /**
@@ -291,7 +291,7 @@ function media_save($file, $id, $ow, $auth, $move)
  */
 function _media_upload_action($data)
 {
-    return MediaSaver::finishEvent($data);
+    return MediaSaver::fromConfig()->finishEvent($data);
 }
 
 /**
@@ -311,7 +311,7 @@ function _media_upload_action($data)
  */
 function media_upload_finish($fn_tmp, $fn, $id, $imime, $overwrite, $move = 'move_uploaded_file')
 {
-    return MediaSaver::finish($fn_tmp, $fn, $id, $imime, $overwrite, $move);
+    return MediaSaver::fromConfig()->finish($fn_tmp, $fn, $id, $imime, $overwrite, $move);
 }
 
 /**
@@ -325,7 +325,7 @@ function media_upload_finish($fn_tmp, $fn, $id, $imime, $overwrite, $move = 'mov
  */
 function media_saveOldRevision($id)
 {
-    return MediaSaver::saveOldRevision($id);
+    return MediaSaver::fromConfig()->saveOldRevision($id);
 }
 
 /**
@@ -345,7 +345,7 @@ function media_saveOldRevision($id)
  */
 function media_contentcheck($file, $mime)
 {
-    return ContentCheck::check($file, $mime);
+    return ContentCheck::fromConfig()->check($file, $mime);
 }
 
 /**
@@ -360,7 +360,7 @@ function media_contentcheck($file, $mime)
  */
 function media_notify($id, $file, $mime, $old_rev = false, $current_rev = false)
 {
-    MediaSaver::notify($id, $file, $mime, $old_rev, $current_rev);
+    MediaSaver::fromConfig()->notify($id, $file, $mime, $old_rev, $current_rev);
 }
 
 /**
@@ -902,7 +902,7 @@ function media_details($image, $auth, $rev = '', $meta = false)
  */
 function media_restore($image, $rev)
 {
-    return MediaFiles::restore($image, $rev);
+    return MediaFiles::fromConfig()->restore($image, $rev);
 }
 
 /**
@@ -1317,7 +1317,7 @@ function media_nstree_li($item)
  */
 function media_mod_image($file, $ext, $w, $h = 0, $crop = false, $upscale = true)
 {
-    return ImageModifier::modify($file, $ext, $w, $h, $crop, $upscale);
+    return ImageModifier::fromConfig()->modify($file, $ext, $w, $h, $crop, $upscale);
 }
 
 /**
@@ -1334,7 +1334,7 @@ function media_mod_image($file, $ext, $w, $h = 0, $crop = false, $upscale = true
  */
 function media_resize_image($file, $ext, $w, $h = 0, $upscale = true)
 {
-    return ImageModifier::resize($file, $ext, $w, $h, $upscale);
+    return ImageModifier::fromConfig()->resize($file, $ext, $w, $h, $upscale);
 }
 
 /**
@@ -1350,7 +1350,7 @@ function media_resize_image($file, $ext, $w, $h = 0, $upscale = true)
  */
 function media_crop_image($file, $ext, $w, $h = 0)
 {
-    return ImageModifier::crop($file, $ext, $w, $h);
+    return ImageModifier::fromConfig()->crop($file, $ext, $w, $h);
 }
 
 /**
@@ -1386,7 +1386,7 @@ function media_get_token($id, $w, $h)
  */
 function media_get_from_URL($url, $ext, $cache)
 {
-    return ImageDownload::get($url, $ext, $cache);
+    return ImageDownload::fromConfig()->get($url, $ext, $cache);
 }
 
 /**
@@ -1400,7 +1400,7 @@ function media_get_from_URL($url, $ext, $cache)
  */
 function media_image_download($url, $file)
 {
-    return ImageDownload::download($url, $file);
+    return ImageDownload::fromConfig()->download($url, $file);
 }
 
 /**
