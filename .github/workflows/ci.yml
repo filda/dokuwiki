@@ -76,6 +76,15 @@ jobs:
       - name: PHPStan
         run: composer phpstan
 
+  unwanted-files:
+    name: Unwanted files from upstream
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - run: .github/unwanted-files.sh
+
   actionlint:
     name: Lint workflows
     needs: changes
