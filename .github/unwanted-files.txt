@@ -1,0 +1,24 @@
+# Files of upstream that must not come back with a merge, checked by unwanted-files.sh. Git reports a
+# conflict only for files we had deleted, not for new ones in the same place.
+# One git pathspec per line, * matches / too, :! is an exception.
+
+# moved to tests/
+_test/*
+
+# installed by composer
+vendor/*
+:!vendor/.htaccess
+:!vendor/README
+
+# removed from the core
+inc/Sitemap/*
+lib/plugins/authad/*
+lib/plugins/authldap/*
+lib/plugins/authpdo/*
+lib/plugins/popularity/*
+lib/plugins/revert/*
+lib/plugins/safefnrecode/*
+
+# only for upstream's repository
+.github/ISSUE_TEMPLATE/*
+.oss-scanner/*
