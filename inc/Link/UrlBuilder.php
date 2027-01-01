@@ -9,6 +9,29 @@ use dokuwiki\Input\Input;
  */
 class UrlBuilder
 {
+    public function __construct(
+        private readonly int $rewrite,
+        private readonly bool $useSlash,
+        private readonly string $startPage,
+        private readonly string $dateFormat,
+        private readonly string $serverSoftware
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $INPUT;
+
+        return new self(
+            (int)$conf['userewrite'],
+            (bool)$conf['useslash'],
+            $conf['start'],
+            $conf['date_at_format'] ?? '',
+            $INPUT->server->str('SERVER_SOFTWARE')
+        );
+    }
+
     /**
      * Build an string of URL parameters
      *
@@ -42,20 +65,16 @@ class UrlBuilder
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function encodeId($id, $ue = true)
+    public function encodeId($id, $ue = true)
     {
-        global $conf;
-        /* @var Input $INPUT */
-        global $INPUT;
-
         $id = (string)$id;
 
-        if ($conf['useslash'] && $conf['userewrite']) {
+        if ($this->useSlash && $this->rewrite) {
             $id = strtr($id, ':', '/');
         } elseif (
             str_starts_with(strtoupper(PHP_OS), 'WIN') &&
-            $conf['userewrite'] &&
-            !str_contains($INPUT->server->str('SERVER_SOFTWARE'), 'Microsoft-IIS')
+            $this->rewrite &&
+            !str_contains($this->serverSoftware, 'Microsoft-IIS')
         ) {
             $id = strtr($id, ':', ';');
         }
@@ -81,32 +100,31 @@ class UrlBuilder
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function getPageUrl($id = '', $urlParameters = '', $absolute = false, $separator = '&amp;')
+    public function getPageUrl($id = '', $urlParameters = '', $absolute = false, $separator = '&amp;')
     {
-        global $conf;
         if (is_array($urlParameters)) {
             if (isset($urlParameters['rev']) && !$urlParameters['rev']) unset($urlParameters['rev']);
-            if (isset($urlParameters['at']) && $conf['date_at_format']) {
-                $urlParameters['at'] = date($conf['date_at_format'], $urlParameters['at']);
+            if (isset($urlParameters['at']) && $this->dateFormat) {
+                $urlParameters['at'] = date($this->dateFormat, $urlParameters['at']);
             }
             $urlParameters = self::buildParameters($urlParameters, $separator);
         } else {
             $urlParameters = str_replace(',', $separator, $urlParameters);
         }
         if ($id === '') {
-            $id = $conf['start'];
+            $id = $this->startPage;
         }
-        $id = self::encodeId($id);
+        $id = $this->encodeId($id);
         if ($absolute) {
             $xlink = DOKU_URL;
         } else {
             $xlink = DOKU_BASE;
         }
 
-        if ($conf['userewrite'] == 2) {
+        if ($this->rewrite == 2) {
             $xlink .= DOKU_SCRIPT . '/' . $id;
             if ($urlParameters) $xlink .= '?' . $urlParameters;
-        } elseif ($conf['userewrite']) {
+        } elseif ($this->rewrite) {
             $xlink .= $id;
             if ($urlParameters) $xlink .= '?' . $urlParameters;
         } elseif ($id !== '') {
@@ -133,9 +151,8 @@ class UrlBuilder
      * @return string
      * @author Ben Coburn <btcoburn@silicodon.net>
      */
-    public static function getExportUrl($id = '', $format = 'raw', $urlParameters = '', $abs = false, $sep = '&amp;')
+    public function getExportUrl($id = '', $format = 'raw', $urlParameters = '', $abs = false, $sep = '&amp;')
     {
-        global $conf;
         if (is_array($urlParameters)) {
             $urlParameters = self::buildParameters($urlParameters, $sep);
         } else {
@@ -143,17 +160,17 @@ class UrlBuilder
         }
 
         $format = rawurlencode($format);
-        $id = self::encodeId($id);
+        $id = $this->encodeId($id);
         if ($abs) {
             $xlink = DOKU_URL;
         } else {
             $xlink = DOKU_BASE;
         }
 
-        if ($conf['userewrite'] == 2) {
+        if ($this->rewrite == 2) {
             $xlink .= DOKU_SCRIPT . '/' . $id . '?do=export_' . $format;
             if ($urlParameters) $xlink .= $sep . $urlParameters;
-        } elseif ($conf['userewrite'] == 1) {
+        } elseif ($this->rewrite == 1) {
             $xlink .= '_export/' . $format . '/' . $id;
             if ($urlParameters) $xlink .= '?' . $urlParameters;
         } else {
@@ -179,9 +196,8 @@ class UrlBuilder
      * @param bool $abs Create an absolute URL
      * @return string
      */
-    public static function getMediaUrl($id = '', $more = '', $direct = true, $sep = '&amp;', $abs = false)
+    public function getMediaUrl($id = '', $more = '', $direct = true, $sep = '&amp;', $abs = false)
     {
-        global $conf;
         $isexternalimage = media_isexternal($id);
         if (!$isexternalimage) {
             $id = cleanID($id);
@@ -230,23 +246,23 @@ class UrlBuilder
             return $xlink;
         }
 
-        $id = self::encodeId($id);
+        $id = $this->encodeId($id);
 
         // decide on scriptname
         if ($direct) {
-            if ($conf['userewrite'] == 1) {
+            if ($this->rewrite == 1) {
                 $script = '_media';
             } else {
                 $script = 'lib/exe/fetch.php';
             }
-        } elseif ($conf['userewrite'] == 1) {
+        } elseif ($this->rewrite == 1) {
             $script = '_detail';
         } else {
             $script = 'lib/exe/detail.php';
         }
 
         // build URL based on rewrite mode
-        if ($conf['userewrite']) {
+        if ($this->rewrite) {
             $xlink .= $script . '/' . $id;
             if ($more) $xlink .= '?' . $more;
         } elseif ($more) {

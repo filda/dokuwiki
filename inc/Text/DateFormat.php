@@ -9,6 +9,17 @@ use function PHP81_BC\strftime;
  */
 class DateFormat
 {
+    public function __construct(private readonly string $defaultFormat)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self($conf['dformat']);
+    }
+
     /**
      * Return the given timestamp as human readable, fuzzy age
      *
@@ -56,13 +67,11 @@ class DateFormat
      *
      * @see datetime_h
      */
-    public static function format($dt = null, $format = '')
+    public function format($dt = null, $format = '')
     {
-        global $conf;
-
         if (is_null($dt)) $dt = time();
         $dt = (int)$dt;
-        if (!$format) $format = $conf['dformat'];
+        if (!$format) $format = $this->defaultFormat;
 
         $format = str_replace('%f', self::getAge($dt), $format);
         return strftime($format, $dt);

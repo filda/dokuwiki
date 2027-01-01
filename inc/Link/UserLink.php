@@ -16,6 +16,30 @@ use dokuwiki\Text\Strings;
 class UserLink
 {
     /**
+     * @param array{name: string}|null $userInfo
+     */
+    public function __construct(
+        private readonly ?AuthPlugin $auth,
+        private readonly string $showUserAs,
+        private readonly string $currentUser,
+        private readonly ?array $userInfo
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $INFO, $auth, $INPUT;
+
+        return new self(
+            $auth instanceof AuthPlugin ? $auth : null,
+            $conf['showuseras'],
+            $INPUT->server->str('REMOTE_USER'),
+            $INFO['userinfo'] ?? null
+        );
+    }
+
+    /**
      * Return the users real name or e-mail address for use
      * in page footer and recent changes pages
      *
@@ -25,9 +49,9 @@ class UserLink
      *
      * @author Andy Webber <dokuwiki AT andywebber DOT com>
      */
-    public static function getEditor($username, $textonly = false)
+    public function getEditor($username, $textonly = false)
     {
-        return self::get($username, $textonly);
+        return $this->get($username, $textonly);
     }
 
     /**
@@ -39,13 +63,8 @@ class UserLink
      *
      * @triggers COMMON_USER_LINK
      */
-    public static function get($username = null, $textonly = false)
+    public function get($username = null, $textonly = false)
     {
-        global $conf, $INFO;
-        /** @var AuthPlugin $auth */
-        global $auth;
-        /** @var Input $INPUT */
-        global $INPUT;
 
         // prepare initial event data
         $data = [
@@ -66,23 +85,23 @@ class UserLink
             'textonly' => $textonly,
         ];
         if ($username === null) {
-            $data['username'] = $username = $INPUT->server->str('REMOTE_USER');
+            $data['username'] = $username = $this->currentUser;
             if ($textonly) {
-                $data['name'] = $INFO['userinfo']['name'] . ' (' . $INPUT->server->str('REMOTE_USER') . ')';
+                $data['name'] = $this->userInfo['name'] . ' (' . $this->currentUser . ')';
             } else {
-                $data['name'] = '<bdi>' . Strings::escape($INFO['userinfo']['name']) . '</bdi> ' .
-                    '(<bdi>' . Strings::escape($INPUT->server->str('REMOTE_USER')) . '</bdi>)';
+                $data['name'] = '<bdi>' . Strings::escape($this->userInfo['name']) . '</bdi> ' .
+                    '(<bdi>' . Strings::escape($this->currentUser) . '</bdi>)';
             }
         }
 
         $evt = new Event('COMMON_USER_LINK', $data);
         if ($evt->advise_before(true)) {
             if (empty($data['name'])) {
-                if ($auth instanceof AuthPlugin) {
+                if ($this->auth instanceof AuthPlugin) {
                     $info = User::load($username);
                 }
-                if ($conf['showuseras'] != 'loginname' && isset($info)) {
-                    switch ($conf['showuseras']) {
+                if ($this->showUserAs != 'loginname' && isset($info)) {
+                    switch ($this->showUserAs) {
                         case 'username':
                         case 'username_link':
                             $data['name'] = $textonly ? $info->getFullName() : Strings::escape($info->getFullName());
@@ -101,12 +120,12 @@ class UserLink
             static $xhtml_renderer = null;
 
             if (!$data['textonly'] && empty($data['link']['url'])) {
-                if (in_array($conf['showuseras'], ['email_link', 'username_link'])) {
-                    if (!isset($info) && $auth instanceof AuthPlugin) {
+                if (in_array($this->showUserAs, ['email_link', 'username_link'])) {
+                    if (!isset($info) && $this->auth instanceof AuthPlugin) {
                         $info = User::load($username);
                     }
                     if (isset($info)) {
-                        if ($conf['showuseras'] == 'email_link') {
+                        if ($this->showUserAs == 'email_link') {
                             $data['link']['url'] = 'mailto:' . MailUtils::obfuscateUrl($info->getMail());
                         } else {
                             if (is_null($xhtml_renderer)) {
