@@ -29,7 +29,7 @@ function toolbar_JSdefines($varname)
  */
 function toolbar_signature()
 {
-    return Signature::get();
+    return Signature::fromRequest()->get();
 }
 
 //Setup VIM: ex: et ts=4 :

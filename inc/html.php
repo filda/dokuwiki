@@ -49,7 +49,7 @@ function html_wikilink($id, $name = null, $search = '')
  */
 function html_secedit($text, $show = true)
 {
-    return SectionEdit::addButtons($text, $show);
+    return SectionEdit::fromRequest()->addButtons($text, $show);
 }
 
 /**
@@ -64,7 +64,7 @@ function html_secedit($text, $show = true)
  */
 function html_secedit_button($matches)
 {
-    return SectionEdit::createButton($matches);
+    return SectionEdit::fromRequest()->createButton($matches);
 }
 
 /**
@@ -78,7 +78,7 @@ function html_secedit_button($matches)
  */
 function html_secedit_get_button($data)
 {
-    return SectionEdit::getButton($data);
+    return SectionEdit::fromRequest()->getButton($data);
 }
 
 /**
@@ -111,7 +111,7 @@ function html_topbtn()
  */
 function html_btn($name, $id, $akey, $params, $method = 'get', $tooltip = '', $label = false, $svg = null)
 {
-    return Button::get($name, $id, $akey, $params, $method, $tooltip, $label, $svg);
+    return Button::fromConfig()->get($name, $id, $akey, $params, $method, $tooltip, $label, $svg);
 }
 
 /**
@@ -205,7 +205,7 @@ function html_msgarea()
  */
 function html_debug()
 {
-    DebugInfo::show();
+    DebugInfo::fromRequest()->show();
 }
 
 /**

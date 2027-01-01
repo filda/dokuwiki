@@ -12,6 +12,20 @@ use dokuwiki\Utf8\PhpString;
 class Messages
 {
     /**
+     * @param array{ismanager: bool, isadmin: bool, userinfo?: array<string, mixed>}|null $info
+     */
+    public function __construct(private readonly ?array $info, private readonly ?AuthPlugin $auth)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $INFO, $auth;
+
+        return new self($INFO, $auth instanceof AuthPlugin ? $auth : null);
+    }
+
+    /**
      * Display a message to the user
      *
      * If HTTP headers were not sent yet the message is added
@@ -78,32 +92,30 @@ class Messages
      *              allow => int, flag used to determine who is allowed to see the message, see MSG_* constants
      * @return bool
      */
-    public static function isAllowed($msg)
+    public function isAllowed($msg)
     {
-        global $INFO, $auth;
-
         // is the message public? - everyone and anyone can see it
         if (empty($msg['allow']) || ($msg['allow'] == MSG_PUBLIC)) return true;
 
         // restricted msg, but no authentication
-        if (!$auth instanceof AuthPlugin) return false;
+        if (!$this->auth instanceof AuthPlugin) return false;
 
         switch ($msg['allow']) {
             case MSG_USERS_ONLY:
-                return !empty($INFO['userinfo']);
+                return !empty($this->info['userinfo']);
 
             case MSG_MANAGERS_ONLY:
-                return $INFO['ismanager'];
+                return $this->info['ismanager'];
 
             case MSG_ADMINS_ONLY:
-                return $INFO['isadmin'];
+                return $this->info['isadmin'];
 
             default:
                 trigger_error(
                     'invalid msg allow restriction.  msg="' . $msg['msg'] . '" allow=' . $msg['allow'] . '"',
                     E_USER_WARNING
                 );
-                return $INFO['isadmin'];
+                return $this->info['isadmin'];
         }
     }
 }

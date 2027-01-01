@@ -10,25 +10,38 @@ use dokuwiki\Input\Input;
 class Signature
 {
     /**
+     * @param array{userinfo?: array{name?: string, mail?: string}}|null $info
+     */
+    public function __construct(
+        private readonly string $template,
+        private readonly string $user,
+        private readonly ?array $info
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $INFO, $INPUT;
+
+        return new self($conf['signature'], $INPUT->server->str('REMOTE_USER'), $INFO);
+    }
+
+    /**
      * prepares the signature string as configured in the config
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function get()
+    public function get()
     {
-        global $conf;
-        global $INFO;
-        /** @var Input $INPUT */
-        global $INPUT;
-
-        $sig = $conf['signature'];
+        $sig = $this->template;
         $sig = dformat(null, $sig);
-        $sig = str_replace('@USER@', $INPUT->server->str('REMOTE_USER'), $sig);
-        if (is_null($INFO)) {
+        $sig = str_replace('@USER@', $this->user, $sig);
+        if (is_null($this->info)) {
             $sig = str_replace(['@NAME@', '@MAIL@'], '', $sig);
         } else {
-            $sig = str_replace('@NAME@', $INFO['userinfo']['name'] ?? "", $sig);
-            $sig = str_replace('@MAIL@', $INFO['userinfo']['mail'] ?? "", $sig);
+            $sig = str_replace('@NAME@', $this->info['userinfo']['name'] ?? "", $sig);
+            $sig = str_replace('@MAIL@', $this->info['userinfo']['mail'] ?? "", $sig);
         }
         $sig = str_replace('@DATE@', dformat(), $sig);
         $sig = str_replace('\\\\n', '\\n', $sig);

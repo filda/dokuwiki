@@ -7,6 +7,17 @@ namespace dokuwiki\Ui;
  */
 class Button
 {
+    public function __construct(private readonly int $rewrite)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((int)$conf['userewrite']);
+    }
+
     /**
      * Just the back to top button (in its own form)
      *
@@ -40,9 +51,8 @@ class Button
      * @param string         $svg (optional) svg code, inserted into the button
      * @return string
      */
-    public static function get($name, $id, $akey, $params, $method = 'get', $tooltip = '', $label = false, $svg = null)
+    public function get($name, $id, $akey, $params, $method = 'get', $tooltip = '', $label = false, $svg = null)
     {
-        global $conf;
         global $lang;
 
         if (!$label)
@@ -52,9 +62,9 @@ class Button
         $id = idfilter($id, false);
 
         //make nice URLs even for buttons
-        if ($conf['userewrite'] == 2) {
+        if ($this->rewrite == 2) {
             $script = DOKU_BASE . DOKU_SCRIPT . '/' . $id;
-        } elseif ($conf['userewrite']) {
+        } elseif ($this->rewrite) {
             $script = DOKU_BASE . $id;
         } else {
             $script = DOKU_BASE . DOKU_SCRIPT;
