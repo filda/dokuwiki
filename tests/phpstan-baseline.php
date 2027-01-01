@@ -11050,6 +11050,126 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/TaskRunner.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\HeadTags\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/HeadTags.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\HeadTags\\:\\:show\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/HeadTags.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Use of constant DATE_ISO8601 is deprecated\\.$#',
+	'identifier' => 'constant.deprecated',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @throws with type dokuwiki\\\\Template\\\\JsonException is not subtype of Throwable$#',
+	'identifier' => 'throws.notThrowable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$haystack of function strrpos expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageLinks.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageLinks.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$plugin in PHPDoc tag @var does not exist\\.$#',
+	'identifier' => 'varTag.variableNotFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageTitle.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'description\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageToc.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'internal\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageToc.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'tableofcontents\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageToc.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'toc\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageToc.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$toc of function html_TOC expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageToc.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$plugin in PHPDoc tag @var does not exist\\.$#',
+	'identifier' => 'varTag.variableNotFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageToc.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\TagOpenElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/SearchForm.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method id\\(\\) on array\\|dokuwiki\\\\Form\\\\InputElement\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/SearchForm.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method useInput\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/SearchForm.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/SearchForm.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\TemplateConfig\\:\\:load\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateConfig.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\TemplateLanguage\\:\\:getText\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateLanguage.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Text\\\\Markup\\:\\:buildAttributes\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -16526,12 +16646,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/pluginutils.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Access to property \\$server on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
 	'identifier' => 'foreach.nonIterable',
 	'count' => 1,
@@ -16580,19 +16694,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'description\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'do\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'internal\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
@@ -16600,42 +16702,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'items\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'tableofcontents\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'toc\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\TagOpenElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method id\\(\\) on array\\|dokuwiki\\\\Form\\\\InputElement\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method useInput\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
@@ -16648,7 +16714,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Constant DOKU_URL not found\\.$#',
 	'identifier' => 'constant.notFound',
-	'count' => 2,
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
@@ -16748,14 +16814,14 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function tpl_loadConfig\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
+	'message' => '#^Function tpl_inlineScript\\(\\) never returns void so it can be removed from the return type\\.$#',
+	'identifier' => 'return.unusedType',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function tpl_locale_xhtml\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
+	'message' => '#^Function tpl_loadConfig\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
@@ -16804,7 +16870,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^PHPDoc tag @var for variable \\$INPUT contains unknown class Input\\.$#',
 	'identifier' => 'class.notFound',
-	'count' => 7,
+	'count' => 4,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
@@ -16826,19 +16892,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$haystack of function strrpos expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$toc of function html_TOC expects array, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
@@ -16874,12 +16928,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#4 \\$rev of function media_tab_view expects int\\|string, bool given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -16894,12 +16942,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Undefined variable\\: \\$fields$#',
 	'identifier' => 'variable.undefined',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Use of constant DATE_ISO8601 is deprecated\\.$#',
-	'identifier' => 'constant.deprecated',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
@@ -16960,12 +17002,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Variable \\$params might not be defined\\.$#',
 	'identifier' => 'variable.undefined',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$plugin in PHPDoc tag @var does not exist\\.$#',
-	'identifier' => 'varTag.variableNotFound',
 	'count' => 2,
 	'path' => __DIR__ . '/../inc/template.php',
 ];

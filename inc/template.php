@@ -7,17 +7,23 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\ActionRouter;
-use dokuwiki\Action\Exception\FatalException;
-use dokuwiki\Extension\PluginInterface;
-use dokuwiki\File\MediaFile;
-use dokuwiki\Ui\Admin;
-use dokuwiki\StyleUtils;
-use dokuwiki\Menu\Item\AbstractItem;
-use dokuwiki\Form\Form;
-use dokuwiki\Extension\AdminPlugin;
 use dokuwiki\Extension\Event;
-use dokuwiki\File\PageResolver;
+use dokuwiki\File\MediaFile;
+use dokuwiki\Menu\Item\AbstractItem;
+use dokuwiki\Template\AdminContent;
+use dokuwiki\Template\CssClasses;
+use dokuwiki\Template\HeadTags;
+use dokuwiki\Template\Navigation;
+use dokuwiki\Template\PageContent;
+use dokuwiki\Template\PageDetails;
+use dokuwiki\Template\PageHead;
+use dokuwiki\Template\PageLinks;
+use dokuwiki\Template\PageTitle;
+use dokuwiki\Template\PageToc;
+use dokuwiki\Template\SearchForm;
+use dokuwiki\Template\TemplateConfig;
+use dokuwiki\Template\TemplateLanguage;
+use dokuwiki\Template\TemplatePaths;
 
 /**
  * Access a template file
@@ -32,12 +38,7 @@ use dokuwiki\File\PageResolver;
  */
 function template($file)
 {
-    global $conf;
-
-    if (@is_readable(DOKU_INC . 'lib/tpl/' . $conf['template'] . '/' . $file))
-        return DOKU_INC . 'lib/tpl/' . $conf['template'] . '/' . $file;
-
-    return DOKU_INC . 'lib/tpl/dokuwiki/' . $file;
+    return TemplatePaths::getFile($file);
 }
 
 /**
@@ -52,9 +53,7 @@ function template($file)
  */
 function tpl_incdir($tpl = '')
 {
-    global $conf;
-    if (!$tpl) $tpl = $conf['template'];
-    return DOKU_INC . 'lib/tpl/' . $tpl . '/';
+    return TemplatePaths::getDirectory($tpl);
 }
 
 /**
@@ -69,9 +68,7 @@ function tpl_incdir($tpl = '')
  */
 function tpl_basedir($tpl = '')
 {
-    global $conf;
-    if (!$tpl) $tpl = $conf['template'];
-    return DOKU_BASE . 'lib/tpl/' . $tpl . '/';
+    return TemplatePaths::getUrl($tpl);
 }
 
 /**
@@ -93,18 +90,7 @@ function tpl_basedir($tpl = '')
  */
 function tpl_content($prependTOC = true)
 {
-    global $ACT;
-    global $INFO;
-    $INFO['prependTOC'] = $prependTOC;
-
-    ob_start();
-    Event::createAndTrigger('TPL_ACT_RENDER', $ACT, 'tpl_content_core');
-    $html_output = ob_get_clean();
-    Event::createAndTrigger('TPL_CONTENT_DISPLAY', $html_output, function ($html_output) {
-        echo $html_output;
-    });
-
-    return !empty($html_output);
+    return PageContent::show($prependTOC);
 }
 
 /**
@@ -114,15 +100,7 @@ function tpl_content($prependTOC = true)
  */
 function tpl_content_core()
 {
-    $router = ActionRouter::getInstance();
-    try {
-        $router->getAction()->tplContent();
-    } catch (FatalException $e) {
-        // there was no content for the action
-        msg(hsc($e->getMessage()), -1);
-        return false;
-    }
-    return true;
+    return PageContent::showAction();
 }
 
 /**
@@ -138,39 +116,7 @@ function tpl_content_core()
  */
 function tpl_toc($return = false)
 {
-    global $TOC;
-    global $ACT;
-    global $ID;
-    global $REV;
-    global $INFO;
-    global $conf;
-    $toc = [];
-
-    if (is_array($TOC)) {
-        // if a TOC was prepared in global scope, always use it
-        $toc = $TOC;
-    } elseif (($ACT == 'show' || str_starts_with($ACT, 'export')) && !$REV && $INFO['exists']) {
-        // get TOC from metadata, render if neccessary
-        $meta = p_get_metadata($ID, '', METADATA_RENDER_USING_CACHE);
-        $tocok = $meta['internal']['toc'] ?? true;
-        $toc = $meta['description']['tableofcontents'] ?? null;
-        if (!$tocok || !is_array($toc) || !$conf['tocminheads'] || count($toc) < $conf['tocminheads']) {
-            $toc = [];
-        }
-    } elseif ($ACT == 'admin') {
-        // try to load admin plugin TOC
-        /** @var AdminPlugin $plugin */
-        if ($plugin = plugin_getRequestAdminPlugin()) {
-            $toc = $plugin->getTOC();
-            $TOC = $toc; // avoid later rebuild
-        }
-    }
-
-    Event::createAndTrigger('TPL_TOC_RENDER', $toc, null, false);
-    $html = html_TOC($toc);
-    if ($return) return $html;
-    echo $html;
-    return '';
+    return PageToc::show($return);
 }
 
 /**
@@ -182,31 +128,7 @@ function tpl_toc($return = false)
  */
 function tpl_admin()
 {
-    global $INFO;
-    global $TOC;
-    global $INPUT;
-
-    $plugin = null;
-    $class = $INPUT->str('page');
-    if (!empty($class)) {
-        $pluginlist = plugin_list('admin');
-
-        if (in_array($class, $pluginlist)) {
-            // attempt to load the plugin
-            /** @var AdminPlugin $plugin */
-            $plugin = plugin_load('admin', $class);
-        }
-    }
-
-    if ($plugin instanceof PluginInterface) {
-        if (!is_array($TOC)) $TOC = $plugin->getTOC(); //if TOC wasn't requested yet
-        if ($INFO['prependTOC']) tpl_toc();
-        $plugin->html();
-    } else {
-        $admin = new Admin();
-        $admin->show();
-    }
-    return true;
+    return AdminContent::show();
 }
 
 /**
@@ -223,168 +145,7 @@ function tpl_admin()
  */
 function tpl_metaheaders($alt = true)
 {
-    global $ID;
-    global $REV;
-    global $INFO;
-    global $JSINFO;
-    global $ACT;
-    global $QUERY;
-    global $lang;
-    global $conf;
-    global $updateVersion;
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    // prepare the head array
-    $head = [];
-
-    // prepare seed for js and css
-    $tseed = $updateVersion;
-    $depends = getConfigFiles('main');
-    $depends[] = DOKU_CONF . "tpl/" . $conf['template'] . "/style.ini";
-    foreach ($depends as $f) $tseed .= @filemtime($f);
-    $tseed = md5($tseed);
-
-    // the usual stuff
-    $head['meta'][] = ['name' => 'generator', 'content' => 'DokuWiki'];
-    $head['link'][] = ['rel' => 'start', 'href' => DOKU_BASE];
-    if (actionOK('index')) {
-        $head['link'][] = [
-            'rel' => 'contents',
-            'href' => wl($ID, 'do=index', false, '&'),
-            'title' => $lang['btn_index']
-        ];
-    }
-
-    if (actionOK('manifest')) {
-        $head['link'][] = [
-            'rel' => 'manifest',
-            'href' => DOKU_BASE . 'lib/exe/manifest.php',
-            'crossorigin' => 'use-credentials' // See issue #4322
-        ];
-    }
-
-    $styleUtil = new StyleUtils();
-    $styleIni = $styleUtil->cssStyleini();
-    $replacements = $styleIni['replacements'];
-    if (!empty($replacements['__theme_color__'])) {
-        $head['meta'][] = [
-            'name' => 'theme-color',
-            'content' => $replacements['__theme_color__']
-        ];
-    }
-
-    if ($alt) {
-        if (actionOK('rss')) {
-            $head['link'][] = [
-                'rel' => 'alternate',
-                'type' => 'application/rss+xml',
-                'title' => $lang['btn_recent'],
-                'href' => DOKU_BASE . 'feed.php'
-            ];
-        }
-        if (($ACT == 'show' || $ACT == 'search') && $INFO['writable']) {
-            $head['link'][] = [
-                'rel' => 'edit',
-                'title' => $lang['btn_edit'],
-                'href' => wl($ID, 'do=edit', false, '&')
-            ];
-        }
-
-        if (actionOK('rss') && $ACT == 'search') {
-            $head['link'][] = [
-                'rel' => 'alternate',
-                'type' => 'application/rss+xml',
-                'title' => $lang['searchresult'],
-                'href' => DOKU_BASE . 'feed.php?mode=search&q=' . $QUERY
-            ];
-        }
-
-        if (actionOK('export_xhtml')) {
-            $head['link'][] = [
-                'rel' => 'alternate',
-                'type' => 'text/html',
-                'title' => $lang['plainhtml'],
-                'href' => exportlink($ID, 'xhtml', '', false, '&')
-            ];
-        }
-
-        if (actionOK('export_raw')) {
-            $head['link'][] = [
-                'rel' => 'alternate',
-                'type' => 'text/plain',
-                'title' => $lang['wikimarkup'],
-                'href' => exportlink($ID, 'raw', '', false, '&')
-            ];
-        }
-    }
-
-    // setup robot tags appropriate for different modes
-    if (($ACT == 'show' || $ACT == 'export_xhtml') && !$REV) {
-        if ($INFO['exists']) {
-            //delay indexing:
-            if ((time() - $INFO['lastmod']) >= $conf['indexdelay'] && !isHiddenPage($ID)) {
-                $head['meta'][] = ['name' => 'robots', 'content' => 'index,follow'];
-            } else {
-                $head['meta'][] = ['name' => 'robots', 'content' => 'noindex,nofollow'];
-            }
-            $canonicalUrl = wl($ID, '', true, '&');
-            if ($ID == $conf['start']) {
-                $canonicalUrl = DOKU_URL;
-            }
-            $head['link'][] = ['rel' => 'canonical', 'href' => $canonicalUrl];
-        } else {
-            $head['meta'][] = ['name' => 'robots', 'content' => 'noindex,follow'];
-        }
-    } elseif (defined('DOKU_MEDIADETAIL')) {
-        $head['meta'][] = ['name' => 'robots', 'content' => 'index,follow'];
-    } else {
-        $head['meta'][] = ['name' => 'robots', 'content' => 'noindex,nofollow'];
-    }
-
-    // set metadata
-    if ($ACT == 'show' || $ACT == 'export_xhtml') {
-        // keywords (explicit or implicit)
-        if (!empty($INFO['meta']['subject'])) {
-            $head['meta'][] = ['name' => 'keywords', 'content' => implode(',', $INFO['meta']['subject'])];
-        } else {
-            $head['meta'][] = ['name' => 'keywords', 'content' => str_replace(':', ',', $ID)];
-        }
-    }
-
-    // load stylesheets
-    $head['link'][] = [
-        'rel' => 'stylesheet',
-        'href' => DOKU_BASE . 'lib/exe/css.php?t=' . rawurlencode($conf['template']) . '&tseed=' . $tseed
-    ];
-
-    $script = "var NS='" . (isset($INFO) ? $INFO['namespace'] : '') . "';";
-    if ($conf['useacl'] && $INPUT->server->str('REMOTE_USER')) {
-        $script .= "var SIG=" . toolbar_signature() . ";";
-    }
-    jsinfo();
-    $script .= 'var JSINFO = ' . json_encode($JSINFO, JSON_THROW_ON_ERROR) . ';';
-    $script .= '(function(H){H.className=H.className.replace(/\bno-js\b/,\'js\')})(document.documentElement);';
-    $head['script'][] = ['_data' => $script];
-
-    // load jquery
-    $jquery = getCdnUrls();
-    foreach ($jquery as $src) {
-        $head['script'][] = [
-                '_data' => '',
-                'src' => $src
-            ] + ($conf['defer_js'] ? ['defer' => 'defer'] : []);
-    }
-
-    // load our javascript dispatcher
-    $head['script'][] = [
-            '_data' => '',
-            'src' => DOKU_BASE . 'lib/exe/js.php' . '?t=' . rawurlencode($conf['template']) . '&tseed=' . $tseed
-        ] + ($conf['defer_js'] ? ['defer' => 'defer'] : []);
-
-    // trigger event here
-    Event::createAndTrigger('TPL_METAHEADER_OUTPUT', $head, '_tpl_metaheaders_action', true);
-    return true;
+    return PageHead::show($alt);
 }
 
 /**
@@ -405,24 +166,7 @@ function tpl_metaheaders($alt = true)
  */
 function _tpl_metaheaders_action($data)
 {
-    $nonce = getenv('NONCE');
-    foreach ($data as $tag => $inst) {
-        foreach ($inst as $attr) {
-            if (empty($attr)) {
-                continue;
-            }
-            if ($nonce && $tag == 'script' && !empty($attr['_data'])) {
-                $attr['nonce'] = $nonce; // add nonce to inline script tags
-            }
-            echo '<', $tag, ' ', buildAttributes($attr);
-            if (isset($attr['_data']) || $tag == 'script') {
-                echo '>', $attr['_data'] ?? '', '</', $tag, '>';
-            } else {
-                echo '/>';
-            }
-            echo "\n";
-        }
-    }
+    HeadTags::show($data);
 }
 
 /**
@@ -438,15 +182,7 @@ function _tpl_metaheaders_action($data)
  */
 function tpl_inlineScript($script, $return = false)
 {
-    $nonce = getenv('NONCE');
-    if ($nonce) {
-        $script = '<script nonce="' . $nonce . '">' . $script . '</script>';
-    } else {
-        $script = '<script>' . $script . '</script>';
-    }
-
-    if ($return) return $script;
-    echo $script;
+    return HeadTags::showScript($script, $return);
 }
 
 /**
@@ -464,12 +200,7 @@ function tpl_inlineScript($script, $return = false)
  */
 function tpl_link($url, $name, $more = '', $return = false)
 {
-    $out = '<a href="' . $url . '" ';
-    if ($more) $out .= ' ' . $more;
-    $out .= ">$name</a>";
-    if ($return) return $out;
-    echo $out;
-    return true;
+    return PageLinks::showLink($url, $name, $more, $return);
 }
 
 /**
@@ -486,10 +217,7 @@ function tpl_link($url, $name, $more = '', $return = false)
  */
 function tpl_pagelink($id, $name = null, $return = false)
 {
-    $out = '<bdi>' . html_wikilink($id, $name) . '</bdi>';
-    if ($return) return $out;
-    echo $out;
-    return true;
+    return PageLinks::showPage($id, $name, $return);
 }
 
 /**
@@ -505,17 +233,7 @@ function tpl_pagelink($id, $name = null, $return = false)
  */
 function tpl_getparent($id)
 {
-    $resolver = new PageResolver('root');
-
-    $parent = getNS($id) . ':';
-    $parent = $resolver->resolveId($parent);
-    if ($parent == $id) {
-        $pos = strrpos(getNS($id), ':');
-        $parent = substr($parent, 0, $pos) . ':';
-        $parent = $resolver->resolveId($parent);
-        if ($parent == $id) return false;
-    }
-    return $parent;
+    return PageLinks::getParent($id);
 }
 
 /**
@@ -725,48 +443,7 @@ function tpl_action($type, $link = false, $wrapper = false, $return = false, $pr
  */
 function tpl_searchform($ajax = true, $autocomplete = true)
 {
-    global $lang;
-    global $ACT;
-    global $QUERY;
-    global $ID;
-
-    // don't print the search form if search action has been disabled
-    if (!actionOK('search')) return false;
-
-    $searchForm = new Form([
-        'action' => wl(),
-        'method' => 'get',
-        'role' => 'search',
-        'class' => 'search',
-        'id' => 'dw__search',
-    ], true);
-    $searchForm->addTagOpen('div')->addClass('no');
-    $searchForm->setHiddenField('do', 'search');
-    $searchForm->setHiddenField('id', $ID);
-    $searchForm->addTextInput('q')
-        ->addClass('edit')
-        ->attrs([
-            'title' => '[F]',
-            'accesskey' => 'f',
-            'placeholder' => $lang['btn_search'],
-            'autocomplete' => $autocomplete ? 'on' : 'off',
-        ])
-        ->id('qsearch__in')
-        ->val($ACT === 'search' ? $QUERY : '')
-        ->useInput(false);
-    $searchForm->addButton('', $lang['btn_search'])->attrs([
-        'type' => 'submit',
-        'title' => $lang['btn_search'],
-    ]);
-    if ($ajax) {
-        $searchForm->addTagOpen('div')->id('qsearch__out')->addClass('ajax_qsearch JSpopup');
-        $searchForm->addTagClose('div');
-    }
-    $searchForm->addTagClose('div');
-
-    echo $searchForm->toHTML('QuickSearch');
-
-    return true;
+    return SearchForm::show($ajax, $autocomplete);
 }
 
 /**
@@ -780,35 +457,7 @@ function tpl_searchform($ajax = true, $autocomplete = true)
  */
 function tpl_breadcrumbs($sep = null, $return = false)
 {
-    global $lang;
-    global $conf;
-
-    //check if enabled
-    if (!$conf['breadcrumbs']) return false;
-
-    //set default
-    if (is_null($sep)) $sep = '•';
-
-    $out = '';
-
-    $crumbs = breadcrumbs(); //setup crumb trace
-
-    $crumbs_sep = ' <span class="bcsep">' . $sep . '</span> ';
-
-    //render crumbs, highlight the last one
-    $out .= '<span class="bchead">' . $lang['breadcrumb'] . '</span>';
-    $last = count($crumbs);
-    $i = 0;
-    foreach ($crumbs as $id => $name) {
-        $i++;
-        $out .= $crumbs_sep;
-        if ($i == $last) $out .= '<span class="curid">';
-        $out .= '<bdi>' . tpl_link(wl($id), hsc($name), 'class="breadcrumbs" title="' . $id . '"', true) . '</bdi>';
-        if ($i == $last) $out .= '</span>';
-    }
-    if ($return) return $out;
-    echo $out;
-    return (bool)$out;
+    return Navigation::showTrace($sep, $return);
 }
 
 /**
@@ -829,57 +478,7 @@ function tpl_breadcrumbs($sep = null, $return = false)
  */
 function tpl_youarehere($sep = null, $return = false)
 {
-    global $conf;
-    global $ID;
-    global $lang;
-
-    // check if enabled
-    if (!$conf['youarehere']) return false;
-
-    //set default
-    if (is_null($sep)) $sep = ' » ';
-
-    $out = '';
-
-    $parts = explode(':', $ID);
-    $count = count($parts);
-
-    $out .= '<span class="bchead">' . $lang['youarehere'] . ' </span>';
-
-    // always print the startpage
-    $out .= '<span class="home">' . tpl_pagelink(':' . $conf['start'], null, true) . '</span>';
-
-    // print intermediate namespace links
-    $part = '';
-    for ($i = 0; $i < $count - 1; $i++) {
-        $part .= $parts[$i] . ':';
-        $page = $part;
-        if ($page == $conf['start']) continue; // Skip startpage
-
-        // output
-        $out .= $sep . tpl_pagelink($page, null, true);
-    }
-
-    // print current page, skipping start page, skipping for namespace index
-    if (isset($page)) {
-        $page = (new PageResolver('root'))->resolveId($page);
-        if ($page == $part . $parts[$i]) {
-            if ($return) return $out;
-            echo $out;
-            return true;
-        }
-    }
-    $page = $part . $parts[$i];
-    if ($page == $conf['start']) {
-        if ($return) return $out;
-        echo $out;
-        return true;
-    }
-    $out .= $sep;
-    $out .= tpl_pagelink($page, null, true);
-    if ($return) return $out;
-    echo $out;
-    return (bool)$out;
+    return Navigation::showHierarchy($sep, $return);
 }
 
 /**
@@ -894,15 +493,7 @@ function tpl_youarehere($sep = null, $return = false)
  */
 function tpl_userinfo()
 {
-    global $lang;
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    if ($INPUT->server->str('REMOTE_USER')) {
-        echo $lang['loggedinas'] . ' ' . userlink();
-        return true;
-    }
-    return false;
+    return PageDetails::showUser();
 }
 
 /**
@@ -915,55 +506,7 @@ function tpl_userinfo()
  */
 function tpl_pageinfo($ret = false)
 {
-    global $conf;
-    global $lang;
-    global $INFO;
-    global $ID;
-
-    // return if we are not allowed to view the page
-    if (!auth_quickaclcheck($ID)) {
-        return false;
-    }
-
-    // prepare date and path
-    $fn = $INFO['filepath'];
-    if (!$conf['fullpath']) {
-        if ($INFO['rev']) {
-            $fn = str_replace($conf['olddir'] . '/', '', $fn);
-        } else {
-            $fn = str_replace($conf['datadir'] . '/', '', $fn);
-        }
-    }
-    $fn = utf8_decodeFN($fn);
-    $dateLocal = dformat($INFO['lastmod']);
-    $dateIso = date(DATE_ISO8601, $INFO['lastmod']);
-
-    // print it
-    if ($INFO['exists']) {
-        $out = '<bdi>' . $fn . '</bdi>';
-        $out .= ' · ';
-        $out .= $lang['lastmod'];
-        $out .= ' ';
-        $out .= '<time datetime="' . $dateIso . '">' . $dateLocal . '</time>';
-        if ($INFO['editor']) {
-            $out .= ' ' . $lang['by'] . ' ';
-            $out .= '<bdi>' . editorinfo($INFO['editor']) . '</bdi>';
-        } else {
-            $out .= ' (' . $lang['external_edit'] . ')';
-        }
-        if ($INFO['locked']) {
-            $out .= ' · ';
-            $out .= $lang['lockedby'];
-            $out .= ' ';
-            $out .= '<bdi>' . editorinfo($INFO['locked']) . '</bdi>';
-        }
-        if ($ret) {
-            return $out;
-        }
-        echo $out;
-        return true;
-    }
-    return false;
+    return PageDetails::show($ret);
 }
 
 /**
@@ -980,69 +523,7 @@ function tpl_pageinfo($ret = false)
  */
 function tpl_pagetitle($id = null, $ret = false)
 {
-    global $ACT, $conf, $lang;
-
-    if (is_null($id)) {
-        global $ID;
-        $id = $ID;
-    }
-
-    $name = $id;
-    if (useHeading('navigation')) {
-        $first_heading = p_get_first_heading($id);
-        if ($first_heading) $name = $first_heading;
-    }
-
-    // default page title is the page name, modify with the current action
-    switch ($ACT) {
-        // admin functions
-        case 'admin':
-            $page_title = $lang['btn_admin'];
-            // try to get the plugin name
-            /** @var AdminPlugin $plugin */
-            if ($plugin = plugin_getRequestAdminPlugin()) {
-                $plugin_title = $plugin->getMenuText($conf['lang']);
-                $page_title = $plugin_title ?: $plugin->getPluginName();
-            }
-            break;
-
-        // show action as title
-        case 'login':
-        case 'profile':
-        case 'register':
-        case 'resendpwd':
-        case 'index':
-        case 'search':
-            $page_title = $lang['btn_' . $ACT];
-            break;
-
-        // add pen during editing
-        case 'edit':
-        case 'preview':
-            $page_title = "✎ " . $name;
-            break;
-
-        // add action to page name
-        case 'revisions':
-            $page_title = $name . ' - ' . $lang['btn_revs'];
-            break;
-
-        // add action to page name
-        case 'backlink':
-        case 'recent':
-        case 'subscribe':
-            $page_title = $name . ' - ' . $lang['btn_' . $ACT];
-            break;
-
-        default: // SHOW and anything else not included
-            $page_title = $name;
-    }
-
-    if ($ret) {
-        return hsc($page_title);
-    }
-    echo hsc($page_title);
-    return true;
+    return PageTitle::show($id, $ret);
 }
 
 /**
@@ -1228,17 +709,7 @@ function _tpl_img_action($data)
  */
 function tpl_indexerWebBug()
 {
-    global $ID;
-
-    $p = [];
-    $p['src'] = DOKU_BASE . 'lib/exe/taskrunner.php?id=' . rawurlencode($ID) .
-        '&' . time();
-    $p['width'] = 2; //no more 1x1 px image because we live in times of ad blockers...
-    $p['height'] = 1;
-    $p['alt'] = '';
-    $att = buildAttributes($p);
-    echo "<img $att />";
-    return true;
+    return PageDetails::showTaskRunner();
 }
 
 /**
@@ -1252,23 +723,7 @@ function tpl_indexerWebBug()
  */
 function tpl_getConf($id, $notset = false)
 {
-    global $conf;
-    static $tpl_configloaded = false;
-
-    $tpl = $conf['template'];
-
-    if (!$tpl_configloaded) {
-        $tconf = tpl_loadConfig();
-        if ($tconf !== false) {
-            foreach ($tconf as $key => $value) {
-                if (isset($conf['tpl'][$tpl][$key])) continue;
-                $conf['tpl'][$tpl][$key] = $value;
-            }
-            $tpl_configloaded = true;
-        }
-    }
-
-    return $conf['tpl'][$tpl][$id] ?? $notset;
+    return TemplateConfig::get($id, $notset);
 }
 
 /**
@@ -1281,16 +736,7 @@ function tpl_getConf($id, $notset = false)
  */
 function tpl_loadConfig()
 {
-
-    $file = tpl_incdir() . '/conf/default.php';
-    $conf = [];
-
-    if (!file_exists($file)) return false;
-
-    // load default config file
-    include($file);
-
-    return $conf;
+    return TemplateConfig::load();
 }
 
 // language methods
@@ -1305,33 +751,7 @@ function tpl_loadConfig()
  */
 function tpl_getLang($id)
 {
-    static $lang = [];
-
-    if (count($lang) === 0) {
-        global $conf, $config_cascade; // definitely don't invoke "global $lang"
-
-        $path = tpl_incdir() . 'lang/';
-
-        $lang = [];
-
-        // don't include once
-        @include($path . 'en/lang.php');
-        foreach ($config_cascade['lang']['template'] as $config_file) {
-            if (file_exists($config_file . $conf['template'] . '/en/lang.php')) {
-                include($config_file . $conf['template'] . '/en/lang.php');
-            }
-        }
-
-        if ($conf['lang'] != 'en') {
-            @include($path . $conf['lang'] . '/lang.php');
-            foreach ($config_cascade['lang']['template'] as $config_file) {
-                if (file_exists($config_file . $conf['template'] . '/' . $conf['lang'] . '/lang.php')) {
-                    include($config_file . $conf['template'] . '/' . $conf['lang'] . '/lang.php');
-                }
-            }
-        }
-    }
-    return $lang[$id] ?? '';
+    return TemplateLanguage::get($id);
 }
 
 /**
@@ -1343,9 +763,7 @@ function tpl_getLang($id)
  */
 function tpl_locale_xhtml($id)
 {
-    // template locale files are assets authored in DokuWiki syntax; render
-    // them as 'dw' regardless of the configured wiki syntax preference
-    return p_cached_output(tpl_localeFN($id), 'xhtml', '', 'dw');
+    return TemplateLanguage::getText($id);
 }
 
 /**
@@ -1356,17 +774,7 @@ function tpl_locale_xhtml($id)
  */
 function tpl_localeFN($id)
 {
-    $path = tpl_incdir() . 'lang/';
-    global $conf;
-    $file = DOKU_CONF . 'template_lang/' . $conf['template'] . '/' . $conf['lang'] . '/' . $id . '.txt';
-    if (!file_exists($file)) {
-        $file = $path . $conf['lang'] . '/' . $id . '.txt';
-        if (!file_exists($file)) {
-            //fall back to english
-            $file = $path . 'en/' . $id . '.txt';
-        }
-    }
-    return $file;
+    return TemplateLanguage::getFile($id);
 }
 
 /**
@@ -1623,20 +1031,7 @@ function tpl_license($img = 'badge', $imgonly = false, $return = false, $wrap = 
  */
 function tpl_include_page($pageid, $print = true, $propagate = false, $useacl = true)
 {
-    if ($propagate) {
-        $pageid = page_findnearest($pageid, $useacl);
-    } elseif ($useacl && auth_quickaclcheck($pageid) == AUTH_NONE) {
-        return false;
-    }
-    if (!$pageid) return false;
-
-    global $TOC;
-    $oldtoc = $TOC;
-    $html = p_wiki_xhtml($pageid, '', false);
-    $TOC = $oldtoc;
-
-    if ($print) echo $html;
-    return $html;
+    return PageContent::includePage($pageid, $print, $propagate, $useacl);
 }
 
 /**
@@ -1838,19 +1233,7 @@ function tpl_media()
  */
 function tpl_classes()
 {
-    global $ACT, $conf, $ID, $INFO;
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    $classes = [
-        'dokuwiki',
-        'mode_' . $ACT,
-        'tpl_' . $conf['template'],
-        $INPUT->server->bool('REMOTE_USER') ? 'loggedIn' : '',
-        (isset($INFO['exists']) && $INFO['exists']) ? '' : 'notFound',
-        ($ID == $conf['start']) ? 'home' : ''
-    ];
-    return implode(' ', $classes);
+    return CssClasses::get();
 }
 
 /**
