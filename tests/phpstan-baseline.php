@@ -2847,6 +2847,174 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Draft.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Edit\\\\PageLock\\:\\:lock\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageLock.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$string of function explode expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageLock.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, bool\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageLock.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'addresslist\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageNotification.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Default value of the parameter \\#7 \\$current_rev \\(false\\) of method dokuwiki\\\\Edit\\\\PageNotification\\:\\:send\\(\\) is incompatible with type int\\|string\\.$#',
+	'identifier' => 'parameter.defaultValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageNotification.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$subscriber_mail of method dokuwiki\\\\Subscriptions\\\\PageSubscriptionSender\\:\\:sendPageDiff\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageNotification.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#4 \\$rev of method dokuwiki\\\\Subscriptions\\\\PageSubscriptionSender\\:\\:sendPageDiff\\(\\) expects int\\|null, int\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageNotification.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#6 \\$current_rev of method dokuwiki\\\\Subscriptions\\\\PageSubscriptionSender\\:\\:sendPageDiff\\(\\) expects int\\|null, int\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageNotification.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Edit\\\\PageSaver\\:\\:save\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageSaver.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with string will always evaluate to false\\.$#',
+	'identifier' => 'function.impossibleType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'doreplace\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'tpl\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'tplfile\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 4,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Edit\\\\PageTemplate\\:\\:get\\(\\) should return string but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Edit\\\\PageTemplate\\:\\:parse\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Edit\\\\PageTemplate\\:\\:parse\\(\\) should return string but returns array\\<string\\>\\|string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of static method dokuwiki\\\\Edit\\\\PageTemplate\\:\\:parse\\(\\) expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$file of function io_readFile expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$replace of function str_replace expects array\\<string\\>\\|string, array\\<int, mixed\\> given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$doreplace in PHPDoc tag @var does not exist\\.$#',
+	'identifier' => 'varTag.variableNotFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$id in PHPDoc tag @var does not exist\\.$#',
+	'identifier' => 'varTag.variableNotFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$id might not be defined\\.$#',
+	'identifier' => 'variable.undefined',
+	'count' => 7,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$tpl in PHPDoc tag @var does not exist\\.$#',
+	'identifier' => 'varTag.variableNotFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$tpl might not be defined\\.$#',
+	'identifier' => 'variable.undefined',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$tplfile in PHPDoc tag @var does not exist\\.$#',
+	'identifier' => 'varTag.variableNotFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Edit\\\\WordBlock\\:\\:isBlocked\\(\\) should return bool but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/WordBlock.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/WordBlock.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\ErrorHandler\\:\\:fatalException\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -4666,6 +4834,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/HTTP/Headers.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\HTTP\\\\Redirect\\:\\:send\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/HTTP/Redirect.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Function http_cached\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -4708,10 +4882,52 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Info.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Cannot access offset mixed on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Info/Breadcrumbs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Info\\\\Breadcrumbs\\:\\:get\\(\\) should return array\\<string\\> but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Info/Breadcrumbs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$array of function array_shift expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/Breadcrumbs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/Breadcrumbs.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Type alias Messages already exists as a class in scope of dokuwiki\\\\Info\\\\HealthCheck\\.$#',
 	'identifier' => 'typeAlias.duplicate',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Info/HealthCheck.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with non\\-empty\\-list\\<string\\> will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/HostNames.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
+	'identifier' => 'deadCode.unreachable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/HostNames.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Info\\\\MediaInfo\\:\\:get\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/MediaInfo.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \'ERROR\\(\' and mixed results in an error\\.$#',
@@ -4784,6 +5000,73 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Info/Messages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'date\' on array\\|true\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'ip\' on array\\|true\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'last_change\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'sum\' on array\\|true\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'user\' on array\\|true\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Info\\\\PageInfo\\:\\:get\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$rev of method dokuwiki\\\\ChangeLog\\\\ChangeLog\\:\\:getRevisionInfo\\(\\) expects int, int\\<0, max\\>\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @throws with type dokuwiki\\\\Info\\\\Exception is not subtype of Throwable$#',
+	'identifier' => 'throws.notThrowable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Info\\\\ScriptInfo\\:\\:fill\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/ScriptInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to deprecated function clientismobile\\(\\)\\:
+2018\\-04\\-27 you probably want media queries instead anyway$#',
+	'identifier' => 'function.deprecated',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/UserInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Info\\\\UserInfo\\:\\:get\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/UserInfo.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Call to function is_string\\(\\) with string will always evaluate to true\\.$#',
@@ -13338,97 +13621,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/auth.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Access to property \\$server on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to deprecated function clientismobile\\(\\)\\:
-2018\\-04\\-27 you probably want media queries instead anyway$#',
-	'identifier' => 'function.deprecated',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with non\\-empty\\-list\\<string\\> will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with string will always evaluate to false\\.$#',
-	'identifier' => 'function.impossibleType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method str\\(\\) on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'addresslist\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'date\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'doreplace\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'ip\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'last_change\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'sum\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'tpl\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'tplfile\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 4,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'user\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset mixed on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Default value of the parameter \\#7 \\$current_rev \\(false\\) of function notify\\(\\) is incompatible with type int\\|string\\.$#',
 	'identifier' => 'parameter.defaultValue',
 	'count' => 1,
@@ -13447,12 +13639,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function breadcrumbs\\(\\) should return array\\<string\\> but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function buildAttributes\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -13461,12 +13647,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function buildURLparams\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function checkwordblock\\(\\) should return bool but returns mixed\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
@@ -13507,12 +13687,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function pageTemplate\\(\\) should return string but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function pageinfo\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -13521,12 +13695,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function parsePageTemplate\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function parsePageTemplate\\(\\) should return string but returns array\\<string\\>\\|string\\|null\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
@@ -13573,49 +13741,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var for variable \\$INPUT contains unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$array of function array_shift expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of function parsePageTemplate expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$file of function io_readFile expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$rev of method dokuwiki\\\\ChangeLog\\\\ChangeLog\\:\\:getRevisionInfo\\(\\) expects int, int\\<0, max\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$string of function trim expects string, array\\<mixed\\>\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$subscriber_mail of method dokuwiki\\\\Subscriptions\\\\PageSubscriptionSender\\:\\:sendPageDiff\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -13623,90 +13749,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$array of function array_key_exists expects array, array\\<string, int\\|string\\>\\|false given\\.$#',
 	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$replace of function str_replace expects array\\<string\\>\\|string, array\\<int, mixed\\> given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function explode expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$string of function sexplode expects string, bool\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#4 \\$rev of method dokuwiki\\\\Subscriptions\\\\PageSubscriptionSender\\:\\:sendPageDiff\\(\\) expects int\\|null, int\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#6 \\$current_rev of method dokuwiki\\\\Subscriptions\\\\PageSubscriptionSender\\:\\:sendPageDiff\\(\\) expects int\\|null, int\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Unreachable statement \\- code above always terminates\\.$#',
-	'identifier' => 'deadCode.unreachable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$doreplace in PHPDoc tag @var does not exist\\.$#',
-	'identifier' => 'varTag.variableNotFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$id in PHPDoc tag @var does not exist\\.$#',
-	'identifier' => 'varTag.variableNotFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$id might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 7,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$tpl in PHPDoc tag @var does not exist\\.$#',
-	'identifier' => 'varTag.variableNotFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$tpl might not be defined\\.$#',
-	'identifier' => 'variable.undefined',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$tplfile in PHPDoc tag @var does not exist\\.$#',
-	'identifier' => 'varTag.variableNotFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];

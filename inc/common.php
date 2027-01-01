@@ -7,21 +7,26 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\Cache\CacheRenderer;
-use dokuwiki\ChangeLog\PageChangeLog;
-use dokuwiki\Draft;
+use dokuwiki\Auth\SecurityToken;
+use dokuwiki\Edit\PageLock;
+use dokuwiki\Edit\PageNotification;
+use dokuwiki\Edit\PageSaver;
+use dokuwiki\Edit\PageTemplate;
+use dokuwiki\Edit\PageText;
+use dokuwiki\Edit\WordBlock;
 use dokuwiki\Extension\Event;
-use dokuwiki\File\PageFile;
+use dokuwiki\HTTP\Redirect;
+use dokuwiki\Info\Breadcrumbs;
+use dokuwiki\Info\HostNames;
+use dokuwiki\Info\MediaInfo;
+use dokuwiki\Info\PageInfo;
+use dokuwiki\Info\ScriptInfo;
+use dokuwiki\Info\UserInfo;
 use dokuwiki\Ip;
 use dokuwiki\Link\LicenseImage;
 use dokuwiki\Link\UrlBuilder;
 use dokuwiki\Link\UserLink;
-use dokuwiki\PassHash;
 use dokuwiki\PrefCookie;
-use dokuwiki\Search\MetadataSearch;
-use dokuwiki\Session;
-use dokuwiki\Subscriptions\PageSubscriptionSender;
-use dokuwiki\Subscriptions\SubscriberManager;
 use dokuwiki\Text\ByteSize;
 use dokuwiki\Text\DateFormat;
 use dokuwiki\Text\Markup;
@@ -108,15 +113,7 @@ function stripctl($string)
  */
 function getSecurityToken()
 {
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    $user = $INPUT->server->str('REMOTE_USER');
-    $session = Session::getInstance()->id();
-
-    // CSRF checks are only for logged in users - do not generate for anonymous
-    if (trim($user) == '' || trim($session) == '') return '';
-    return PassHash::hmac('sha256', $session . "\n" . $user, auth_cookiesalt());
+    return SecurityToken::get();
 }
 
 /**
@@ -127,16 +124,7 @@ function getSecurityToken()
  */
 function checkSecurityToken($token = null)
 {
-    /** @var Input $INPUT */
-    global $INPUT;
-    if (!$INPUT->server->str('REMOTE_USER')) return true; // no logged in user, no need for a check
-
-    if (is_null($token)) $token = $INPUT->str('sectok');
-    if (!hash_equals(getSecurityToken(), $token)) {
-        msg('Security Token did not match. Possible CSRF attack.', -1);
-        return false;
-    }
-    return true;
+    return SecurityToken::check($token);
 }
 
 /**
@@ -149,9 +137,7 @@ function checkSecurityToken($token = null)
  */
 function formSecurityToken($print = true)
 {
-    $ret = '<div class="no"><input type="hidden" name="sectok" value="' . getSecurityToken() . '" /></div>' . "\n";
-    if ($print) echo $ret;
-    return $ret;
+    return SecurityToken::showField($print);
 }
 
 /**
@@ -167,43 +153,7 @@ function formSecurityToken($print = true)
  */
 function basicinfo($id, $htmlClient = true)
 {
-    global $USERINFO;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    // set info about manager/admin status.
-    $info = [];
-    $info['isadmin'] = false;
-    $info['ismanager'] = false;
-    if ($INPUT->server->has('REMOTE_USER')) {
-        $info['userinfo'] = $USERINFO;
-        $info['perm'] = auth_quickaclcheck($id);
-        $info['client'] = $INPUT->server->str('REMOTE_USER');
-
-        if ($info['perm'] == AUTH_ADMIN) {
-            $info['isadmin'] = true;
-            $info['ismanager'] = true;
-        } elseif (auth_ismanager()) {
-            $info['ismanager'] = true;
-        }
-
-        // if some outside auth were used only REMOTE_USER is set
-        if (empty($info['userinfo']['name'])) {
-            $info['userinfo']['name'] = $INPUT->server->str('REMOTE_USER');
-        }
-    } else {
-        $info['perm'] = auth_aclcheck($id, '', null);
-        $info['client'] = clientIP(true);
-    }
-
-    $info['namespace'] = getNS($id);
-
-    // mobile detection
-    if ($htmlClient) {
-        $info['ismobile'] = clientismobile();
-    }
-
-    return $info;
+    return UserInfo::get($id, $htmlClient);
 }
 
 /**
@@ -217,97 +167,7 @@ function basicinfo($id, $htmlClient = true)
  */
 function pageinfo()
 {
-    global $ID;
-    global $REV;
-    global $RANGE;
-    global $lang;
-
-    $info = basicinfo($ID);
-
-    // include ID & REV not redundant, as some parts of DokuWiki may temporarily change $ID, e.g. p_wiki_xhtml
-    // FIXME ... perhaps it would be better to ensure the temporary changes weren't necessary
-    $info['id'] = $ID;
-    $info['rev'] = $REV;
-
-    $subManager = new SubscriberManager();
-    $info['subscribed'] = $subManager->userSubscription();
-
-    $info['locked'] = checklock($ID);
-    $info['filepath'] = wikiFN($ID);
-    $info['exists'] = file_exists($info['filepath']);
-    $info['currentrev'] = @filemtime($info['filepath']);
-
-    if ($REV) {
-        //check if current revision was meant
-        if ($info['exists'] && ($info['currentrev'] == $REV)) {
-            $REV = '';
-        } elseif ($RANGE) {
-            //section editing does not work with old revisions!
-            $REV = '';
-            $RANGE = '';
-            msg($lang['nosecedit'], 0);
-        } else {
-            //really use old revision
-            $info['filepath'] = wikiFN($ID, $REV);
-            $info['exists'] = file_exists($info['filepath']);
-        }
-    }
-    $info['rev'] = $REV;
-    if ($info['exists']) {
-        $info['writable'] = (is_writable($info['filepath']) && $info['perm'] >= AUTH_EDIT);
-    } else {
-        $info['writable'] = ($info['perm'] >= AUTH_CREATE);
-    }
-    $info['editable'] = ($info['writable'] && empty($info['locked']));
-    $info['lastmod'] = @filemtime($info['filepath']);
-
-    //load page meta data
-    $info['meta'] = p_get_metadata($ID);
-
-    //who's the editor
-    $pagelog = new PageChangeLog($ID, 1024);
-    if ($REV) {
-        $revinfo = $pagelog->getRevisionInfo($REV);
-    } elseif (!empty($info['meta']['last_change']) && is_array($info['meta']['last_change'])) {
-        $revinfo = $info['meta']['last_change'];
-    } else {
-        $revinfo = $pagelog->getRevisionInfo($info['lastmod']);
-        // cache most recent changelog line in metadata if missing and still valid
-        if ($revinfo !== false) {
-            $info['meta']['last_change'] = $revinfo;
-            p_set_metadata($ID, ['last_change' => $revinfo]);
-        }
-    }
-    //and check for an external edit
-    if ($revinfo !== false && $revinfo['date'] != $info['lastmod']) {
-        // cached changelog line no longer valid
-        $revinfo = false;
-        $info['meta']['last_change'] = $revinfo;
-        p_set_metadata($ID, ['last_change' => $revinfo]);
-    }
-
-    if ($revinfo !== false) {
-        $info['ip'] = $revinfo['ip'];
-        $info['user'] = $revinfo['user'];
-        $info['sum'] = $revinfo['sum'];
-        // See also $INFO['meta']['last_change'] which is the most recent log line for page $ID.
-        // Use $INFO['meta']['last_change']['type']===DOKU_CHANGE_TYPE_MINOR_EDIT in place of $info['minor'].
-
-        $info['editor'] = $revinfo['user'] ?: $revinfo['ip'];
-    } else {
-        $info['ip'] = null;
-        $info['user'] = null;
-        $info['sum'] = null;
-        $info['editor'] = null;
-    }
-
-    // draft
-    $draft = new Draft($ID, $info['client']);
-    if ($draft->isDraftAvailable()) {
-        $info['draft'] = $draft->getDraftFilename();
-    }
-
-    return $info;
+    return PageInfo::get();
 }
 
 /**
@@ -315,17 +175,7 @@ function pageinfo()
  */
 function jsinfo()
 {
-    global $JSINFO, $ID, $INFO, $ACT;
-
-    if (!is_array($JSINFO)) {
-        $JSINFO = [];
-    }
-    //export minimal info to JS, plugins can add more
-    $JSINFO['id'] = $ID;
-    $JSINFO['namespace'] = isset($INFO) ? (string)$INFO['namespace'] : '';
-    $JSINFO['ACT'] = act_clean($ACT);
-    $JSINFO['useHeadingNavigation'] = (int)useHeading('navigation');
-    $JSINFO['useHeadingContent'] = (int)useHeading('content');
+    ScriptInfo::fill();
 }
 
 /**
@@ -335,13 +185,7 @@ function jsinfo()
  */
 function mediainfo()
 {
-    global $NS;
-    global $IMG;
-
-    $info = basicinfo("$NS:*");
-    $info['image'] = $IMG;
-
-    return $info;
+    return MediaInfo::get();
 }
 
 /**
@@ -383,47 +227,7 @@ function buildAttributes($params, $skipEmptyStrings = false)
  */
 function breadcrumbs()
 {
-    // we prepare the breadcrumbs early for quick session closing
-    static $crumbs = null;
-    if ($crumbs != null) return $crumbs;
-
-    global $ID;
-    global $ACT;
-    global $conf;
-    global $INFO;
-
-    //first visit?
-    $crumbs = Session::getInstance()->get('bc', []);
-    //we only save on show and existing visible readable wiki documents
-    $file = wikiFN($ID);
-    if ($ACT != 'show' || $INFO['perm'] < AUTH_READ || isHiddenPage($ID) || !file_exists($file)) {
-        return $crumbs;
-    }
-
-    // page names
-    $name = noNSorNS($ID);
-    if (useHeading('navigation')) {
-        // get page title
-        $title = p_get_first_heading($ID, METADATA_RENDER_USING_SIMPLE_CACHE);
-        if ($title) {
-            $name = $title;
-        }
-    }
-
-    //remove ID from array
-    if (isset($crumbs[$ID])) {
-        unset($crumbs[$ID]);
-    }
-
-    //add to array
-    $crumbs[$ID] = $name;
-    //reduce size
-    while (count($crumbs) > $conf['breadcrumbs']) {
-        array_shift($crumbs);
-    }
-    //save to session
-    Session::getInstance()->set('bc', $crumbs);
-    return $crumbs;
+    return Breadcrumbs::get();
 }
 
 /**
@@ -547,57 +351,7 @@ function script()
  */
 function checkwordblock($text = '')
 {
-    global $TEXT;
-    global $PRE;
-    global $SUF;
-    global $SUM;
-    global $conf;
-    global $INFO;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    if (!$conf['usewordblock']) return false;
-
-    if (!$text) $text = "$PRE $TEXT $SUF $SUM";
-
-    // we prepare the text a tiny bit to prevent spammers circumventing URL checks
-    // phpcs:disable Generic.Files.LineLength.TooLong
-    $text = preg_replace(
-        '!(\b)(www\.[\w.:?\-;,]+?\.[\w.:?\-;,]+?[\w/\#~:.?+=&%@\!\-.:?\-;,]+?)([.:?\-;,]*[^\w/\#~:.?+=&%@\!\-.:?\-;,])!i',
-        '\1http://\2 \2\3',
-        $text
-    );
-    // phpcs:enable
-
-    $wordblocks = getWordblocks();
-    // read file in chunks of 200 - this should work around the
-    // MAX_PATTERN_SIZE in modern PCRE
-    $chunksize = 200;
-
-    while ($blocks = array_splice($wordblocks, 0, $chunksize)) {
-        $re = [];
-        // build regexp from blocks
-        foreach ($blocks as $block) {
-            $block = preg_replace('/#.*$/', '', $block);
-            $block = trim((string)$block);
-            if (empty($block)) continue;
-            $re[] = $block;
-        }
-        if (count($re) && preg_match('#(' . implode('|', $re) . ')#si', $text, $matches)) {
-            // prepare event data
-            $data = [];
-            $data['matches'] = $matches;
-            $data['userinfo']['ip'] = $INPUT->server->str('REMOTE_ADDR');
-            if ($INPUT->server->str('REMOTE_USER')) {
-                $data['userinfo']['user'] = $INPUT->server->str('REMOTE_USER');
-                $data['userinfo']['name'] = $INFO['userinfo']['name'];
-                $data['userinfo']['mail'] = $INFO['userinfo']['mail'];
-            }
-            $callback = static fn() => true;
-            return Event::createAndTrigger('COMMON_WORDBLOCK_BLOCKED', $data, $callback, true);
-        }
-    }
-    return false;
+    return WordBlock::isBlocked($text);
 }
 
 /**
@@ -691,19 +445,7 @@ function link_isinterwiki($link)
  */
 function gethostsbyaddrs($ips)
 {
-    global $conf;
-    if (!$conf['dnslookups']) return $ips;
-
-    $hosts = [];
-    $ips = explode(',', $ips);
-
-    if (is_array($ips)) {
-        foreach ($ips as $ip) {
-            $hosts[] = gethostbyaddr(trim($ip));
-        }
-        return implode(',', $hosts);
-    }
-    return gethostbyaddr(trim($ips));
+    return HostNames::get($ips);
 }
 
 /**
@@ -718,29 +460,7 @@ function gethostsbyaddrs($ips)
  */
 function checklock($id)
 {
-    global $conf;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    $lock = wikiLockFN($id);
-
-    //no lockfile
-    if (!file_exists($lock)) return false;
-
-    //lockfile expired
-    if ((time() - filemtime($lock)) > $conf['locktime']) {
-        @unlink($lock);
-        return false;
-    }
-
-    //my own lock
-    [$ip, $session] = sexplode("\n", io_readFile($lock), 2);
-    $sessionId = Session::getInstance()->id();
-    if ($ip == $INPUT->server->str('REMOTE_USER') || ($sessionId && $session === $sessionId)) {
-        return false;
-    }
-
-    return $ip;
+    return PageLock::getOwner($id);
 }
 
 /**
@@ -752,23 +472,7 @@ function checklock($id)
  */
 function lock($id)
 {
-    global $conf;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    if ($conf['locktime'] == 0) {
-        return;
-    }
-
-    $lock = wikiLockFN($id);
-    if ($INPUT->server->str('REMOTE_USER')) {
-        io_saveFile($lock, $INPUT->server->str('REMOTE_USER'));
-    } else {
-        // the lock stores the session ID, the stored value makes sure that the anonymous editor has a session
-        $session = Session::getInstance();
-        if (!$session->has('editor')) $session->set('editor', true);
-        io_saveFile($lock, clientIP() . "\n" . $session->id());
-    }
+    PageLock::lock($id);
 }
 
 /**
@@ -781,18 +485,7 @@ function lock($id)
  */
 function unlock($id)
 {
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    $lock = wikiLockFN($id);
-    if (file_exists($lock)) {
-        @[$ip, $session] = explode("\n", io_readFile($lock));
-        if ($ip == $INPUT->server->str('REMOTE_USER') || $session == Session::getInstance()->id()) {
-            @unlink($lock);
-            return true;
-        }
-    }
-    return false;
+    return PageLock::unlock($id);
 }
 
 /**
@@ -866,48 +559,7 @@ function rawWiki($id, $rev = '')
  */
 function pageTemplate($id)
 {
-    global $conf;
-
-    if (is_array($id)) $id = $id[0];
-
-    // prepare initial event data
-    $data = [
-        'id' => $id, // the id of the page to be created
-        'tpl' => '', // the text used as template
-        'tplfile' => '', // the file above text was/should be loaded from
-        'doreplace' => true,
-    ];
-
-    $evt = new Event('COMMON_PAGETPL_LOAD', $data);
-    if ($evt->advise_before(true)) {
-        // the before event might have loaded the content already
-        if (empty($data['tpl'])) {
-            // if the before event did not set a template file, try to find one
-            if (empty($data['tplfile'])) {
-                $path = dirname(wikiFN($id));
-                if (file_exists($path . '/_template.txt')) {
-                    $data['tplfile'] = $path . '/_template.txt';
-                } else {
-                    // search upper namespaces for templates
-                    $len = strlen(rtrim($conf['datadir'], '/'));
-                    while (strlen($path) >= $len) {
-                        if (file_exists($path . '/__template.txt')) {
-                            $data['tplfile'] = $path . '/__template.txt';
-                            break;
-                        }
-                        $path = substr($path, 0, strrpos($path, '/'));
-                    }
-                }
-            }
-            // load the content
-            $data['tpl'] = io_readFile($data['tplfile']);
-        }
-        if ($data['doreplace']) parsePageTemplate($data);
-    }
-    $evt->advise_after();
-    unset($evt);
-
-    return $data['tpl'];
+    return PageTemplate::get($id);
 }
 
 /**
@@ -921,73 +573,7 @@ function pageTemplate($id)
  */
 function parsePageTemplate(&$data)
 {
-    /**
-     * @var string $id the id of the page to be created
-     * @var string $tpl the text used as template
-     * @var string $tplfile the file above text was/should be loaded from
-     * @var bool $doreplace should wildcard replacements be done on the text?
-     */
-    extract($data);
-
-    global $USERINFO;
-    global $conf;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    // replace placeholders
-    $file = noNS($id);
-    $page = strtr($file, $conf['sepchar'], ' ');
-
-    $tpl = str_replace(
-        [
-            '@ID@',
-            '@NS@',
-            '@CURNS@',
-            '@!CURNS@',
-            '@!!CURNS@',
-            '@!CURNS!@',
-            '@FILE@',
-            '@!FILE@',
-            '@!FILE!@',
-            '@PAGE@',
-            '@!PAGE@',
-            '@!!PAGE@',
-            '@!PAGE!@',
-            '@USER@',
-            '@NAME@',
-            '@MAIL@',
-            '@DATE@'
-        ],
-        [
-            $id,
-            getNS($id),
-            curNS($id),
-            PhpString::ucfirst(curNS($id)),
-            PhpString::ucwords(curNS($id)),
-            PhpString::strtoupper(curNS($id)),
-            $file,
-            PhpString::ucfirst($file),
-            PhpString::strtoupper($file),
-            $page,
-            PhpString::ucfirst($page),
-            PhpString::ucwords($page),
-            PhpString::strtoupper($page),
-            $INPUT->server->str('REMOTE_USER'),
-            $USERINFO ? $USERINFO['name'] : '',
-            $USERINFO ? $USERINFO['mail'] : '',
-            $conf['dformat']
-        ],
-        $tpl
-    );
-
-    // we need the callback to work around strftime's char limit
-    $tpl = preg_replace_callback(
-        '/%./',
-        static fn($m) => dformat(null, $m[0]),
-        $tpl
-    );
-    $data['tpl'] = $tpl;
-    return $tpl;
+    return PageTemplate::parse($data);
 }
 
 /**
@@ -1007,19 +593,7 @@ function parsePageTemplate(&$data)
  */
 function rawWikiSlices($range, $id, $rev = '')
 {
-    $text = io_readWikiPage(wikiFN($id, $rev), $id, $rev);
-
-    // Parse range
-    [$from, $to] = sexplode('-', $range, 2);
-    // Make range zero-based, use defaults if marker is missing
-    $from = $from ? $from - 1 : (0);
-    $to = $to ? $to - 1 : (strlen($text));
-
-    $slices = [];
-    $slices[0] = substr($text, 0, $from);
-    $slices[1] = substr($text, $from, $to - $from);
-    $slices[2] = substr($text, $to);
-    return $slices;
+    return PageText::getSlices($range, $id, $rev);
 }
 
 /**
@@ -1039,22 +613,7 @@ function rawWikiSlices($range, $id, $rev = '')
  */
 function con($pre, $text, $suf, $pretty = false)
 {
-    if ($pretty) {
-        if (
-            $pre !== '' && !str_ends_with($pre, "\n") &&
-            !str_starts_with($text, "\n")
-        ) {
-            $pre .= "\n";
-        }
-        if (
-            $suf !== '' && !str_ends_with($text, "\n") &&
-            !str_starts_with($suf, "\n")
-        ) {
-            $text .= "\n";
-        }
-    }
-
-    return $pre . $text . $suf;
+    return PageText::join($pre, $text, $suf, $pretty);
 }
 
 /**
@@ -1071,24 +630,7 @@ function con($pre, $text, $suf, $pretty = false)
  */
 function saveWikiText($id, $text, $summary, $minor = false)
 {
-
-    // get COMMON_WIKIPAGE_SAVE event data
-    $data = (new PageFile($id))->saveWikiText($text, $summary, $minor);
-    if (!$data) return; // save was cancelled (for no changes or by a plugin)
-
-    // send notify mails
-    ['oldRevision' => $rev, 'newRevision' => $new_rev, 'summary' => $summary] = $data;
-    notify($id, 'admin', $rev, $summary, $minor, $new_rev);
-    notify($id, 'subscribers', $rev, $summary, $minor, $new_rev);
-
-    // if useheading is enabled, purge the cache of all linking pages
-    if (useHeading('content')) {
-        $pages = (new MetadataSearch())->backlinks($id, true);
-        foreach ($pages as $page) {
-            $cache = new CacheRenderer($page, wikiFN($page), 'xhtml');
-            $cache->removeCache();
-        }
-    }
+    PageSaver::save($id, $text, $summary, $minor);
 }
 
 /**
@@ -1107,34 +649,7 @@ function saveWikiText($id, $text, $summary, $minor = false)
  */
 function notify($id, $who, $rev = '', $summary = '', $minor = false, $replace = [], $current_rev = false)
 {
-    global $conf;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    // decide if there is something to do, eg. whom to mail
-    if ($who == 'admin') {
-        if (empty($conf['notify'])) return false; //notify enabled?
-        $tpl = 'mailtext';
-        $to = $conf['notify'];
-    } elseif ($who == 'subscribers') {
-        if (!actionOK('subscribe')) return false; //subscribers enabled?
-        if ($conf['useacl'] && $INPUT->server->str('REMOTE_USER') && $minor) return false; //skip minors
-        $data = ['id' => $id, 'addresslist' => '', 'self' => false, 'replacements' => $replace];
-        Event::createAndTrigger(
-            'COMMON_NOTIFY_ADDRESSLIST',
-            $data,
-            [new SubscriberManager(), 'notifyAddresses']
-        );
-        $to = $data['addresslist'];
-        if (empty($to)) return false;
-        $tpl = 'subscr_single';
-    } else {
-        return false; //just to be safe
-    }
-
-    // prepare content
-    $subscription = new PageSubscriptionSender();
-    return $subscription->sendPageDiff($to, $tpl, $id, $rev, $summary, $current_rev);
+    return PageNotification::send($id, $who, $rev, $summary, $minor, $replace, $current_rev);
 }
 
 /**
@@ -1393,43 +908,7 @@ function is_mem_available($mem, $bytes = 1_048_576)
  */
 function send_redirect($url)
 {
-    $url = stripctl($url); // defend against HTTP Response Splitting
-
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    //are there any undisplayed messages? keep them in session for display
-    global $MSG;
-    if (isset($MSG) && count($MSG) && !defined('NOSESSION')) {
-        Session::getInstance()->set('msg', $MSG);
-    }
-
-    // always close the session
-    Session::getInstance()->close();
-
-    // check if running on IIS < 6 with CGI-PHP
-    if (
-        $INPUT->server->has('SERVER_SOFTWARE') && $INPUT->server->has('GATEWAY_INTERFACE') &&
-        (str_contains($INPUT->server->str('GATEWAY_INTERFACE'), 'CGI')) &&
-        (preg_match('|^Microsoft-IIS/(\d)\.\d$|', trim($INPUT->server->str('SERVER_SOFTWARE')), $matches)) &&
-        $matches[1] < 6
-    ) {
-        header('Refresh: 0;url=' . $url);
-    } else {
-        header('Location: ' . $url);
-    }
-
-    // no exits during unit tests
-    if (defined('DOKU_UNITTEST')) {
-        // pass info about the redirect back to the test suite
-        $testRequest = TestRequest::getRunning();
-        if ($testRequest !== null) {
-            $testRequest->addData('send_redirect', $url);
-        }
-        return;
-    }
-
-    exit;
+    Redirect::send($url);
 }
 
 /**
