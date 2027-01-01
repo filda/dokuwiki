@@ -9,14 +9,12 @@
 
 use dokuwiki\Debug\DebugHelper;
 use dokuwiki\Debug\Dump;
-use dokuwiki\Extension\AuthPlugin;
-use dokuwiki\Extension\Event;
 use dokuwiki\Info\HealthCheck;
+use dokuwiki\Info\Messages;
 use dokuwiki\Info\Runtime;
 use dokuwiki\Info\UpdateMessages;
 use dokuwiki\Info\Version;
 use dokuwiki\Logger;
-use dokuwiki\Utf8\PhpString;
 
 if (!defined('DOKU_MESSAGEURL')) {
     if (in_array('ssl', stream_get_transports())) {
@@ -142,43 +140,7 @@ function check()
  */
 function msg($message, $lvl = 0, $line = '', $file = '', $allow = MSG_PUBLIC)
 {
-    global $MSG, $MSG_shown;
-    static $errors = [
-        -1 => 'error',
-        0 => 'info',
-        1 => 'success',
-        2 => 'notify',
-    ];
-
-    $msgdata = [
-        'msg' => $message,
-        'lvl' => $errors[$lvl],
-        'allow' => $allow,
-        'line' => $line,
-        'file' => $file,
-    ];
-
-    $evt = new Event('INFOUTIL_MSG_SHOW', $msgdata);
-    if ($evt->advise_before()) {
-        /* Show msg normally - event could suppress message show */
-        if ($msgdata['line'] || $msgdata['file']) {
-            $basename = PhpString::basename($msgdata['file']);
-            $msgdata['msg'] .= ' [' . $basename . ':' . $msgdata['line'] . ']';
-        }
-
-        if (!isset($MSG)) $MSG = [];
-        $MSG[] = $msgdata;
-        if (isset($MSG_shown) || headers_sent()) {
-            if (function_exists('html_msgarea')) {
-                html_msgarea();
-            } else {
-                echo "ERROR(" . $msgdata['lvl'] . ") " . $msgdata['msg'] . "\n";
-            }
-            unset($GLOBALS['MSG']);
-        }
-    }
-    $evt->advise_after();
-    unset($evt);
+    Messages::add($message, $lvl, $line, $file, $allow);
 }
 
 /**
@@ -193,31 +155,7 @@ function msg($message, $lvl = 0, $line = '', $file = '', $allow = MSG_PUBLIC)
  */
 function info_msg_allowed($msg)
 {
-    global $INFO, $auth;
-
-    // is the message public? - everyone and anyone can see it
-    if (empty($msg['allow']) || ($msg['allow'] == MSG_PUBLIC)) return true;
-
-    // restricted msg, but no authentication
-    if (!$auth instanceof AuthPlugin) return false;
-
-    switch ($msg['allow']) {
-        case MSG_USERS_ONLY:
-            return !empty($INFO['userinfo']);
-
-        case MSG_MANAGERS_ONLY:
-            return $INFO['ismanager'];
-
-        case MSG_ADMINS_ONLY:
-            return $INFO['isadmin'];
-
-        default:
-            trigger_error(
-                'invalid msg allow restriction.  msg="' . $msg['msg'] . '" allow=' . $msg['allow'] . '"',
-                E_USER_WARNING
-            );
-            return $INFO['isadmin'];
-    }
+    return Messages::isAllowed($msg);
 }
 
 /**

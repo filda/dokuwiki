@@ -4708,51 +4708,75 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Info.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Type alias Messages already exists as a class in scope of dokuwiki\\\\Info\\\\HealthCheck\\.$#',
+	'identifier' => 'typeAlias.duplicate',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/HealthCheck.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \'ERROR\\(\' and mixed results in an error\\.$#',
 	'identifier' => 'binaryOp.invalid',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/infoutils.php',
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
 	'identifier' => 'binaryOp.invalid',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/infoutils.php',
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\.\\=" between mixed and non\\-falsy\\-string results in an error\\.$#',
 	'identifier' => 'assignOp.invalid',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/infoutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_string\\(\\) with string will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/infoutils.php',
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'file\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/infoutils.php',
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'line\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/infoutils.php',
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'lvl\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/infoutils.php',
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'msg\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Info\\\\Messages\\:\\:add\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Info\\\\Messages\\:\\:isAllowed\\(\\) has parameter \\$msg with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$path of static method dokuwiki\\\\Utf8\\\\PhpString\\:\\:basename\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_string\\(\\) with string will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
 	'path' => __DIR__ . '/../inc/infoutils.php',
 ];
 $ignoreErrors[] = [
@@ -4830,12 +4854,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function msg\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/infoutils.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$path of static method dokuwiki\\\\Utf8\\\\PhpString\\:\\:basename\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/infoutils.php',
 ];
@@ -11242,6 +11260,42 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/Admin.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Call to function is_array\\(\\) with array\\<string\\> will always evaluate to true\\.$#',
+	'identifier' => 'function.alreadyNarrowedType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Button.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
+	'identifier' => 'instanceof.alwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\DebugInfo\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$path of function dirname expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$locale of function setlocale expects array\\|string\\|null, int given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Ui\\\\Diff\\:\\:preProcess\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -11398,6 +11452,18 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/Editor.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Highlighter\\:\\:highlight\\(\\) has parameter \\$phrases with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Highlighter.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Highlighter\\:\\:highlight\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Highlighter.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Ui\\\\Index\\:\\:formatListItem\\(\\) has parameter \\$item with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -11414,6 +11480,12 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.property',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ui/Index.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\ItemList\\:\\:build\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/ItemList.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
@@ -12004,6 +12076,24 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/MediaRevisions.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\MessageArea\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/MessageArea.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @var for variable \\$MSG has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/MessageArea.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$MSG in isset\\(\\) always exists and is not nullable\\.$#',
+	'identifier' => 'isset.variable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/MessageArea.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot call method show\\(\\) on array\\|dokuwiki\\\\Ui\\\\PageDiff\\.$#',
 	'identifier' => 'method.nonObject',
 	'count' => 1,
@@ -12158,6 +12248,30 @@ $ignoreErrors[] = [
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ui/PageDraft.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_null\\(\\) with Doku_Renderer_xhtml will always evaluate to false\\.$#',
+	'identifier' => 'function.impossibleType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/PageLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\PageLink\\:\\:get\\(\\) has parameter \\$search with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/PageLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\PageLink\\:\\:get\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/PageLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @var with type Doku_Renderer_xhtml is not subtype of native type null\\.$#',
+	'identifier' => 'varTag.nativeType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/PageLink.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot call method attr\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
@@ -12586,10 +12700,114 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/SearchState.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'hid\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'target\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\SectionEdit\\:\\:addButtons\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\SectionEdit\\:\\:createButton\\(\\) has parameter \\$matches with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\SectionEdit\\:\\:createButton\\(\\) should return string but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\SectionEdit\\:\\:getButton\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Signature\\:\\:get\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Signature.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to method addElement\\(\\) of deprecated class Doku_Form\\:
+2019\\-07\\-14$#',
+	'identifier' => 'method.deprecatedClass',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Ui/SizeChange.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\$form of method dokuwiki\\\\Ui\\\\SizeChange\\:\\:get\\(\\) has typehint with deprecated class Doku_Form\\:
+2019\\-07\\-14$#',
+	'identifier' => 'parameter.deprecatedClass',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/SizeChange.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$sizechange in isset\\(\\) always exists and is not nullable\\.$#',
+	'identifier' => 'isset.variable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/SizeChange.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot call method attrs\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
 	'identifier' => 'method.nonObject',
 	'count' => 2,
 	'path' => __DIR__ . '/../inc/Ui/Subscribe.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\TableOfContents\\:\\:createItem\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/TableOfContents.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\TableOfContents\\:\\:get\\(\\) has parameter \\$toc with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/TableOfContents.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\TableOfContents\\:\\:getLink\\(\\) has parameter \\$item with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/TableOfContents.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Tabs\\:\\:show\\(\\) has parameter \\$tabs with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Tabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Toolbar\\:\\:showDefinition\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Toolbar.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Toolbar.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot call method addClass\\(\\) on array\\|dokuwiki\\\\Form\\\\InputElement\\.$#',
@@ -14069,39 +14287,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/form.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_array\\(\\) with array\\<string\\> will always evaluate to true\\.$#',
-	'identifier' => 'function.alreadyNarrowedType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to function is_null\\(\\) with Doku_Renderer_xhtml will always evaluate to false\\.$#',
-	'identifier' => 'function.impossibleType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method addElement\\(\\) of deprecated class Doku_Form\\:
-2019\\-07\\-14$#',
-	'identifier' => 'method.deprecatedClass',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'hid\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'target\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
+	'message' => '#^Function html_sizechange\\(\\) never returns void so it can be removed from the return type\\.$#',
+	'identifier' => 'return.unusedType',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
@@ -14126,12 +14313,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function html_hilight\\(\\) has parameter \\$phrases with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_hilight\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
@@ -14166,20 +14347,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function html_secedit\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function html_secedit_button\\(\\) has parameter \\$matches with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function html_secedit_button\\(\\) should return string but returns mixed\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
@@ -14202,63 +14371,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/html.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function html_wikilink\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
-	'identifier' => 'instanceof.alwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var for variable \\$MSG has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var with type Doku_Renderer_xhtml is not subtype of native type null\\.$#',
-	'identifier' => 'varTag.nativeType',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$path of function dirname expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$locale of function setlocale expects array\\|string\\|null, int given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\$form of function html_sizechange\\(\\) has typehint with deprecated class Doku_Form\\:
 2019\\-07\\-14$#',
 	'identifier' => 'parameter.deprecatedClass',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$MSG in isset\\(\\) always exists and is not nullable\\.$#',
-	'identifier' => 'isset.variable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/html.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$sizechange in isset\\(\\) always exists and is not nullable\\.$#',
-	'identifier' => 'isset.variable',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/html.php',
 ];
@@ -16849,12 +16964,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Access to property \\$server on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/toolbar.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function toolbar_JSdefines\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -16863,18 +16972,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function toolbar_signature\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/toolbar.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var for variable \\$INPUT contains unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/toolbar.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/toolbar.php',
 ];
