@@ -447,7 +447,7 @@ function breadcrumbs()
  */
 function idfilter($id, $ue = true)
 {
-    return UrlBuilder::encodeId($id, $ue);
+    return UrlBuilder::fromConfig()->encodeId($id, $ue);
 }
 
 /**
@@ -465,7 +465,7 @@ function idfilter($id, $ue = true)
  */
 function wl($id = '', $urlParameters = '', $absolute = false, $separator = '&amp;')
 {
-    return UrlBuilder::getPageUrl($id, $urlParameters, $absolute, $separator);
+    return UrlBuilder::fromConfig()->getPageUrl($id, $urlParameters, $absolute, $separator);
 }
 
 /**
@@ -483,7 +483,7 @@ function wl($id = '', $urlParameters = '', $absolute = false, $separator = '&amp
  */
 function exportlink($id = '', $format = 'raw', $urlParameters = '', $abs = false, $sep = '&amp;')
 {
-    return UrlBuilder::getExportUrl($id, $format, $urlParameters, $abs, $sep);
+    return UrlBuilder::fromConfig()->getExportUrl($id, $format, $urlParameters, $abs, $sep);
 }
 
 /**
@@ -503,7 +503,7 @@ function exportlink($id = '', $format = 'raw', $urlParameters = '', $abs = false
  */
 function ml($id = '', $more = '', $direct = true, $sep = '&amp;', $abs = false)
 {
-    return UrlBuilder::getMediaUrl($id, $more, $direct, $sep, $abs);
+    return UrlBuilder::fromConfig()->getMediaUrl($id, $more, $direct, $sep, $abs);
 }
 
 /**
@@ -1224,7 +1224,7 @@ function datetime_h($dt)
  */
 function dformat($dt = null, $format = '')
 {
-    return DateFormat::format($dt, $format);
+    return DateFormat::fromConfig()->format($dt, $format);
 }
 
 /**
@@ -1314,7 +1314,7 @@ function shorten($keep, $short, $max, $min = 9, $char = '…')
  */
 function editorinfo($username, $textonly = false)
 {
-    return UserLink::getEditor($username, $textonly);
+    return UserLink::fromRequest()->getEditor($username, $textonly);
 }
 
 /**
@@ -1328,7 +1328,7 @@ function editorinfo($username, $textonly = false)
  */
 function userlink($username = null, $textonly = false)
 {
-    return UserLink::get($username, $textonly);
+    return UserLink::fromRequest()->get($username, $textonly);
 }
 
 /**
@@ -1342,7 +1342,7 @@ function userlink($username = null, $textonly = false)
  */
 function license_img($type)
 {
-    return LicenseImage::getPath($type);
+    return LicenseImage::fromConfig()->getPath($type);
 }
 
 /**

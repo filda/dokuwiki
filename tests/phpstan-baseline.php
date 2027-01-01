@@ -6016,15 +6016,15 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Link/UserLink.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
-	'identifier' => 'instanceof.alwaysTrue',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/Link/UserLink.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Link\\\\UserLink\\:\\:get\\(\\) should return string but returns mixed\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'name\' might not exist on array\\{name\\: string\\}\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 2,
 	'path' => __DIR__ . '/../inc/Link/UserLink.php',
 ];
 $ignoreErrors[] = [

@@ -8,6 +8,20 @@ namespace dokuwiki\Link;
 class LicenseImage
 {
     /**
+     * @param array<string, mixed> $licenses
+     */
+    public function __construct(private readonly string $license, private readonly array $licenses)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf, $license;
+
+        return new self($conf['license'], $license);
+    }
+
+    /**
      * Returns the path to a image file for the currently chosen license.
      * When no image exists, returns an empty string
      *
@@ -16,16 +30,14 @@ class LicenseImage
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function getPath($type)
+    public function getPath($type)
     {
-        global $license;
-        global $conf;
-        if (!$conf['license']) return '';
-        if (!is_array($license[$conf['license']])) return '';
+        if (!$this->license) return '';
+        if (!is_array($this->licenses[$this->license])) return '';
         $try = [];
-        $try[] = 'lib/images/license/' . $type . '/' . $conf['license'] . '.png';
-        $try[] = 'lib/images/license/' . $type . '/' . $conf['license'] . '.gif';
-        if (str_starts_with($conf['license'], 'cc-')) {
+        $try[] = 'lib/images/license/' . $type . '/' . $this->license . '.png';
+        $try[] = 'lib/images/license/' . $type . '/' . $this->license . '.gif';
+        if (str_starts_with($this->license, 'cc-')) {
             $try[] = 'lib/images/license/' . $type . '/cc.png';
         }
         foreach ($try as $src) {
