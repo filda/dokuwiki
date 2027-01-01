@@ -8,8 +8,6 @@
  */
 
 use dokuwiki\Extension\Event;
-use dokuwiki\File\MediaFile;
-use dokuwiki\Form\Form;
 use dokuwiki\Media\AudioVideo;
 use dokuwiki\Media\ContentCheck;
 use dokuwiki\Media\FetchToken;
@@ -19,13 +17,16 @@ use dokuwiki\Media\MediaFiles;
 use dokuwiki\Media\MediaSaver;
 use dokuwiki\Media\MediaSource;
 use dokuwiki\Media\MediaUpload;
-use dokuwiki\Search\MetadataSearch;
-use dokuwiki\Ui\MediaDiff;
-use dokuwiki\Ui\MediaRevisions;
+use dokuwiki\Ui\Media\DetailTabs;
 use dokuwiki\Ui\Media\Display;
-use dokuwiki\Ui\Media\DisplayRow;
-use dokuwiki\Ui\Media\DisplayTile;
-use dokuwiki\Utf8\Sort;
+use dokuwiki\Ui\Media\DisplaySettings;
+use dokuwiki\Ui\Media\FileDetails;
+use dokuwiki\Ui\Media\FileList;
+use dokuwiki\Ui\Media\FileTabs;
+use dokuwiki\Ui\Media\ManagerForms;
+use dokuwiki\Ui\Media\ManagerUrl;
+use dokuwiki\Ui\Media\NamespaceTree;
+use dokuwiki\Ui\Media\TabLinks;
 
 /**
  * Lists pages which currently use a media file selected for deletion
@@ -40,21 +41,7 @@ use dokuwiki\Utf8\Sort;
  */
 function media_filesinuse($data, $id)
 {
-    global $lang;
-    echo '<h1>' . $lang['reference'] . ' <code>' . hsc(noNS($id)) . '</code></h1>';
-    echo '<p>' . hsc($lang['ref_inuse']) . '</p>';
-
-    $hidden = 0; //count of hits without read permission
-    foreach ($data as $row) {
-        if (auth_quickaclcheck($row) >= AUTH_READ && isVisiblePage($row)) {
-            echo '<div class="search_result">';
-            echo '<span class="mediaref_ref">' . hsc($row) . '</span>';
-            echo '</div>';
-        } else $hidden++;
-    }
-    if ($hidden) {
-        echo '<div class="mediaref_hidden">' . $lang['ref_hidden'] . '</div>';
-    }
+    FileDetails::showReferences($data, $id);
 }
 
 /**
@@ -110,69 +97,7 @@ function media_ispublic($id)
  */
 function media_metaform($id, $auth)
 {
-    global $lang;
-
-    if ($auth < AUTH_UPLOAD) {
-        echo '<div class="nothing">' . $lang['media_perm_upload'] . '</div>' . DOKU_LF;
-        return false;
-    }
-
-    // load the field descriptions
-    static $fields = null;
-    if ($fields === null) {
-        $config_files = getConfigFiles('mediameta');
-        foreach ($config_files as $config_file) {
-            if (file_exists($config_file)) include($config_file);
-        }
-    }
-
-    $src = mediaFN($id);
-
-    // output
-    $form = new Form([
-            'action' => media_managerURL(['tab_details' => 'view'], '&'),
-            'class' => 'meta'
-    ]);
-    $form->addTagOpen('div')->addClass('no');
-    $form->setHiddenField('img', $id);
-    $form->setHiddenField('mediado', 'save');
-    foreach ($fields as $key => $field) {
-        // get current value
-        if (empty($field[0])) continue;
-        $tags = [$field[0]];
-        if (isset($field[3]) && is_array($field[3])) $tags = array_merge($tags, $field[3]);
-        $value = tpl_img_getTag($tags, '', $src);
-        $value = cleanText($value);
-
-        // prepare attributes
-        $p = [
-            'class' => 'edit',
-            'id'    => 'meta__' . $key,
-            'name'  => 'meta[' . $field[0] . ']'
-        ];
-
-        $form->addTagOpen('div')->addClass('row');
-        if ($field[2] == 'text') {
-            $form->addTextInput(
-                $p['name'],
-                ($lang[$field[1]] ?: $field[1] . ':')
-            )->id($p['id'])->addClass($p['class'])->val($value);
-        } else {
-            $form->addTextarea($p['name'], $lang[$field[1]])->id($p['id'])
-                ->val(formText($value))
-                ->addClass($p['class'])
-                ->attr('rows', '6')->attr('cols', '50');
-        }
-        $form->addTagClose('div');
-    }
-    $form->addTagOpen('div')->addClass('buttons');
-    $form->addButton('mediado[save]', $lang['btn_save'])->attr('type', 'submit')
-        ->attrs(['accesskey' => 's']);
-    $form->addTagClose('div');
-
-    $form->addTagClose('div');
-    echo $form->toHTML();
-    return true;
+    return ManagerForms::showMeta($id, $auth);
 }
 
 /**
@@ -374,60 +299,7 @@ function media_notify($id, $file, $mime, $old_rev = false, $current_rev = false)
  */
 function media_filelist($ns, $auth = null, $jump = '', $fullscreenview = false, $sort = false)
 {
-    global $conf;
-    global $lang;
-    $ns = cleanID($ns);
-
-    // check auth our self if not given (needed for ajax calls)
-    if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
-
-    if (!$fullscreenview) echo '<h1 id="media__ns">:' . hsc($ns) . '</h1>' . NL;
-
-    if ($auth < AUTH_READ) {
-        // FIXME: print permission warning here instead?
-        echo '<div class="nothing">' . $lang['nothingfound'] . '</div>' . NL;
-    } else {
-        if (!$fullscreenview) {
-            media_uploadform($ns, $auth);
-            media_searchform($ns);
-        }
-
-        $dir = utf8_encodeFN(str_replace(':', '/', $ns));
-        $data = [];
-        search(
-            $data,
-            $conf['mediadir'],
-            'search_mediafiles',
-            ['showmsg' => true, 'depth' => 1],
-            $dir,
-            1,
-            $sort
-        );
-
-        if ($data === []) {
-            echo '<div class="nothing">' . $lang['nothingfound'] . '</div>' . NL;
-        } else {
-            if ($fullscreenview) {
-                echo '<ul class="' . _media_get_list_type() . '">';
-            }
-            foreach ($data as $item) {
-                if (!$fullscreenview) {
-                    //FIXME old call: media_printfile($item,$auth,$jump);
-                    $display = new DisplayRow($item);
-                    $display->scrollIntoView($jump == $item->getID());
-                    $display->show();
-                } else {
-                    //FIXME old call: media_printfile_thumbs($item,$auth,$jump);
-                    echo '<li>';
-                    $display = new DisplayTile($item);
-                    $display->scrollIntoView($jump == $item->getID());
-                    $display->show();
-                    echo '</li>';
-                }
-            }
-            if ($fullscreenview) echo '</ul>' . NL;
-        }
-    }
+    FileList::show($ns, $auth, $jump, $fullscreenview, $sort);
 }
 
 /**
@@ -441,22 +313,7 @@ function media_filelist($ns, $auth = null, $jump = '', $fullscreenview = false, 
 
 function media_tabs_files($selected_tab = '')
 {
-    global $lang;
-    $tabs = [];
-    foreach (
-        [
-            'files' => 'mediaselect',
-            'upload' => 'media_uploadtab',
-            'search' => 'media_searchtab'
-        ] as $tab => $caption
-    ) {
-        $tabs[$tab] = [
-            'href'    => media_managerURL(['tab_files' => $tab], '&'),
-            'caption' => $lang[$caption]
-        ];
-    }
-
-    html_tabs($tabs, $selected_tab);
+    TabLinks::showFiles($selected_tab);
 }
 
 /**
@@ -468,29 +325,7 @@ function media_tabs_files($selected_tab = '')
  */
 function media_tabs_details($image, $selected_tab = '')
 {
-    global $lang, $conf;
-
-    $tabs = [];
-    $tabs['view'] = [
-        'href'    => media_managerURL(['tab_details' => 'view'], '&'),
-        'caption' => $lang['media_viewtab']
-    ];
-
-    [, $mime] = mimetype($image);
-    if ($mime == 'image/jpeg' && file_exists(mediaFN($image))) {
-        $tabs['edit'] = [
-            'href'    => media_managerURL(['tab_details' => 'edit'], '&'),
-            'caption' => $lang['media_edittab']
-        ];
-    }
-    if ($conf['mediarevisions']) {
-        $tabs['history'] = [
-            'href'    => media_managerURL(['tab_details' => 'history'], '&'),
-            'caption' => $lang['media_historytab']
-        ];
-    }
-
-    html_tabs($tabs, $selected_tab);
+    TabLinks::showDetails($image, $selected_tab);
 }
 
 /**
@@ -500,54 +335,7 @@ function media_tabs_details($image, $selected_tab = '')
  */
 function media_tab_files_options()
 {
-    global $lang;
-    global $INPUT;
-    global $ID;
-
-    $form = new Form([
-            'method' => 'get',
-            'action' => wl($ID),
-            'class' => 'options'
-    ]);
-    $form->addTagOpen('div')->addClass('no');
-    $form->setHiddenField('sectok', null);
-    $media_manager_params = media_managerURL([], '', false, true);
-    foreach ($media_manager_params as $pKey => $pVal) {
-        $form->setHiddenField($pKey, $pVal);
-    }
-    if ($INPUT->has('q')) {
-        $form->setHiddenField('q', $INPUT->str('q'));
-    }
-    $form->addHTML('<ul>' . NL);
-    foreach (
-        [
-            'list' => ['listType', ['thumbs', 'rows']],
-            'sort' => ['sortBy', ['name', 'date']]
-        ] as $group => $content
-    ) {
-        $checked = "_media_get_{$group}_type";
-        $checked = $checked();
-
-        $form->addHTML('<li class="' . $content[0] . '">');
-        foreach ($content[1] as $option) {
-            $attrs = [];
-            if ($checked == $option) {
-                $attrs['checked'] = 'checked';
-            }
-            $radio = $form->addRadioButton(
-                $group . '_dwmedia',
-                $lang['media_' . $group . '_' . $option]
-            )->val($option)->id($content[0] . '__' . $option)->addClass($option);
-            $radio->attrs($attrs);
-        }
-        $form->addHTML('</li>' . NL);
-    }
-    $form->addHTML('<li>');
-    $form->addButton('', $lang['btn_apply'])->attr('type', 'submit');
-    $form->addHTML('</li>' . NL);
-    $form->addHTML('</ul>' . NL);
-    $form->addTagClose('div');
-    echo $form->toHTML();
+    FileTabs::showOptions();
 }
 
 /**
@@ -559,7 +347,7 @@ function media_tab_files_options()
  */
 function _media_get_sort_type()
 {
-    return _media_get_display_param('sort', ['default' => 'name', 'date']);
+    return DisplaySettings::getSortType();
 }
 
 /**
@@ -571,7 +359,7 @@ function _media_get_sort_type()
  */
 function _media_get_list_type()
 {
-    return _media_get_display_param('list', ['default' => 'thumbs', 'rows']);
+    return DisplaySettings::getListType();
 }
 
 /**
@@ -583,16 +371,7 @@ function _media_get_list_type()
  */
 function _media_get_display_param($param, $values)
 {
-    global $INPUT;
-    if (in_array($INPUT->str($param), $values)) {
-        // FIXME: Set cookie
-        return $INPUT->str($param);
-    }
-    $val = get_doku_pref($param, $values['default']);
-    if (!in_array($val, $values)) {
-        return $values['default'];
-    }
-    return $val;
+    return DisplaySettings::getParam($param, $values);
 }
 
 /**
@@ -606,14 +385,7 @@ function _media_get_display_param($param, $values)
  */
 function media_tab_files($ns, $auth = null, $jump = '')
 {
-    global $lang;
-    if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
-
-    if ($auth < AUTH_READ) {
-        echo '<div class="nothing">' . $lang['media_perm_read'] . '</div>' . NL;
-    } else {
-        media_filelist($ns, $auth, $jump, true, _media_get_sort_type());
-    }
+    FileTabs::showFiles($ns, $auth, $jump);
 }
 
 /**
@@ -627,15 +399,7 @@ function media_tab_files($ns, $auth = null, $jump = '')
  */
 function media_tab_upload($ns, $auth = null, $jump = '')
 {
-    global $lang;
-    if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
-
-    echo '<div class="upload">' . NL;
-    if ($auth >= AUTH_UPLOAD) {
-        echo '<p>' . $lang['mediaupload'] . '</p>';
-    }
-    media_uploadform($ns, $auth, true);
-    echo '</div>' . NL;
+    FileTabs::showUpload($ns, $auth, $jump);
 }
 
 /**
@@ -648,17 +412,7 @@ function media_tab_upload($ns, $auth = null, $jump = '')
  */
 function media_tab_search($ns, $auth = null)
 {
-    global $INPUT;
-
-    $do = $INPUT->str('mediado');
-    $query = $INPUT->str('q');
-    echo '<div class="search">' . NL;
-
-    media_searchform($ns, $query, true);
-    if ($do == 'searchlist' || $query) {
-        media_searchlist($query, $ns, $auth, true, _media_get_sort_type());
-    }
-    echo '</div>' . NL;
+    FileTabs::showSearch($ns, $auth);
 }
 
 /**
@@ -673,17 +427,7 @@ function media_tab_search($ns, $auth = null)
  */
 function media_tab_view($image, $ns, $auth = null, $rev = '')
 {
-    global $lang;
-    if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
-
-    if ($image && $auth >= AUTH_READ) {
-        $mf = new MediaFile($image, $rev);
-        echo (new Display($mf))->getDetailHtml();
-        media_preview_buttons($image, $auth, $rev);
-        media_details($image, $auth, $rev, $mf->getMeta());
-    } else {
-        echo '<div class="nothing">' . $lang['media_perm_read'] . '</div>' . NL;
-    }
+    DetailTabs::showView($image, $ns, $auth, $rev);
 }
 
 /**
@@ -697,12 +441,7 @@ function media_tab_view($image, $ns, $auth = null, $rev = '')
  */
 function media_tab_edit($image, $ns, $auth = null)
 {
-    if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
-
-    if ($image) {
-        [, $mime] = mimetype($image);
-        if ($mime == 'image/jpeg') media_metaform($image, $auth);
-    }
+    DetailTabs::showEdit($image, $ns, $auth);
 }
 
 /**
@@ -716,22 +455,7 @@ function media_tab_edit($image, $ns, $auth = null)
  */
 function media_tab_history($image, $ns, $auth = null)
 {
-    global $lang;
-    global $INPUT;
-
-    if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
-    $do = $INPUT->str('mediado');
-
-    if ($auth >= AUTH_READ && $image) {
-        if ($do == 'diff') {
-            (new MediaDiff($image))->show();
-        } else {
-            $first = $INPUT->int('first', -1);
-            (new MediaRevisions($image))->show($first);
-        }
-    } else {
-        echo '<div class="nothing">' . $lang['media_perm_read'] . '</div>' . NL;
-    }
+    DetailTabs::showHistory($image, $ns, $auth);
 }
 
 /**
@@ -745,56 +469,7 @@ function media_tab_history($image, $ns, $auth = null)
  */
 function media_preview_buttons($image, $auth, $rev = '')
 {
-    global $lang, $conf;
-
-    echo '<ul class="actions">';
-
-    if ($auth >= AUTH_DELETE && !$rev && file_exists(mediaFN($image))) {
-        // delete button
-        $form = new Form([
-            'id' => 'mediamanager__btn_delete',
-            'action' => media_managerURL(['delete' => $image], '&'),
-        ]);
-        $form->addTagOpen('div')->addClass('no');
-        $form->addButton('', $lang['btn_delete'])->attr('type', 'submit');
-        $form->addTagClose('div');
-        echo '<li>';
-        echo $form->toHTML();
-        echo '</li>';
-    }
-
-    $auth_ow = (($conf['mediarevisions']) ? AUTH_UPLOAD : AUTH_DELETE);
-    if ($auth >= $auth_ow && !$rev) {
-        // upload new version button
-        $form = new Form([
-            'id' => 'mediamanager__btn_update',
-            'action' => media_managerURL(['image' => $image, 'mediado' => 'update'], '&'),
-        ]);
-        $form->addTagOpen('div')->addClass('no');
-        $form->addButton('', $lang['media_update'])->attr('type', 'submit');
-        $form->addTagClose('div');
-        echo '<li>';
-        echo $form->toHTML();
-        echo '</li>';
-    }
-
-    if ($auth >= AUTH_UPLOAD && $rev && $conf['mediarevisions'] && file_exists(mediaFN($image, $rev))) {
-        // restore button
-        $form = new Form([
-            'id' => 'mediamanager__btn_restore',
-            'action' => media_managerURL(['image' => $image], '&'),
-        ]);
-        $form->addTagOpen('div')->addClass('no');
-        $form->setHiddenField('mediado', 'restore');
-        $form->setHiddenField('rev', $rev);
-        $form->addButton('', $lang['media_restore'])->attr('type', 'submit');
-        $form->addTagClose('div');
-        echo '<li>';
-        echo $form->toHTML();
-        echo '</li>';
-    }
-
-    echo '</ul>';
+    ManagerForms::showPreviewButtons($image, $auth, $rev);
 }
 
 /**
@@ -809,10 +484,7 @@ function media_preview_buttons($image, $auth, $rev = '')
  */
 function media_getTag($tags, $meta = false, $alt = '')
 {
-    if (!$meta) return $alt;
-    $info = $meta->getField($tags);
-    if (!$info) return $alt;
-    return $info;
+    return FileDetails::getTag($tags, $meta, $alt);
 }
 
 /**
@@ -825,26 +497,7 @@ function media_getTag($tags, $meta = false, $alt = '')
  */
 function media_file_tags($meta)
 {
-    // load the field descriptions
-    static $fields = null;
-    if (is_null($fields)) {
-        $config_files = getConfigFiles('mediameta');
-        foreach ($config_files as $config_file) {
-            if (file_exists($config_file)) include($config_file);
-        }
-    }
-
-    $tags = [];
-
-    foreach ($fields as $tag) {
-        $t = [];
-        if (!empty($tag[0])) $t = [$tag[0]];
-        if (isset($tag[3]) && is_array($tag[3])) $t = array_merge($t, $tag[3]);
-        $value = media_getTag($t, $meta);
-        $tags[] = ['tag' => $tag, 'value' => $value];
-    }
-
-    return $tags;
+    return FileDetails::getTags($meta);
 }
 
 /**
@@ -859,36 +512,7 @@ function media_file_tags($meta)
  */
 function media_details($image, $auth, $rev = '', $meta = false)
 {
-    global $lang;
-
-    if (!$meta) $meta = new JpegMeta(mediaFN($image, $rev));
-    $tags = media_file_tags($meta);
-
-    echo '<dl>' . NL;
-    foreach ($tags as $tag) {
-        if ($tag['value']) {
-            $value = cleanText($tag['value']);
-            echo '<dt>' . $lang[$tag['tag'][1]] . '</dt><dd>';
-            if ($tag['tag'][2] == 'date') {
-                echo dformat($value);
-            } else {
-                echo hsc($value);
-            }
-            echo '</dd>' . NL;
-        }
-    }
-    echo '</dl>' . NL;
-    echo '<dl>' . NL;
-    echo '<dt>' . $lang['reference'] . ':</dt>';
-    $media_usage = (new MetadataSearch())->mediause($image);
-    if ($media_usage !== []) {
-        foreach ($media_usage as $path) {
-            echo '<dd>' . html_wikilink($path) . '</dd>';
-        }
-    } else {
-        echo '<dd>' . $lang['nothingfound'] . '</dd>';
-    }
-    echo '</dl>' . NL;
+    FileDetails::show($image, $auth, $rev, $meta);
 }
 
 /**
@@ -921,69 +545,7 @@ function media_restore($image, $rev)
  */
 function media_searchlist($query, $ns, $auth = null, $fullscreen = false, $sort = 'natural')
 {
-    global $conf;
-    global $lang;
-
-    $ns = cleanID($ns);
-    $evdata = [
-        'ns'    => $ns,
-        'data'  => [],
-        'query' => $query
-    ];
-    if (!blank($query)) {
-        $evt = new Event('MEDIA_SEARCH', $evdata);
-        if ($evt->advise_before()) {
-            $dir = utf8_encodeFN(str_replace(':', '/', $evdata['ns']));
-            $quoted = preg_quote($evdata['query'], '/');
-            //apply globbing
-            $quoted = str_replace(['\*', '\?'], ['.*', '.'], $quoted, $count);
-
-            //if we use globbing file name must match entirely but may be preceded by arbitrary namespace
-            if ($count > 0) $quoted = '^([^:]*:)*' . $quoted . '$';
-
-            $pattern = '/' . $quoted . '/i';
-            search(
-                $evdata['data'],
-                $conf['mediadir'],
-                'search_mediafiles',
-                ['showmsg' => false, 'pattern' => $pattern],
-                $dir,
-                1,
-                $sort
-            );
-        }
-        $evt->advise_after();
-        unset($evt);
-    }
-
-    if (!$fullscreen) {
-        echo '<h1 id="media__ns">' . sprintf($lang['searchmedia_in'], hsc($ns) . ':*') . '</h1>' . NL;
-        media_searchform($ns, $query);
-    }
-
-    if (!count($evdata['data'])) {
-        echo '<div class="nothing">' . $lang['nothingfound'] . '</div>' . NL;
-    } else {
-        if ($fullscreen) {
-            echo '<ul class="' . _media_get_list_type() . '">';
-        }
-        foreach ($evdata['data'] as $item) {
-            if (!$fullscreen) {
-                // FIXME old call: media_printfile($item,$item['perm'],'',true);
-                $display = new DisplayRow($item);
-                $display->relativeDisplay($ns);
-                $display->show();
-            } else {
-                // FIXME old call: media_printfile_thumbs($item,$item['perm'],false,true);
-                $display = new DisplayTile($item);
-                $display->relativeDisplay($ns);
-                echo '<li>';
-                $display->show();
-                echo '</li>';
-            }
-        }
-        if ($fullscreen) echo '</ul>' . NL;
-    }
+    FileList::search($query, $ns, $auth, $fullscreen, $sort);
 }
 
 /**
@@ -995,15 +557,7 @@ function media_searchlist($query, $ns, $auth = null, $fullscreen = false, $sort 
  */
 function media_printicon($filename, $size = '')
 {
-    [$ext] = mimetype(mediaFN($filename), false);
-
-    if (file_exists(DOKU_INC . 'lib/images/fileicons/' . $size . '/' . $ext . '.png')) {
-        $icon = DOKU_BASE . 'lib/images/fileicons/' . $size . '/' . $ext . '.png';
-    } else {
-        $icon = DOKU_BASE . 'lib/images/fileicons/' . $size . '/file.png';
-    }
-
-    return '<img src="' . $icon . '" alt="' . $filename . '" class="icon" />';
+    return FileDetails::getIcon($filename, $size);
 }
 
 /**
@@ -1019,30 +573,7 @@ function media_printicon($filename, $size = '')
  */
 function media_managerURL($params = false, $amp = '&amp;', $abs = false, $params_array = false)
 {
-    global $ID;
-    global $INPUT;
-
-    $gets = ['do' => 'media'];
-    $media_manager_params = ['tab_files', 'tab_details', 'image', 'ns', 'list', 'sort'];
-    foreach ($media_manager_params as $x) {
-        if ($INPUT->has($x)) $gets[$x] = $INPUT->str($x);
-    }
-
-    if ($params) {
-        if (isset($params['ns'])) {
-            $params['ns'] = (string)$params['ns'];
-        }
-        $gets = $params + $gets;
-    }
-    unset($gets['id']);
-    if (isset($gets['delete'])) {
-        unset($gets['image']);
-        unset($gets['tab_details']);
-    }
-
-    if ($params_array) return $gets;
-
-    return wl($ID, $gets, $abs, $amp);
+    return ManagerUrl::get($params, $amp, $abs, $params_array);
 }
 
 /**
@@ -1057,67 +588,7 @@ function media_managerURL($params = false, $amp = '&amp;', $abs = false, $params
  */
 function media_uploadform($ns, $auth, $fullscreen = false)
 {
-    global $lang;
-    global $conf;
-    global $INPUT;
-
-    if ($auth < AUTH_UPLOAD) {
-        echo '<div class="nothing">' . $lang['media_perm_upload'] . '</div>' . NL;
-        return;
-    }
-    $auth_ow = (($conf['mediarevisions']) ? AUTH_UPLOAD : AUTH_DELETE);
-
-    $update = false;
-    $id = '';
-    if ($auth >= $auth_ow && $fullscreen && $INPUT->str('mediado') == 'update') {
-        $update = true;
-        $id = cleanID($INPUT->str('image'));
-    }
-
-    // The default HTML upload form
-    $form = new Form([
-        'id' => 'dw__upload',
-        'enctype' => 'multipart/form-data',
-        'action' => ($fullscreen)
-                    ? media_managerURL(['tab_files' => 'files', 'tab_details' => 'view'], '&')
-                    : DOKU_BASE . 'lib/exe/mediamanager.php',
-    ]);
-    $form->addTagOpen('div')->addClass('no');
-    $form->setHiddenField('ns', hsc($ns));  // FIXME hsc required?
-    $form->addTagOpen('p');
-    $form->addTextInput('upload', $lang['txt_upload'])->id('upload__file')
-            ->attrs(['type' => 'file']);
-    $form->addTagClose('p');
-    $form->addTagOpen('p');
-    $form->addTextInput('mediaid', $lang['txt_filename'])->id('upload__name')
-            ->val(noNS($id));
-    $form->addButton('', $lang['btn_upload'])->attr('type', 'submit');
-    $form->addTagClose('p');
-    if ($auth >= $auth_ow) {
-        $form->addTagOpen('p');
-        $attrs = [];
-        if ($update) $attrs['checked'] = 'checked';
-        $form->addCheckbox('ow', $lang['txt_overwrt'])->id('dw__ow')->val('1')
-            ->addClass('check')->attrs($attrs);
-        $form->addTagClose('p');
-    }
-    $form->addTagClose('div');
-
-    if (!$fullscreen) {
-        echo '<div class="upload">' . $lang['mediaupload'] . '</div>' . DOKU_LF;
-    } else {
-        echo DOKU_LF;
-    }
-
-    echo '<div id="mediamanager__uploader">' . DOKU_LF;
-    echo $form->toHTML('Upload');
-    echo '</div>' . DOKU_LF;
-
-    echo '<p class="maxsize">';
-    printf($lang['maxuploadsize'], filesize_h(media_getuploadsize()));
-    echo ' <a class="allowedmime" href="#">' . $lang['allowedmime'] . '</a>';
-    echo ' <span>' . implode(', ', array_keys(getMimeTypes())) . '</span>';
-    echo '</p>' . DOKU_LF;
+    ManagerForms::showUpload($ns, $auth, $fullscreen);
 }
 
 /**
@@ -1130,17 +601,7 @@ function media_uploadform($ns, $auth, $fullscreen = false)
  */
 function media_getuploadsize()
 {
-    $okay = 0;
-
-    $post = php_to_byte(@ini_get('post_max_size'));
-    $suho = php_to_byte(@ini_get('suhosin.post.max_value_length'));
-    $upld = php_to_byte(@ini_get('upload_max_filesize'));
-
-    if ($post && ($post < $okay || $okay === 0)) $okay = $post;
-    if ($suho && ($suho < $okay || $okay == 0)) $okay = $suho;
-    if ($upld && ($upld < $okay || $okay == 0)) return $upld;
-
-    return $okay;
+    return ManagerForms::getUploadSize();
 }
 
 /**
@@ -1155,38 +616,7 @@ function media_getuploadsize()
  */
 function media_searchform($ns, $query = '', $fullscreen = false)
 {
-    global $lang;
-    global $INPUT;
-
-    // In popup mode the search reloads the whole page, so the parameters the
-    // opening editor or plugin relies on (edid, onselect - see media.js) have to
-    // be carried over in the action URL or they would be lost after a search.
-    $action = DOKU_BASE . 'lib/exe/mediamanager.php';
-    $keep = array_filter(['edid' => $INPUT->str('edid'), 'onselect' => $INPUT->str('onselect')]);
-    if ($keep) {
-        $action .= '?' . buildURLparams($keep, '&');
-    }
-
-    // The default HTML search form
-    $form = new Form([
-        'id'     => 'dw__mediasearch',
-        'action' => ($fullscreen)
-                    ? media_managerURL([], '&')
-                    : $action,
-    ]);
-    $form->addTagOpen('div')->addClass('no');
-    $form->setHiddenField('ns', $ns);
-    $form->setHiddenField($fullscreen ? 'mediado' : 'do', 'searchlist');
-
-    $form->addTagOpen('p');
-    $form->addTextInput('q', $lang['searchmedia'])
-            ->attr('title', sprintf($lang['searchmedia_in'], hsc($ns) . ':*'))
-            ->val($query);
-    $form->addHTML(' ');
-    $form->addButton('', $lang['btn_search'])->attr('type', 'submit');
-    $form->addTagClose('p');
-    $form->addTagClose('div');
-    echo $form->toHTML('SearchMedia');
+    ManagerForms::showSearch($ns, $query, $fullscreen);
 }
 
 /**
@@ -1198,54 +628,7 @@ function media_searchform($ns, $query = '', $fullscreen = false)
  */
 function media_nstree($ns)
 {
-    global $conf;
-    global $lang;
-
-    // currently selected namespace
-    $ns = cleanID($ns);
-    if (empty($ns)) {
-        global $ID;
-        $ns = (string)getNS($ID);
-    }
-
-    $ns_dir = utf8_encodeFN(str_replace(':', '/', $ns));
-
-    $data = [];
-    search($data, $conf['mediadir'], 'search_index', ['ns' => $ns_dir, 'nofiles' => true]);
-
-    // wrap a list with the root level around the other namespaces
-    array_unshift($data, ['level' => 0, 'id' => '', 'open' => 'true', 'label' => '[' . $lang['mediaroot'] . ']']);
-
-    // insert the current ns into the hierarchy if it isn't already part of it
-    $ns_parts = explode(':', $ns);
-    $tmp_ns = '';
-    $pos = 0;
-    $insert = false;
-    foreach ($ns_parts as $level => $part) {
-        if ($tmp_ns) {
-            $tmp_ns .= ':' . $part;
-        } else {
-            $tmp_ns = $part;
-        }
-
-        // find the namespace parts
-        while (array_key_exists($pos, $data) && $data[$pos]['id'] != $tmp_ns) {
-            if (
-                $pos >= count($data) ||
-                ($data[$pos]['level'] <= $level + 1 && Sort::strcmp($data[$pos]['id'], $tmp_ns) > 0)
-            ) {
-                $insert = true;
-                break;
-            }
-            ++$pos;
-        }
-        // insert namespace in hierarchy; if not found in above loop, append it to the end
-        if ($insert || $pos === count($data)) {
-            array_splice($data, $pos, 0, [['level' => $level + 1, 'id' => $tmp_ns, 'open' => 'true']]);
-        }
-    }
-
-    echo html_buildlist($data, 'idx', 'media_nstree_item', 'media_nstree_li');
+    NamespaceTree::show($ns);
 }
 
 /**
@@ -1260,19 +643,7 @@ function media_nstree($ns)
  */
 function media_nstree_item($item)
 {
-    global $INPUT;
-    $pos   = strrpos($item['id'], ':');
-    $label = substr($item['id'], $pos > 0 ? $pos + 1 : 0);
-    if (empty($item['label'])) $item['label'] = $label;
-
-    $ret  = '';
-    if ($INPUT->str('do') != 'media')
-    $ret .= '<a href="' . DOKU_BASE . 'lib/exe/mediamanager.php?ns=' . idfilter($item['id']) . '" class="idx_dir">';
-    else $ret .= '<a href="' . media_managerURL(['ns' => idfilter($item['id'], false), 'tab_files' => 'files'])
-        . '" class="idx_dir">';
-    $ret .= $item['label'];
-    $ret .= '</a>';
-    return $ret;
+    return NamespaceTree::getItem($item);
 }
 
 /**
@@ -1287,19 +658,7 @@ function media_nstree_item($item)
  */
 function media_nstree_li($item)
 {
-    $class = 'media level' . $item['level'];
-    if ($item['open']) {
-        $class .= ' open';
-        $img   = DOKU_BASE . 'lib/images/minus.gif';
-        $alt   = '−';
-    } else {
-        $class .= ' closed';
-        $img   = DOKU_BASE . 'lib/images/plus.gif';
-        $alt   = '+';
-    }
-    // TODO: only deliver an image if it actually has a subtree...
-    return '<li class="' . $class . '">' .
-        '<img src="' . $img . '" alt="' . $alt . '" />';
+    return NamespaceTree::getListItem($item);
 }
 
 /**
