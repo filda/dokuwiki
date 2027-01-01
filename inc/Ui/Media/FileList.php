@@ -9,6 +9,20 @@ use dokuwiki\Extension\Event;
  */
 class FileList
 {
+    public function __construct(
+        private readonly string $mediaDir,
+        private readonly ManagerForms $forms,
+        private readonly DisplaySettings $settings
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $conf;
+
+        return new self($conf['mediadir'], ManagerForms::fromRequest(), DisplaySettings::fromRequest());
+    }
+
     /**
      * List all files in a given Media namespace
      *
@@ -18,9 +32,8 @@ class FileList
      * @param bool        $fullscreenview
      * @param bool|string $sort           sorting order, false skips sorting
      */
-    public static function show($ns, $auth = null, $jump = '', $fullscreenview = false, $sort = false)
+    public function show($ns, $auth = null, $jump = '', $fullscreenview = false, $sort = false)
     {
-        global $conf;
         global $lang;
         $ns = cleanID($ns);
 
@@ -34,15 +47,15 @@ class FileList
             echo '<div class="nothing">' . $lang['nothingfound'] . '</div>' . NL;
         } else {
             if (!$fullscreenview) {
-                ManagerForms::showUpload($ns, $auth);
-                ManagerForms::showSearch($ns);
+                $this->forms->showUpload($ns, $auth);
+                $this->forms->showSearch($ns);
             }
 
             $dir = utf8_encodeFN(str_replace(':', '/', $ns));
             $data = [];
             search(
                 $data,
-                $conf['mediadir'],
+                $this->mediaDir,
                 'search_mediafiles',
                 ['showmsg' => true, 'depth' => 1],
                 $dir,
@@ -54,7 +67,7 @@ class FileList
                 echo '<div class="nothing">' . $lang['nothingfound'] . '</div>' . NL;
             } else {
                 if ($fullscreenview) {
-                    echo '<ul class="' . DisplaySettings::getListType() . '">';
+                    echo '<ul class="' . $this->settings->getListType() . '">';
                 }
                 foreach ($data as $item) {
                     if (!$fullscreenview) {
@@ -90,9 +103,8 @@ class FileList
      * @param bool $fullscreen
      * @param string $sort
      */
-    public static function search($query, $ns, $auth = null, $fullscreen = false, $sort = 'natural')
+    public function search($query, $ns, $auth = null, $fullscreen = false, $sort = 'natural')
     {
-        global $conf;
         global $lang;
 
         $ns = cleanID($ns);
@@ -115,7 +127,7 @@ class FileList
                 $pattern = '/' . $quoted . '/i';
                 search(
                     $evdata['data'],
-                    $conf['mediadir'],
+                    $this->mediaDir,
                     'search_mediafiles',
                     ['showmsg' => false, 'pattern' => $pattern],
                     $dir,
@@ -129,14 +141,14 @@ class FileList
 
         if (!$fullscreen) {
             echo '<h1 id="media__ns">' . sprintf($lang['searchmedia_in'], hsc($ns) . ':*') . '</h1>' . NL;
-            ManagerForms::showSearch($ns, $query);
+            $this->forms->showSearch($ns, $query);
         }
 
         if (!count($evdata['data'])) {
             echo '<div class="nothing">' . $lang['nothingfound'] . '</div>' . NL;
         } else {
             if ($fullscreen) {
-                echo '<ul class="' . DisplaySettings::getListType() . '">';
+                echo '<ul class="' . $this->settings->getListType() . '">';
             }
             foreach ($evdata['data'] as $item) {
                 if (!$fullscreen) {

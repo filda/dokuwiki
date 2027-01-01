@@ -97,7 +97,7 @@ function media_ispublic($id)
  */
 function media_metaform($id, $auth)
 {
-    return ManagerForms::showMeta($id, $auth);
+    return ManagerForms::fromRequest()->showMeta($id, $auth);
 }
 
 /**
@@ -299,7 +299,7 @@ function media_notify($id, $file, $mime, $old_rev = false, $current_rev = false)
  */
 function media_filelist($ns, $auth = null, $jump = '', $fullscreenview = false, $sort = false)
 {
-    FileList::show($ns, $auth, $jump, $fullscreenview, $sort);
+    FileList::fromRequest()->show($ns, $auth, $jump, $fullscreenview, $sort);
 }
 
 /**
@@ -313,7 +313,7 @@ function media_filelist($ns, $auth = null, $jump = '', $fullscreenview = false, 
 
 function media_tabs_files($selected_tab = '')
 {
-    TabLinks::showFiles($selected_tab);
+    TabLinks::fromRequest()->showFiles($selected_tab);
 }
 
 /**
@@ -325,7 +325,7 @@ function media_tabs_files($selected_tab = '')
  */
 function media_tabs_details($image, $selected_tab = '')
 {
-    TabLinks::showDetails($image, $selected_tab);
+    TabLinks::fromRequest()->showDetails($image, $selected_tab);
 }
 
 /**
@@ -335,7 +335,7 @@ function media_tabs_details($image, $selected_tab = '')
  */
 function media_tab_files_options()
 {
-    FileTabs::showOptions();
+    FileTabs::fromRequest()->showOptions();
 }
 
 /**
@@ -347,7 +347,7 @@ function media_tab_files_options()
  */
 function _media_get_sort_type()
 {
-    return DisplaySettings::getSortType();
+    return DisplaySettings::fromRequest()->getSortType();
 }
 
 /**
@@ -359,7 +359,7 @@ function _media_get_sort_type()
  */
 function _media_get_list_type()
 {
-    return DisplaySettings::getListType();
+    return DisplaySettings::fromRequest()->getListType();
 }
 
 /**
@@ -371,7 +371,7 @@ function _media_get_list_type()
  */
 function _media_get_display_param($param, $values)
 {
-    return DisplaySettings::getParam($param, $values);
+    return DisplaySettings::fromRequest()->getParam($param, $values);
 }
 
 /**
@@ -385,7 +385,7 @@ function _media_get_display_param($param, $values)
  */
 function media_tab_files($ns, $auth = null, $jump = '')
 {
-    FileTabs::showFiles($ns, $auth, $jump);
+    FileTabs::fromRequest()->showFiles($ns, $auth, $jump);
 }
 
 /**
@@ -399,7 +399,7 @@ function media_tab_files($ns, $auth = null, $jump = '')
  */
 function media_tab_upload($ns, $auth = null, $jump = '')
 {
-    FileTabs::showUpload($ns, $auth, $jump);
+    FileTabs::fromRequest()->showUpload($ns, $auth, $jump);
 }
 
 /**
@@ -412,7 +412,7 @@ function media_tab_upload($ns, $auth = null, $jump = '')
  */
 function media_tab_search($ns, $auth = null)
 {
-    FileTabs::showSearch($ns, $auth);
+    FileTabs::fromRequest()->showSearch($ns, $auth);
 }
 
 /**
@@ -427,7 +427,7 @@ function media_tab_search($ns, $auth = null)
  */
 function media_tab_view($image, $ns, $auth = null, $rev = '')
 {
-    DetailTabs::showView($image, $ns, $auth, $rev);
+    DetailTabs::fromRequest()->showView($image, $ns, $auth, $rev);
 }
 
 /**
@@ -441,7 +441,7 @@ function media_tab_view($image, $ns, $auth = null, $rev = '')
  */
 function media_tab_edit($image, $ns, $auth = null)
 {
-    DetailTabs::showEdit($image, $ns, $auth);
+    DetailTabs::fromRequest()->showEdit($image, $ns, $auth);
 }
 
 /**
@@ -455,7 +455,7 @@ function media_tab_edit($image, $ns, $auth = null)
  */
 function media_tab_history($image, $ns, $auth = null)
 {
-    DetailTabs::showHistory($image, $ns, $auth);
+    DetailTabs::fromRequest()->showHistory($image, $ns, $auth);
 }
 
 /**
@@ -469,7 +469,7 @@ function media_tab_history($image, $ns, $auth = null)
  */
 function media_preview_buttons($image, $auth, $rev = '')
 {
-    ManagerForms::showPreviewButtons($image, $auth, $rev);
+    ManagerForms::fromRequest()->showPreviewButtons($image, $auth, $rev);
 }
 
 /**
@@ -545,7 +545,7 @@ function media_restore($image, $rev)
  */
 function media_searchlist($query, $ns, $auth = null, $fullscreen = false, $sort = 'natural')
 {
-    FileList::search($query, $ns, $auth, $fullscreen, $sort);
+    FileList::fromRequest()->search($query, $ns, $auth, $fullscreen, $sort);
 }
 
 /**
@@ -573,7 +573,7 @@ function media_printicon($filename, $size = '')
  */
 function media_managerURL($params = false, $amp = '&amp;', $abs = false, $params_array = false)
 {
-    return ManagerUrl::get($params, $amp, $abs, $params_array);
+    return ManagerUrl::fromRequest()->get($params, $amp, $abs, $params_array);
 }
 
 /**
@@ -588,7 +588,7 @@ function media_managerURL($params = false, $amp = '&amp;', $abs = false, $params
  */
 function media_uploadform($ns, $auth, $fullscreen = false)
 {
-    ManagerForms::showUpload($ns, $auth, $fullscreen);
+    ManagerForms::fromRequest()->showUpload($ns, $auth, $fullscreen);
 }
 
 /**
@@ -616,7 +616,7 @@ function media_getuploadsize()
  */
 function media_searchform($ns, $query = '', $fullscreen = false)
 {
-    ManagerForms::showSearch($ns, $query, $fullscreen);
+    ManagerForms::fromRequest()->showSearch($ns, $query, $fullscreen);
 }
 
 /**
@@ -628,7 +628,7 @@ function media_searchform($ns, $query = '', $fullscreen = false)
  */
 function media_nstree($ns)
 {
-    NamespaceTree::show($ns);
+    NamespaceTree::fromRequest()->show($ns);
 }
 
 /**
@@ -643,7 +643,7 @@ function media_nstree($ns)
  */
 function media_nstree_item($item)
 {
-    return NamespaceTree::getItem($item);
+    return NamespaceTree::fromRequest()->getItem($item);
 }
 
 /**

@@ -4,12 +4,28 @@ namespace dokuwiki\Ui\Media;
 
 use JpegMeta;
 use dokuwiki\Form\Form;
+use dokuwiki\Input\Input;
 
 /**
  * Forms of the media manager
  */
 class ManagerForms
 {
+    public function __construct(
+        private readonly Input $input,
+        private readonly ManagerUrl $url,
+        private readonly bool $keepRevisions
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $INPUT, $conf;
+
+        return new self($INPUT, ManagerUrl::fromRequest(), (bool)$conf['mediarevisions']);
+    }
+
     /**
      * Display the form to edit image meta data
      *
@@ -20,7 +36,7 @@ class ManagerForms
      * @param int $auth permission level
      * @return bool
      */
-    public static function showMeta($id, $auth)
+    public function showMeta($id, $auth)
     {
         global $lang;
 
@@ -42,7 +58,7 @@ class ManagerForms
 
         // output
         $form = new Form([
-                'action' => ManagerUrl::get(['tab_details' => 'view'], '&'),
+                'action' => $this->url->get(['tab_details' => 'view'], '&'),
                 'class' => 'meta'
         ]);
         $form->addTagOpen('div')->addClass('no');
@@ -96,9 +112,9 @@ class ManagerForms
      * @param int        $auth  permission level
      * @param int|string $rev   revision timestamp, or empty string
      */
-    public static function showPreviewButtons($image, $auth, $rev = '')
+    public function showPreviewButtons($image, $auth, $rev = '')
     {
-        global $lang, $conf;
+        global $lang;
 
         echo '<ul class="actions">';
 
@@ -106,7 +122,7 @@ class ManagerForms
             // delete button
             $form = new Form([
                 'id' => 'mediamanager__btn_delete',
-                'action' => ManagerUrl::get(['delete' => $image], '&'),
+                'action' => $this->url->get(['delete' => $image], '&'),
             ]);
             $form->addTagOpen('div')->addClass('no');
             $form->addButton('', $lang['btn_delete'])->attr('type', 'submit');
@@ -116,12 +132,12 @@ class ManagerForms
             echo '</li>';
         }
 
-        $auth_ow = (($conf['mediarevisions']) ? AUTH_UPLOAD : AUTH_DELETE);
+        $auth_ow = (($this->keepRevisions) ? AUTH_UPLOAD : AUTH_DELETE);
         if ($auth >= $auth_ow && !$rev) {
             // upload new version button
             $form = new Form([
                 'id' => 'mediamanager__btn_update',
-                'action' => ManagerUrl::get(['image' => $image, 'mediado' => 'update'], '&'),
+                'action' => $this->url->get(['image' => $image, 'mediado' => 'update'], '&'),
             ]);
             $form->addTagOpen('div')->addClass('no');
             $form->addButton('', $lang['media_update'])->attr('type', 'submit');
@@ -131,11 +147,11 @@ class ManagerForms
             echo '</li>';
         }
 
-        if ($auth >= AUTH_UPLOAD && $rev && $conf['mediarevisions'] && file_exists(mediaFN($image, $rev))) {
+        if ($auth >= AUTH_UPLOAD && $rev && $this->keepRevisions && file_exists(mediaFN($image, $rev))) {
             // restore button
             $form = new Form([
                 'id' => 'mediamanager__btn_restore',
-                'action' => ManagerUrl::get(['image' => $image], '&'),
+                'action' => $this->url->get(['image' => $image], '&'),
             ]);
             $form->addTagOpen('div')->addClass('no');
             $form->setHiddenField('mediado', 'restore');
@@ -160,23 +176,21 @@ class ManagerForms
      * @param int    $auth permission level
      * @param bool  $fullscreen
      */
-    public static function showUpload($ns, $auth, $fullscreen = false)
+    public function showUpload($ns, $auth, $fullscreen = false)
     {
         global $lang;
-        global $conf;
-        global $INPUT;
 
         if ($auth < AUTH_UPLOAD) {
             echo '<div class="nothing">' . $lang['media_perm_upload'] . '</div>' . NL;
             return;
         }
-        $auth_ow = (($conf['mediarevisions']) ? AUTH_UPLOAD : AUTH_DELETE);
+        $auth_ow = (($this->keepRevisions) ? AUTH_UPLOAD : AUTH_DELETE);
 
         $update = false;
         $id = '';
-        if ($auth >= $auth_ow && $fullscreen && $INPUT->str('mediado') == 'update') {
+        if ($auth >= $auth_ow && $fullscreen && $this->input->str('mediado') == 'update') {
             $update = true;
-            $id = cleanID($INPUT->str('image'));
+            $id = cleanID($this->input->str('image'));
         }
 
         // The default HTML upload form
@@ -184,7 +198,7 @@ class ManagerForms
             'id' => 'dw__upload',
             'enctype' => 'multipart/form-data',
             'action' => ($fullscreen)
-                        ? ManagerUrl::get(['tab_files' => 'files', 'tab_details' => 'view'], '&')
+                        ? $this->url->get(['tab_files' => 'files', 'tab_details' => 'view'], '&')
                         : DOKU_BASE . 'lib/exe/mediamanager.php',
         ]);
         $form->addTagOpen('div')->addClass('no');
@@ -258,16 +272,15 @@ class ManagerForms
      * @param string $query
      * @param bool $fullscreen
      */
-    public static function showSearch($ns, $query = '', $fullscreen = false)
+    public function showSearch($ns, $query = '', $fullscreen = false)
     {
         global $lang;
-        global $INPUT;
 
         // In popup mode the search reloads the whole page, so the parameters the
         // opening editor or plugin relies on (edid, onselect - see media.js) have to
         // be carried over in the action URL or they would be lost after a search.
         $action = DOKU_BASE . 'lib/exe/mediamanager.php';
-        $keep = array_filter(['edid' => $INPUT->str('edid'), 'onselect' => $INPUT->str('onselect')]);
+        $keep = array_filter(['edid' => $this->input->str('edid'), 'onselect' => $this->input->str('onselect')]);
         if ($keep) {
             $action .= '?' . buildURLparams($keep, '&');
         }
@@ -276,7 +289,7 @@ class ManagerForms
         $form = new Form([
             'id'     => 'dw__mediasearch',
             'action' => ($fullscreen)
-                        ? ManagerUrl::get([], '&')
+                        ? $this->url->get([], '&')
                         : $action,
         ]);
         $form->addTagOpen('div')->addClass('no');

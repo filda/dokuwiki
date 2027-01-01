@@ -7,6 +7,17 @@ namespace dokuwiki\Ui\Media;
  */
 class TabLinks
 {
+    public function __construct(private readonly ManagerUrl $url, private readonly bool $keepRevisions)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $conf;
+
+        return new self(ManagerUrl::fromRequest(), (bool)$conf['mediarevisions']);
+    }
+
     /**
      * Prints tabs for files list actions
      *
@@ -15,7 +26,7 @@ class TabLinks
      *
      * @param string $selected_tab - opened tab
      */
-    public static function showFiles($selected_tab = '')
+    public function showFiles($selected_tab = '')
     {
         global $lang;
         $tabs = [];
@@ -27,7 +38,7 @@ class TabLinks
             ] as $tab => $caption
         ) {
             $tabs[$tab] = [
-                'href'    => ManagerUrl::get(['tab_files' => $tab], '&'),
+                'href'    => $this->url->get(['tab_files' => $tab], '&'),
                 'caption' => $lang[$caption]
             ];
         }
@@ -42,26 +53,26 @@ class TabLinks
      * @param string $image filename of the current image
      * @param string $selected_tab opened tab
      */
-    public static function showDetails($image, $selected_tab = '')
+    public function showDetails($image, $selected_tab = '')
     {
-        global $lang, $conf;
+        global $lang;
 
         $tabs = [];
         $tabs['view'] = [
-            'href'    => ManagerUrl::get(['tab_details' => 'view'], '&'),
+            'href'    => $this->url->get(['tab_details' => 'view'], '&'),
             'caption' => $lang['media_viewtab']
         ];
 
         [, $mime] = mimetype($image);
         if ($mime == 'image/jpeg' && file_exists(mediaFN($image))) {
             $tabs['edit'] = [
-                'href'    => ManagerUrl::get(['tab_details' => 'edit'], '&'),
+                'href'    => $this->url->get(['tab_details' => 'edit'], '&'),
                 'caption' => $lang['media_edittab']
             ];
         }
-        if ($conf['mediarevisions']) {
+        if ($this->keepRevisions) {
             $tabs['history'] = [
-                'href'    => ManagerUrl::get(['tab_details' => 'history'], '&'),
+                'href'    => $this->url->get(['tab_details' => 'history'], '&'),
                 'caption' => $lang['media_historytab']
             ];
         }
