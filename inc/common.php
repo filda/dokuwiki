@@ -7,26 +7,26 @@
  * @author     Andreas Gohr <andi@splitbrain.org>
  */
 
-use dokuwiki\PassHash;
-use dokuwiki\Draft;
-use dokuwiki\PrefCookie;
-use dokuwiki\Utf8\Clean;
-use dokuwiki\Utf8\PhpString;
-use dokuwiki\Utf8\Conversion;
 use dokuwiki\Cache\CacheRenderer;
 use dokuwiki\ChangeLog\PageChangeLog;
-use dokuwiki\File\PageFile;
-use dokuwiki\Subscriptions\PageSubscriptionSender;
-use dokuwiki\Subscriptions\SubscriberManager;
-use dokuwiki\Auth\User;
-use dokuwiki\Extension\AuthPlugin;
+use dokuwiki\Draft;
 use dokuwiki\Extension\Event;
+use dokuwiki\File\PageFile;
 use dokuwiki\Ip;
-use dokuwiki\MailUtils;
+use dokuwiki\Link\LicenseImage;
+use dokuwiki\Link\UrlBuilder;
+use dokuwiki\Link\UserLink;
+use dokuwiki\PassHash;
+use dokuwiki\PrefCookie;
 use dokuwiki\Search\MetadataSearch;
 use dokuwiki\Session;
-
-use function PHP81_BC\strftime;
+use dokuwiki\Subscriptions\PageSubscriptionSender;
+use dokuwiki\Subscriptions\SubscriberManager;
+use dokuwiki\Text\ByteSize;
+use dokuwiki\Text\DateFormat;
+use dokuwiki\Text\Markup;
+use dokuwiki\Text\Strings;
+use dokuwiki\Utf8\PhpString;
 
 /**
  * Wrapper around htmlspecialchars()
@@ -39,7 +39,7 @@ use function PHP81_BC\strftime;
  */
 function hsc($string)
 {
-    return htmlspecialchars($string, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
+    return Strings::escape($string);
 }
 
 /**
@@ -59,7 +59,7 @@ function hsc($string)
  */
 function sexplode($separator, $string, $limit, $default = null)
 {
-    return array_pad(explode($separator, $string, $limit), $limit, $default);
+    return Strings::explode($separator, $string, $limit, $default);
 }
 
 /**
@@ -81,12 +81,7 @@ function sexplode($separator, $string, $limit, $default = null)
  */
 function blank(&$in, $trim = false)
 {
-    if (is_null($in)) return true;
-    if (is_array($in)) return $in === [];
-    if ($in === "\0") return true;
-    if ($trim && trim($in) === '') return true;
-    if ((string) $in !== '') return false;
-    return empty($in);
+    return Strings::isBlank($in, $trim);
 }
 
 /**
@@ -99,7 +94,7 @@ function blank(&$in, $trim = false)
  */
 function stripctl($string)
 {
-    return preg_replace('/[\x00-\x1F]+/s', '', $string);
+    return Strings::stripControl($string);
 }
 
 /**
@@ -360,7 +355,7 @@ function mediainfo()
  */
 function buildURLparams($params, $sep = '&amp;')
 {
-    return http_build_query($params, '', $sep, PHP_QUERY_RFC3986);
+    return UrlBuilder::buildParameters($params, $sep);
 }
 
 /**
@@ -376,19 +371,7 @@ function buildURLparams($params, $sep = '&amp;')
  */
 function buildAttributes($params, $skipEmptyStrings = false)
 {
-    $url = '';
-    $white = false;
-    foreach ($params as $key => $val) {
-        if ($key[0] == '_') continue;
-        if ($val === '' && $skipEmptyStrings) continue;
-        if ($white) $url .= ' ';
-
-        $url .= $key . '="';
-        $url .= hsc($val);
-        $url .= '"';
-        $white = true;
-    }
-    return $url;
+    return Markup::buildAttributes($params, $skipEmptyStrings);
 }
 
 /**
@@ -464,28 +447,7 @@ function breadcrumbs()
  */
 function idfilter($id, $ue = true)
 {
-    global $conf;
-    /* @var Input $INPUT */
-    global $INPUT;
-
-    $id = (string)$id;
-
-    if ($conf['useslash'] && $conf['userewrite']) {
-        $id = strtr($id, ':', '/');
-    } elseif (
-        str_starts_with(strtoupper(PHP_OS), 'WIN') &&
-        $conf['userewrite'] &&
-        !str_contains($INPUT->server->str('SERVER_SOFTWARE'), 'Microsoft-IIS')
-    ) {
-        $id = strtr($id, ':', ';');
-    }
-    if ($ue) {
-        $id = rawurlencode($id);
-        $id = str_replace('%3A', ':', $id); //keep as colon
-        $id = str_replace('%3B', ';', $id); //keep as semicolon
-        $id = str_replace('%2F', '/', $id); //keep as slash
-    }
-    return $id;
+    return UrlBuilder::encodeId($id, $ue);
 }
 
 /**
@@ -503,41 +465,7 @@ function idfilter($id, $ue = true)
  */
 function wl($id = '', $urlParameters = '', $absolute = false, $separator = '&amp;')
 {
-    global $conf;
-    if (is_array($urlParameters)) {
-        if (isset($urlParameters['rev']) && !$urlParameters['rev']) unset($urlParameters['rev']);
-        if (isset($urlParameters['at']) && $conf['date_at_format']) {
-            $urlParameters['at'] = date($conf['date_at_format'], $urlParameters['at']);
-        }
-        $urlParameters = buildURLparams($urlParameters, $separator);
-    } else {
-        $urlParameters = str_replace(',', $separator, $urlParameters);
-    }
-    if ($id === '') {
-        $id = $conf['start'];
-    }
-    $id = idfilter($id);
-    if ($absolute) {
-        $xlink = DOKU_URL;
-    } else {
-        $xlink = DOKU_BASE;
-    }
-
-    if ($conf['userewrite'] == 2) {
-        $xlink .= DOKU_SCRIPT . '/' . $id;
-        if ($urlParameters) $xlink .= '?' . $urlParameters;
-    } elseif ($conf['userewrite']) {
-        $xlink .= $id;
-        if ($urlParameters) $xlink .= '?' . $urlParameters;
-    } elseif ($id !== '') {
-        $xlink .= DOKU_SCRIPT . '?id=' . $id;
-        if ($urlParameters) $xlink .= $separator . $urlParameters;
-    } else {
-        $xlink .= DOKU_SCRIPT;
-        if ($urlParameters) $xlink .= '?' . $urlParameters;
-    }
-
-    return $xlink;
+    return UrlBuilder::getPageUrl($id, $urlParameters, $absolute, $separator);
 }
 
 /**
@@ -555,33 +483,7 @@ function wl($id = '', $urlParameters = '', $absolute = false, $separator = '&amp
  */
 function exportlink($id = '', $format = 'raw', $urlParameters = '', $abs = false, $sep = '&amp;')
 {
-    global $conf;
-    if (is_array($urlParameters)) {
-        $urlParameters = buildURLparams($urlParameters, $sep);
-    } else {
-        $urlParameters = str_replace(',', $sep, $urlParameters);
-    }
-
-    $format = rawurlencode($format);
-    $id = idfilter($id);
-    if ($abs) {
-        $xlink = DOKU_URL;
-    } else {
-        $xlink = DOKU_BASE;
-    }
-
-    if ($conf['userewrite'] == 2) {
-        $xlink .= DOKU_SCRIPT . '/' . $id . '?do=export_' . $format;
-        if ($urlParameters) $xlink .= $sep . $urlParameters;
-    } elseif ($conf['userewrite'] == 1) {
-        $xlink .= '_export/' . $format . '/' . $id;
-        if ($urlParameters) $xlink .= '?' . $urlParameters;
-    } else {
-        $xlink .= DOKU_SCRIPT . '?do=export_' . $format . $sep . 'id=' . $id;
-        if ($urlParameters) $xlink .= $sep . $urlParameters;
-    }
-
-    return $xlink;
+    return UrlBuilder::getExportUrl($id, $format, $urlParameters, $abs, $sep);
 }
 
 /**
@@ -601,82 +503,7 @@ function exportlink($id = '', $format = 'raw', $urlParameters = '', $abs = false
  */
 function ml($id = '', $more = '', $direct = true, $sep = '&amp;', $abs = false)
 {
-    global $conf;
-    $isexternalimage = media_isexternal($id);
-    if (!$isexternalimage) {
-        $id = cleanID($id);
-    }
-
-    if (is_array($more)) {
-        // add token for resized images
-        $w = $more['w'] ?? null;
-        $h = $more['h'] ?? null;
-        if ($w || $h || $isexternalimage) {
-            $more['tok'] = media_get_token($id, $w, $h);
-        }
-        // strip defaults for shorter URLs
-        if (isset($more['cache']) && $more['cache'] == 'cache') unset($more['cache']);
-        if (empty($more['w'])) unset($more['w']);
-        if (empty($more['h'])) unset($more['h']);
-        if (isset($more['id']) && $direct) unset($more['id']);
-        if (isset($more['rev']) && !$more['rev']) unset($more['rev']);
-        $more = buildURLparams($more, $sep);
-    } else {
-        $matches = [];
-        if (preg_match_all('/\b(w|h)=(\d*)\b/', $more, $matches, PREG_SET_ORDER) || $isexternalimage) {
-            $resize = ['w' => 0, 'h' => 0];
-            foreach ($matches as $match) {
-                $resize[$match[1]] = $match[2];
-            }
-            $more .= $more === '' ? '' : $sep;
-            $more .= 'tok=' . media_get_token($id, $resize['w'], $resize['h']);
-        }
-        $more = str_replace('cache=cache', '', $more); //skip default
-        $more = str_replace(',,', ',', $more);
-        $more = str_replace(',', $sep, $more);
-    }
-
-    if ($abs) {
-        $xlink = DOKU_URL;
-    } else {
-        $xlink = DOKU_BASE;
-    }
-
-    // external URLs are always direct without rewriting
-    if ($isexternalimage) {
-        $xlink .= 'lib/exe/fetch.php';
-        $xlink .= '?' . $more;
-        $xlink .= $sep . 'media=' . rawurlencode($id);
-        return $xlink;
-    }
-
-    $id = idfilter($id);
-
-    // decide on scriptname
-    if ($direct) {
-        if ($conf['userewrite'] == 1) {
-            $script = '_media';
-        } else {
-            $script = 'lib/exe/fetch.php';
-        }
-    } elseif ($conf['userewrite'] == 1) {
-        $script = '_detail';
-    } else {
-        $script = 'lib/exe/detail.php';
-    }
-
-    // build URL based on rewrite mode
-    if ($conf['userewrite']) {
-        $xlink .= $script . '/' . $id;
-        if ($more) $xlink .= '?' . $more;
-    } elseif ($more) {
-        $xlink .= $script . '?' . $more;
-        $xlink .= $sep . 'media=' . $id;
-    } else {
-        $xlink .= $script . '?media=' . $id;
-    }
-
-    return $xlink;
+    return UrlBuilder::getMediaUrl($id, $more, $direct, $sep, $abs);
 }
 
 /**
@@ -690,7 +517,7 @@ function ml($id = '', $more = '', $direct = true, $sep = '&amp;', $abs = false)
  */
 function script()
 {
-    return DOKU_BASE . DOKU_SCRIPT;
+    return UrlBuilder::getScript();
 }
 
 /**
@@ -849,8 +676,7 @@ function clientismobile()
  */
 function link_isinterwiki($link)
 {
-    if (preg_match('/^[a-zA-Z0-9\.]+>/u', $link)) return true;
-    return false;
+    return UrlBuilder::isInterwiki($link);
 }
 
 /**
@@ -982,14 +808,7 @@ function unlock($id)
  */
 function cleanText($text)
 {
-    $text = preg_replace("/(\015\012)|(\015)/", "\012", $text);
-
-    // if the text is not valid UTF-8 we simply assume latin1
-    // this won't break any worse than it breaks with the wrong encoding
-    // but might actually fix the problem in many cases
-    if (!Clean::isUtf8($text)) return Conversion::fromLatin1($text);
-
-    return $text;
+    return Strings::clean($text);
 }
 
 /**
@@ -1005,8 +824,7 @@ function cleanText($text)
  */
 function formText($text)
 {
-    $text = str_replace("\012", "\015\012", $text ?? '');
-    return htmlspecialchars($text);
+    return Strings::forForm($text);
 }
 
 /**
@@ -1375,16 +1193,7 @@ function getGoogleQuery()
  */
 function filesize_h($size, $dec = 1)
 {
-    $sizes = ['B', 'KB', 'MB', 'GB'];
-    $count = count($sizes);
-    $i = 0;
-
-    while ($size >= 1024 && ($i < $count - 1)) {
-        $size /= 1024;
-        $i++;
-    }
-
-    return round($size, $dec) . "\xC2\xA0" . $sizes[$i]; //non-breaking space
+    return ByteSize::format($size, $dec);
 }
 
 /**
@@ -1397,28 +1206,7 @@ function filesize_h($size, $dec = 1)
  */
 function datetime_h($dt)
 {
-    global $lang;
-
-    $ago = time() - $dt;
-    if ($ago > 24 * 60 * 60 * 30 * 12 * 2) {
-        return sprintf($lang['years'], round($ago / (24 * 60 * 60 * 30 * 12)));
-    }
-    if ($ago > 24 * 60 * 60 * 30 * 2) {
-        return sprintf($lang['months'], round($ago / (24 * 60 * 60 * 30)));
-    }
-    if ($ago > 24 * 60 * 60 * 7 * 2) {
-        return sprintf($lang['weeks'], round($ago / (24 * 60 * 60 * 7)));
-    }
-    if ($ago > 24 * 60 * 60 * 2) {
-        return sprintf($lang['days'], round($ago / (24 * 60 * 60)));
-    }
-    if ($ago > 60 * 60 * 2) {
-        return sprintf($lang['hours'], round($ago / (60 * 60)));
-    }
-    if ($ago > 60 * 2) {
-        return sprintf($lang['minutes'], round($ago / (60)));
-    }
-    return sprintf($lang['seconds'], $ago);
+    return DateFormat::getAge($dt);
 }
 
 /**
@@ -1436,14 +1224,7 @@ function datetime_h($dt)
  */
 function dformat($dt = null, $format = '')
 {
-    global $conf;
-
-    if (is_null($dt)) $dt = time();
-    $dt = (int)$dt;
-    if (!$format) $format = $conf['dformat'];
-
-    $format = str_replace('%f', datetime_h($dt), $format);
-    return strftime($format, $dt);
+    return DateFormat::format($dt, $format);
 }
 
 /**
@@ -1457,11 +1238,7 @@ function dformat($dt = null, $format = '')
  */
 function date_iso8601($int_date)
 {
-    $date_mod = date('Y-m-d\TH:i:s', $int_date);
-    $pre_timezone = date('O', $int_date);
-    $time_zone = substr($pre_timezone, 0, 3) . ":" . substr($pre_timezone, 3, 2);
-    $date_mod .= $time_zone;
-    return $date_mod;
+    return DateFormat::toIso8601($int_date);
 }
 
 /**
@@ -1475,7 +1252,7 @@ function date_iso8601($int_date)
  */
 function unslash($string, $char = "'")
 {
-    return str_replace('\\' . $char, $char, $string);
+    return Strings::unslash($string, $char);
 }
 
 /**
@@ -1491,13 +1268,7 @@ function unslash($string, $char = "'")
  */
 function php_to_byte($value)
 {
-    $ret = match (strtoupper(substr($value, -1))) {
-        'G' => (int)substr($value, 0, -1) * 1024 * 1024 * 1024,
-        'M' => (int)substr($value, 0, -1) * 1024 * 1024,
-        'K' => (int)substr($value, 0, -1) * 1024,
-        default => (int)$value,
-    };
-    return $ret;
+    return ByteSize::parse($value);
 }
 
 /**
@@ -1508,7 +1279,7 @@ function php_to_byte($value)
  */
 function preg_quote_cb($string)
 {
-    return preg_quote($string, '/');
+    return Strings::quotePattern($string);
 }
 
 /**
@@ -1528,15 +1299,7 @@ function preg_quote_cb($string)
  */
 function shorten($keep, $short, $max, $min = 9, $char = '…')
 {
-    $max -= PhpString::strlen($keep);
-    if ($max < $min) return $keep;
-    $len = PhpString::strlen($short);
-    if ($len <= $max) return $keep . $short;
-    $half = floor($max / 2);
-    return $keep .
-        PhpString::substr($short, 0, $half - 1) .
-        $char .
-        PhpString::substr($short, $len - $half);
+    return Strings::shorten($keep, $short, $max, $min, $char);
 }
 
 /**
@@ -1551,7 +1314,7 @@ function shorten($keep, $short, $max, $min = 9, $char = '…')
  */
 function editorinfo($username, $textonly = false)
 {
-    return userlink($username, $textonly);
+    return UserLink::getEditor($username, $textonly);
 }
 
 /**
@@ -1565,115 +1328,7 @@ function editorinfo($username, $textonly = false)
  */
 function userlink($username = null, $textonly = false)
 {
-    global $conf, $INFO;
-    /** @var AuthPlugin $auth */
-    global $auth;
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    // prepare initial event data
-    $data = [
-        'username' => $username, // the unique user name
-        'name' => '',
-        'link' => [
-            //setting 'link' to false disables linking
-            'target' => '',
-            'pre' => '',
-            'suf' => '',
-            'style' => '',
-            'more' => '',
-            'url' => '',
-            'title' => '',
-            'class' => '',
-        ],
-        'userlink' => '', // formatted user name as will be returned
-        'textonly' => $textonly,
-    ];
-    if ($username === null) {
-        $data['username'] = $username = $INPUT->server->str('REMOTE_USER');
-        if ($textonly) {
-            $data['name'] = $INFO['userinfo']['name'] . ' (' . $INPUT->server->str('REMOTE_USER') . ')';
-        } else {
-            $data['name'] = '<bdi>' . hsc($INFO['userinfo']['name']) . '</bdi> ' .
-                '(<bdi>' . hsc($INPUT->server->str('REMOTE_USER')) . '</bdi>)';
-        }
-    }
-
-    $evt = new Event('COMMON_USER_LINK', $data);
-    if ($evt->advise_before(true)) {
-        if (empty($data['name'])) {
-            if ($auth instanceof AuthPlugin) {
-                $info = User::load($username);
-            }
-            if ($conf['showuseras'] != 'loginname' && isset($info)) {
-                switch ($conf['showuseras']) {
-                    case 'username':
-                    case 'username_link':
-                        $data['name'] = $textonly ? $info->getFullName() : hsc($info->getFullName());
-                        break;
-                    case 'email':
-                    case 'email_link':
-                        $data['name'] = MailUtils::obfuscate($info->getMail());
-                        break;
-                }
-            } else {
-                $data['name'] = $textonly ? $data['username'] : hsc($data['username']);
-            }
-        }
-
-        /** @var Doku_Renderer_xhtml $xhtml_renderer */
-        static $xhtml_renderer = null;
-
-        if (!$data['textonly'] && empty($data['link']['url'])) {
-            if (in_array($conf['showuseras'], ['email_link', 'username_link'])) {
-                if (!isset($info) && $auth instanceof AuthPlugin) {
-                    $info = User::load($username);
-                }
-                if (isset($info)) {
-                    if ($conf['showuseras'] == 'email_link') {
-                        $data['link']['url'] = 'mailto:' . MailUtils::obfuscateUrl($info->getMail());
-                    } else {
-                        if (is_null($xhtml_renderer)) {
-                            $xhtml_renderer = p_get_renderer('xhtml');
-                        }
-                        if ($xhtml_renderer->interwiki === []) {
-                            $xhtml_renderer->interwiki = getInterwiki();
-                        }
-                        $shortcut = 'user';
-                        $exists = null;
-                        $data['link']['url'] = $xhtml_renderer->_resolveInterWiki($shortcut, $username, $exists);
-                        $data['link']['class'] .= ' interwiki iw_user';
-                        if ($exists !== null) {
-                            if ($exists) {
-                                $data['link']['class'] .= ' wikilink1';
-                            } else {
-                                $data['link']['class'] .= ' wikilink2';
-                                $data['link']['rel'] = 'nofollow';
-                            }
-                        }
-                    }
-                } else {
-                    $data['textonly'] = true;
-                }
-            } else {
-                $data['textonly'] = true;
-            }
-        }
-
-        if ($data['textonly']) {
-            $data['userlink'] = $data['name'];
-        } else {
-            $data['link']['name'] = $data['name'];
-            if (is_null($xhtml_renderer)) {
-                $xhtml_renderer = p_get_renderer('xhtml');
-            }
-            $data['userlink'] = $xhtml_renderer->_formatLink($data['link']);
-        }
-    }
-    $evt->advise_after();
-    unset($evt);
-
-    return $data['userlink'];
+    return UserLink::get($username, $textonly);
 }
 
 /**
@@ -1687,20 +1342,7 @@ function userlink($username = null, $textonly = false)
  */
 function license_img($type)
 {
-    global $license;
-    global $conf;
-    if (!$conf['license']) return '';
-    if (!is_array($license[$conf['license']])) return '';
-    $try = [];
-    $try[] = 'lib/images/license/' . $type . '/' . $conf['license'] . '.png';
-    $try[] = 'lib/images/license/' . $type . '/' . $conf['license'] . '.gif';
-    if (str_starts_with($conf['license'], 'cc-')) {
-        $try[] = 'lib/images/license/' . $type . '/cc.png';
-    }
-    foreach ($try as $src) {
-        if (file_exists(DOKU_INC . $src)) return $src;
-    }
-    return '';
+    return LicenseImage::getPath($type);
 }
 
 /**
@@ -1831,7 +1473,7 @@ function set_doku_pref($pref, $val)
  */
 function stripsourcemaps(&$text)
 {
-    $text = preg_replace('/^(\/\/|\/\*)[@#]\s+sourceMappingURL=.*?(\*\/)?$/im', '\\1\\2', $text);
+    Markup::stripSourceMaps($text);
 }
 
 /**
@@ -1849,19 +1491,7 @@ function stripsourcemaps(&$text)
  */
 function inlineSVG($file, $maxsize = 2048)
 {
-    $file = trim($file);
-    if ($file === '') return false;
-    if (!file_exists($file)) return false;
-    if (filesize($file) > $maxsize) return false;
-    if (!is_readable($file)) return false;
-    $content = file_get_contents($file);
-    $content = preg_replace('/<!--.*?(-->)/s', '', $content); // comments
-    $content = preg_replace('/<\?xml .*?\?>/i', '', $content); // xml header
-    $content = preg_replace('/<!DOCTYPE .*?>/i', '', $content); // doc type
-    $content = preg_replace('/>\s+</s', '><', $content); // newlines between tags
-    $content = trim($content);
-    if (!str_starts_with($content, '<svg ')) return false;
-    return $content;
+    return Markup::inlineSvg($file, $maxsize);
 }
 
 //Setup VIM: ex: et ts=2 :
