@@ -10,6 +10,18 @@ use dokuwiki\Session;
  */
 class PageLock
 {
+    public function __construct(private readonly string $user, private readonly int $lockTime)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $INPUT;
+
+        return new self($INPUT->server->str('REMOTE_USER'), (int)$conf['locktime']);
+    }
+
     /**
      * Checks if a given page is currently locked.
      *
@@ -20,19 +32,15 @@ class PageLock
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function getOwner($id)
+    public function getOwner($id)
     {
-        global $conf;
-        /* @var Input $INPUT */
-        global $INPUT;
-
         $lock = wikiLockFN($id);
 
         //no lockfile
         if (!file_exists($lock)) return false;
 
         //lockfile expired
-        if ((time() - filemtime($lock)) > $conf['locktime']) {
+        if ((time() - filemtime($lock)) > $this->lockTime) {
             @unlink($lock);
             return false;
         }
@@ -40,7 +48,7 @@ class PageLock
         //my own lock
         [$ip, $session] = sexplode("\n", io_readFile($lock), 2);
         $sessionId = Session::getInstance()->id();
-        if ($ip == $INPUT->server->str('REMOTE_USER') || ($sessionId && $session === $sessionId)) {
+        if ($ip == $this->user || ($sessionId && $session === $sessionId)) {
             return false;
         }
 
@@ -54,19 +62,15 @@ class PageLock
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function lock($id)
+    public function lock($id)
     {
-        global $conf;
-        /* @var Input $INPUT */
-        global $INPUT;
-
-        if ($conf['locktime'] == 0) {
+        if ($this->lockTime == 0) {
             return;
         }
 
         $lock = wikiLockFN($id);
-        if ($INPUT->server->str('REMOTE_USER')) {
-            io_saveFile($lock, $INPUT->server->str('REMOTE_USER'));
+        if ($this->user) {
+            io_saveFile($lock, $this->user);
         } else {
             // the lock stores the session ID, the stored value makes sure that the anonymous editor has a session
             $session = Session::getInstance();
@@ -83,15 +87,12 @@ class PageLock
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function unlock($id)
+    public function unlock($id)
     {
-        /* @var Input $INPUT */
-        global $INPUT;
-
         $lock = wikiLockFN($id);
         if (file_exists($lock)) {
             @[$ip, $session] = explode("\n", io_readFile($lock));
-            if ($ip == $INPUT->server->str('REMOTE_USER') || $session == Session::getInstance()->id()) {
+            if ($ip == $this->user || $session == Session::getInstance()->id()) {
                 @unlink($lock);
                 return true;
             }

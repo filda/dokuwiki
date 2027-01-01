@@ -9,6 +9,18 @@ use dokuwiki\Input\Input;
  */
 class UserInfo
 {
+    public function __construct(private readonly Input $input, private readonly mixed $user)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $USERINFO, $INPUT;
+
+        return new self($INPUT, $USERINFO);
+    }
+
     /**
      * Determine basic information for a request of $id
      *
@@ -20,20 +32,16 @@ class UserInfo
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function get($id, $htmlClient = true)
+    public function get($id, $htmlClient = true)
     {
-        global $USERINFO;
-        /* @var Input $INPUT */
-        global $INPUT;
-
         // set info about manager/admin status.
         $info = [];
         $info['isadmin'] = false;
         $info['ismanager'] = false;
-        if ($INPUT->server->has('REMOTE_USER')) {
-            $info['userinfo'] = $USERINFO;
+        if ($this->input->server->has('REMOTE_USER')) {
+            $info['userinfo'] = $this->user;
             $info['perm'] = auth_quickaclcheck($id);
-            $info['client'] = $INPUT->server->str('REMOTE_USER');
+            $info['client'] = $this->input->server->str('REMOTE_USER');
 
             if ($info['perm'] == AUTH_ADMIN) {
                 $info['isadmin'] = true;
@@ -44,7 +52,7 @@ class UserInfo
 
             // if some outside auth were used only REMOTE_USER is set
             if (empty($info['userinfo']['name'])) {
-                $info['userinfo']['name'] = $INPUT->server->str('REMOTE_USER');
+                $info['userinfo']['name'] = $this->input->server->str('REMOTE_USER');
             }
         } else {
             $info['perm'] = auth_aclcheck($id, '', null);

@@ -12,6 +12,17 @@ use dokuwiki\Subscriptions\SubscriberManager;
  */
 class PageInfo
 {
+    public function __construct(private readonly UserInfo $user, private readonly string $page)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $ID;
+
+        return new self(UserInfo::fromRequest(), (string)$ID);
+    }
+
     /**
      * Return info about the current document as associative
      * array.
@@ -21,25 +32,24 @@ class PageInfo
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function get()
+    public function get()
     {
-        global $ID;
         global $REV;
         global $RANGE;
         global $lang;
 
-        $info = UserInfo::get($ID);
+        $info = $this->user->get($this->page);
 
         // include ID & REV not redundant, as some parts of DokuWiki may temporarily change $ID, e.g. p_wiki_xhtml
         // FIXME ... perhaps it would be better to ensure the temporary changes weren't necessary
-        $info['id'] = $ID;
+        $info['id'] = $this->page;
         $info['rev'] = $REV;
 
         $subManager = new SubscriberManager();
         $info['subscribed'] = $subManager->userSubscription();
 
-        $info['locked'] = PageLock::getOwner($ID);
-        $info['filepath'] = wikiFN($ID);
+        $info['locked'] = PageLock::fromRequest()->getOwner($this->page);
+        $info['filepath'] = wikiFN($this->page);
         $info['exists'] = file_exists($info['filepath']);
         $info['currentrev'] = @filemtime($info['filepath']);
 
@@ -54,7 +64,7 @@ class PageInfo
                 msg($lang['nosecedit'], 0);
             } else {
                 //really use old revision
-                $info['filepath'] = wikiFN($ID, $REV);
+                $info['filepath'] = wikiFN($this->page, $REV);
                 $info['exists'] = file_exists($info['filepath']);
             }
         }
@@ -68,10 +78,10 @@ class PageInfo
         $info['lastmod'] = @filemtime($info['filepath']);
 
         //load page meta data
-        $info['meta'] = p_get_metadata($ID);
+        $info['meta'] = p_get_metadata($this->page);
 
         //who's the editor
-        $pagelog = new PageChangeLog($ID, 1024);
+        $pagelog = new PageChangeLog($this->page, 1024);
         if ($REV) {
             $revinfo = $pagelog->getRevisionInfo($REV);
         } elseif (!empty($info['meta']['last_change']) && is_array($info['meta']['last_change'])) {
@@ -81,7 +91,7 @@ class PageInfo
             // cache most recent changelog line in metadata if missing and still valid
             if ($revinfo !== false) {
                 $info['meta']['last_change'] = $revinfo;
-                p_set_metadata($ID, ['last_change' => $revinfo]);
+                p_set_metadata($this->page, ['last_change' => $revinfo]);
             }
         }
         //and check for an external edit
@@ -89,7 +99,7 @@ class PageInfo
             // cached changelog line no longer valid
             $revinfo = false;
             $info['meta']['last_change'] = $revinfo;
-            p_set_metadata($ID, ['last_change' => $revinfo]);
+            p_set_metadata($this->page, ['last_change' => $revinfo]);
         }
 
         if ($revinfo !== false) {
@@ -108,7 +118,7 @@ class PageInfo
         }
 
         // draft
-        $draft = new Draft($ID, $info['client']);
+        $draft = new Draft($this->page, $info['client']);
         if ($draft->isDraftAvailable()) {
             $info['draft'] = $draft->getDraftFilename();
         }

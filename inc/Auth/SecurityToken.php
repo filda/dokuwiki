@@ -11,6 +11,18 @@ use dokuwiki\Session;
  */
 class SecurityToken
 {
+    public function __construct(private readonly Input $input)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $INPUT;
+
+        return new self($INPUT);
+    }
+
     /**
      * Return a secret token to be used for CSRF attack prevention
      *
@@ -20,12 +32,9 @@ class SecurityToken
      *
      * @author  Andreas Gohr <andi@splitbrain.org>
      */
-    public static function get()
+    public function get()
     {
-        /** @var Input $INPUT */
-        global $INPUT;
-
-        $user = $INPUT->server->str('REMOTE_USER');
+        $user = $this->input->server->str('REMOTE_USER');
         $session = Session::getInstance()->id();
 
         // CSRF checks are only for logged in users - do not generate for anonymous
@@ -39,14 +48,12 @@ class SecurityToken
      * @param null|string $token security token or null to read it from request variable
      * @return bool success if the token matched
      */
-    public static function check($token = null)
+    public function check($token = null)
     {
-        /** @var Input $INPUT */
-        global $INPUT;
-        if (!$INPUT->server->str('REMOTE_USER')) return true; // no logged in user, no need for a check
+        if (!$this->input->server->str('REMOTE_USER')) return true; // no logged in user, no need for a check
 
-        if (is_null($token)) $token = $INPUT->str('sectok');
-        if (!hash_equals(self::get(), $token)) {
+        if (is_null($token)) $token = $this->input->str('sectok');
+        if (!hash_equals($this->get(), $token)) {
             msg('Security Token did not match. Possible CSRF attack.', -1);
             return false;
         }
@@ -61,9 +68,9 @@ class SecurityToken
      * @author  Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function showField($print = true)
+    public function showField($print = true)
     {
-        $ret = '<div class="no"><input type="hidden" name="sectok" value="' . self::get() . '" /></div>' . "\n";
+        $ret = '<div class="no"><input type="hidden" name="sectok" value="' . $this->get() . '" /></div>' . "\n";
         if ($print) echo $ret;
         return $ret;
     }

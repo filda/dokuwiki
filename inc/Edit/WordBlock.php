@@ -11,6 +11,30 @@ use dokuwiki\Input\Input;
 class WordBlock
 {
     /**
+     * @param array<string, mixed>|null $userInfo
+     */
+    public function __construct(
+        private readonly bool $enabled,
+        private readonly string $editedText,
+        private readonly Input $input,
+        private readonly ?array $userInfo
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $TEXT, $PRE, $SUF, $SUM, $conf, $INFO, $INPUT;
+
+        return new self(
+            (bool)$conf['usewordblock'],
+            "$PRE $TEXT $SUF $SUM",
+            $INPUT,
+            $INFO['userinfo'] ?? null
+        );
+    }
+
+    /**
      * Spamcheck against wordlist
      *
      * Checks the wikitext against a list of blocked expressions
@@ -35,20 +59,11 @@ class WordBlock
      * @author Michael Klier <chi@chimeric.de>
      *
      */
-    public static function isBlocked($text = '')
+    public function isBlocked($text = '')
     {
-        global $TEXT;
-        global $PRE;
-        global $SUF;
-        global $SUM;
-        global $conf;
-        global $INFO;
-        /* @var Input $INPUT */
-        global $INPUT;
+        if (!$this->enabled) return false;
 
-        if (!$conf['usewordblock']) return false;
-
-        if (!$text) $text = "$PRE $TEXT $SUF $SUM";
+        if (!$text) $text = $this->editedText;
 
         // we prepare the text a tiny bit to prevent spammers circumventing URL checks
         // phpcs:disable Generic.Files.LineLength.TooLong
@@ -77,11 +92,11 @@ class WordBlock
                 // prepare event data
                 $data = [];
                 $data['matches'] = $matches;
-                $data['userinfo']['ip'] = $INPUT->server->str('REMOTE_ADDR');
-                if ($INPUT->server->str('REMOTE_USER')) {
-                    $data['userinfo']['user'] = $INPUT->server->str('REMOTE_USER');
-                    $data['userinfo']['name'] = $INFO['userinfo']['name'];
-                    $data['userinfo']['mail'] = $INFO['userinfo']['mail'];
+                $data['userinfo']['ip'] = $this->input->server->str('REMOTE_ADDR');
+                if ($this->input->server->str('REMOTE_USER')) {
+                    $data['userinfo']['user'] = $this->input->server->str('REMOTE_USER');
+                    $data['userinfo']['name'] = $this->userInfo['name'];
+                    $data['userinfo']['mail'] = $this->userInfo['mail'];
                 }
                 $callback = static fn() => true;
                 return Event::createAndTrigger('COMMON_WORDBLOCK_BLOCKED', $data, $callback, true);

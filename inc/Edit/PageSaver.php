@@ -32,8 +32,8 @@ class PageSaver
 
         // send notify mails
         ['oldRevision' => $rev, 'newRevision' => $new_rev, 'summary' => $summary] = $data;
-        PageNotification::send($id, 'admin', $rev, $summary, $minor, $new_rev);
-        PageNotification::send($id, 'subscribers', $rev, $summary, $minor, $new_rev);
+        PageNotification::fromRequest()->send($id, 'admin', $rev, $summary, $minor, $new_rev);
+        PageNotification::fromRequest()->send($id, 'subscribers', $rev, $summary, $minor, $new_rev);
 
         // if useheading is enabled, purge the cache of all linking pages
         if (useHeading('content')) {
