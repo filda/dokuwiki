@@ -9,6 +9,26 @@ use dokuwiki\File\PageResolver;
  */
 class Navigation
 {
+    public function __construct(
+        private readonly bool $trace,
+        private readonly bool $hierarchy,
+        private readonly string $startPage,
+        private readonly string $page
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $conf, $ID;
+
+        return new self(
+            (bool)$conf['breadcrumbs'],
+            (bool)$conf['youarehere'],
+            $conf['start'],
+            (string)$ID
+        );
+    }
+
     /**
      * Print the breadcrumbs trace
      *
@@ -18,13 +38,12 @@ class Navigation
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function showTrace($sep = null, $return = false)
+    public function showTrace($sep = null, $return = false)
     {
         global $lang;
-        global $conf;
 
         //check if enabled
-        if (!$conf['breadcrumbs']) return false;
+        if (!$this->trace) return false;
 
         //set default
         if (is_null($sep)) $sep = '•';
@@ -67,34 +86,32 @@ class Navigation
      * @author Nigel McNie <oracle.shinoda@gmail.com>
      * @author Sean Coates <sean@caedmon.net>
      */
-    public static function showHierarchy($sep = null, $return = false)
+    public function showHierarchy($sep = null, $return = false)
     {
-        global $conf;
-        global $ID;
         global $lang;
 
         // check if enabled
-        if (!$conf['youarehere']) return false;
+        if (!$this->hierarchy) return false;
 
         //set default
         if (is_null($sep)) $sep = ' » ';
 
         $out = '';
 
-        $parts = explode(':', $ID);
+        $parts = explode(':', $this->page);
         $count = count($parts);
 
         $out .= '<span class="bchead">' . $lang['youarehere'] . ' </span>';
 
         // always print the startpage
-        $out .= '<span class="home">' . PageLinks::showPage(':' . $conf['start'], null, true) . '</span>';
+        $out .= '<span class="home">' . PageLinks::showPage(':' . $this->startPage, null, true) . '</span>';
 
         // print intermediate namespace links
         $part = '';
         for ($i = 0; $i < $count - 1; $i++) {
             $part .= $parts[$i] . ':';
             $page = $part;
-            if ($page == $conf['start']) continue; // Skip startpage
+            if ($page == $this->startPage) continue; // Skip startpage
 
             // output
             $out .= $sep . PageLinks::showPage($page, null, true);
@@ -110,7 +127,7 @@ class Navigation
             }
         }
         $page = $part . $parts[$i];
-        if ($page == $conf['start']) {
+        if ($page == $this->startPage) {
             if ($return) return $out;
             echo $out;
             return true;

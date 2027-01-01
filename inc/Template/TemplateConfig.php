@@ -48,7 +48,7 @@ class TemplateConfig
     public static function load()
     {
 
-        $file = TemplatePaths::getDirectory() . '/conf/default.php';
+        $file = TemplatePaths::fromConfig()->getDirectory() . '/conf/default.php';
         $conf = [];
 
         if (!file_exists($file)) return false;

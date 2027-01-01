@@ -11381,14 +11381,140 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Template/HeadTags.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Offset \'exists\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'filepath\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'lastmod\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'rev\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$dt of function dformat expects int\\|null, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$file of function utf8_decodeFN expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$username of function editorinfo expects string\\|null, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$timestamp of function date expects int\\|null, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Use of constant DATE_ISO8601 is deprecated\\.$#',
 	'identifier' => 'constant.deprecated',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Template/PageDetails.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Binary operation "\\-" between int\\<1, max\\> and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'var NS\\=\\\\\'\' and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between literal\\-string&non\\-falsy\\-string and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'subject\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Constant DOKU_URL not found\\.$#',
 	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'exists\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'writable\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function exportlink expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function isHiddenPage expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function wl expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function rawurlencode expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$array of function implode expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/PageHead.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Template/PageHead.php',
 ];
@@ -11473,6 +11599,12 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
 	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/SearchForm.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$value of method dokuwiki\\\\Form\\\\Form\\:\\:setHiddenField\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Template/SearchForm.php',
 ];

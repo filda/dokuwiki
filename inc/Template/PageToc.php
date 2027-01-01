@@ -10,6 +10,28 @@ use dokuwiki\Extension\Event;
  */
 class PageToc
 {
+    public function __construct(
+        private readonly string $page,
+        private readonly string $action,
+        private readonly mixed $revision,
+        private readonly bool $exists,
+        private readonly int $minHeads
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $ACT, $ID, $REV, $INFO, $conf;
+
+        return new self(
+            (string)$ID,
+            (string)$ACT,
+            $REV,
+            !empty($INFO['exists']),
+            (int)$conf['tocminheads']
+        );
+    }
+
     /**
      * Places the TOC where the function is called
      *
@@ -21,28 +43,26 @@ class PageToc
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show($return = false)
+    public function show($return = false)
     {
         global $TOC;
-        global $ACT;
-        global $ID;
-        global $REV;
-        global $INFO;
-        global $conf;
         $toc = [];
 
         if (is_array($TOC)) {
             // if a TOC was prepared in global scope, always use it
             $toc = $TOC;
-        } elseif (($ACT == 'show' || str_starts_with($ACT, 'export')) && !$REV && $INFO['exists']) {
+        } elseif (
+            ($this->action == 'show' || str_starts_with($this->action, 'export')) &&
+            !$this->revision && $this->exists
+        ) {
             // get TOC from metadata, render if neccessary
-            $meta = p_get_metadata($ID, '', METADATA_RENDER_USING_CACHE);
+            $meta = p_get_metadata($this->page, '', METADATA_RENDER_USING_CACHE);
             $tocok = $meta['internal']['toc'] ?? true;
             $toc = $meta['description']['tableofcontents'] ?? null;
-            if (!$tocok || !is_array($toc) || !$conf['tocminheads'] || count($toc) < $conf['tocminheads']) {
+            if (!$tocok || !is_array($toc) || !$this->minHeads || count($toc) < $this->minHeads) {
                 $toc = [];
             }
-        } elseif ($ACT == 'admin') {
+        } elseif ($this->action == 'admin') {
             // try to load admin plugin TOC
             /** @var AdminPlugin $plugin */
             if ($plugin = plugin_getRequestAdminPlugin()) {

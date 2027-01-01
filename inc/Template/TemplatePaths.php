@@ -7,6 +7,17 @@ namespace dokuwiki\Template;
  */
 class TemplatePaths
 {
+    public function __construct(private readonly string $template)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self($conf['template']);
+    }
+
     /**
      * Access a template file
      *
@@ -18,12 +29,10 @@ class TemplatePaths
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function getFile($file)
+    public function getFile($file)
     {
-        global $conf;
-
-        if (@is_readable(DOKU_INC . 'lib/tpl/' . $conf['template'] . '/' . $file))
-            return DOKU_INC . 'lib/tpl/' . $conf['template'] . '/' . $file;
+        if (@is_readable(DOKU_INC . 'lib/tpl/' . $this->template . '/' . $file))
+            return DOKU_INC . 'lib/tpl/' . $this->template . '/' . $file;
 
         return DOKU_INC . 'lib/tpl/dokuwiki/' . $file;
     }
@@ -38,10 +47,9 @@ class TemplatePaths
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function getDirectory($tpl = '')
+    public function getDirectory($tpl = '')
     {
-        global $conf;
-        if (!$tpl) $tpl = $conf['template'];
+        if (!$tpl) $tpl = $this->template;
         return DOKU_INC . 'lib/tpl/' . $tpl . '/';
     }
 
@@ -55,10 +63,9 @@ class TemplatePaths
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function getUrl($tpl = '')
+    public function getUrl($tpl = '')
     {
-        global $conf;
-        if (!$tpl) $tpl = $conf['template'];
+        if (!$tpl) $tpl = $this->template;
         return DOKU_BASE . 'lib/tpl/' . $tpl . '/';
     }
 }

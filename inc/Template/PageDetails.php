@@ -10,6 +10,34 @@ use dokuwiki\Input\Input;
 class PageDetails
 {
     /**
+     * @param array<string, mixed>|null $info
+     */
+    public function __construct(
+        private readonly string $page,
+        private readonly ?array $info,
+        private readonly bool $fullPath,
+        private readonly string $oldDir,
+        private readonly string $dataDir,
+        private readonly string $user
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $INFO, $ID, $INPUT;
+
+        return new self(
+            (string)$ID,
+            $INFO,
+            (bool)$conf['fullpath'],
+            $conf['olddir'],
+            $conf['datadir'],
+            $INPUT->server->str('REMOTE_USER')
+        );
+    }
+
+    /**
      * Print info if the user is logged in
      * and show full name in that case
      *
@@ -19,13 +47,11 @@ class PageDetails
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function showUser()
+    public function showUser()
     {
         global $lang;
-        /** @var Input $INPUT */
-        global $INPUT;
 
-        if ($INPUT->server->str('REMOTE_USER')) {
+        if ($this->user) {
             echo $lang['loggedinas'] . ' ' . userlink();
             return true;
         }
@@ -40,49 +66,46 @@ class PageDetails
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show($ret = false)
+    public function show($ret = false)
     {
-        global $conf;
         global $lang;
-        global $INFO;
-        global $ID;
 
         // return if we are not allowed to view the page
-        if (!auth_quickaclcheck($ID)) {
+        if (!auth_quickaclcheck($this->page)) {
             return false;
         }
 
         // prepare date and path
-        $fn = $INFO['filepath'];
-        if (!$conf['fullpath']) {
-            if ($INFO['rev']) {
-                $fn = str_replace($conf['olddir'] . '/', '', $fn);
+        $fn = $this->info['filepath'];
+        if (!$this->fullPath) {
+            if ($this->info['rev']) {
+                $fn = str_replace($this->oldDir . '/', '', $fn);
             } else {
-                $fn = str_replace($conf['datadir'] . '/', '', $fn);
+                $fn = str_replace($this->dataDir . '/', '', $fn);
             }
         }
         $fn = utf8_decodeFN($fn);
-        $dateLocal = dformat($INFO['lastmod']);
-        $dateIso = date(DATE_ISO8601, $INFO['lastmod']);
+        $dateLocal = dformat($this->info['lastmod']);
+        $dateIso = date(DATE_ISO8601, $this->info['lastmod']);
 
         // print it
-        if ($INFO['exists']) {
+        if ($this->info['exists']) {
             $out = '<bdi>' . $fn . '</bdi>';
             $out .= ' · ';
             $out .= $lang['lastmod'];
             $out .= ' ';
             $out .= '<time datetime="' . $dateIso . '">' . $dateLocal . '</time>';
-            if ($INFO['editor']) {
+            if ($this->info['editor']) {
                 $out .= ' ' . $lang['by'] . ' ';
-                $out .= '<bdi>' . editorinfo($INFO['editor']) . '</bdi>';
+                $out .= '<bdi>' . editorinfo($this->info['editor']) . '</bdi>';
             } else {
                 $out .= ' (' . $lang['external_edit'] . ')';
             }
-            if ($INFO['locked']) {
+            if ($this->info['locked']) {
                 $out .= ' · ';
                 $out .= $lang['lockedby'];
                 $out .= ' ';
-                $out .= '<bdi>' . editorinfo($INFO['locked']) . '</bdi>';
+                $out .= '<bdi>' . editorinfo($this->info['locked']) . '</bdi>';
             }
             if ($ret) {
                 return $out;
@@ -100,12 +123,10 @@ class PageDetails
      *
      * @return bool
      */
-    public static function showTaskRunner()
+    public function showTaskRunner()
     {
-        global $ID;
-
         $p = [];
-        $p['src'] = DOKU_BASE . 'lib/exe/taskrunner.php?id=' . rawurlencode($ID) .
+        $p['src'] = DOKU_BASE . 'lib/exe/taskrunner.php?id=' . rawurlencode($this->page) .
             '&' . time();
         $p['width'] = 2; //no more 1x1 px image because we live in times of ad blockers...
         $p['height'] = 1;

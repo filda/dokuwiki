@@ -8,6 +8,29 @@ namespace dokuwiki\Template;
 class TemplateLanguage
 {
     /**
+     * @param string[] $configDirs
+     */
+    public function __construct(
+        private readonly TemplatePaths $paths,
+        private readonly string $template,
+        private readonly string $language,
+        private readonly array $configDirs
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf, $config_cascade;
+
+        return new self(
+            TemplatePaths::fromConfig(),
+            $conf['template'],
+            $conf['lang'],
+            $config_cascade['lang']['template'] ?? []
+        );
+    }
+
+    /**
      * tpl_getLang($id)
      *
      * use this function to access template language variables
@@ -15,30 +38,28 @@ class TemplateLanguage
      * @param string $id key of language string
      * @return string
      */
-    public static function get($id)
+    public function get($id)
     {
         static $lang = [];
 
         if (count($lang) === 0) {
-            global $conf, $config_cascade; // definitely don't invoke "global $lang"
-
-            $path = TemplatePaths::getDirectory() . 'lang/';
+            $path = $this->paths->getDirectory() . 'lang/';
 
             $lang = [];
 
             // don't include once
             @include($path . 'en/lang.php');
-            foreach ($config_cascade['lang']['template'] as $config_file) {
-                if (file_exists($config_file . $conf['template'] . '/en/lang.php')) {
-                    include($config_file . $conf['template'] . '/en/lang.php');
+            foreach ($this->configDirs as $config_file) {
+                if (file_exists($config_file . $this->template . '/en/lang.php')) {
+                    include($config_file . $this->template . '/en/lang.php');
                 }
             }
 
-            if ($conf['lang'] != 'en') {
-                @include($path . $conf['lang'] . '/lang.php');
-                foreach ($config_cascade['lang']['template'] as $config_file) {
-                    if (file_exists($config_file . $conf['template'] . '/' . $conf['lang'] . '/lang.php')) {
-                        include($config_file . $conf['template'] . '/' . $conf['lang'] . '/lang.php');
+            if ($this->language != 'en') {
+                @include($path . $this->language . '/lang.php');
+                foreach ($this->configDirs as $config_file) {
+                    if (file_exists($config_file . $this->template . '/' . $this->language . '/lang.php')) {
+                        include($config_file . $this->template . '/' . $this->language . '/lang.php');
                     }
                 }
             }
@@ -53,11 +74,11 @@ class TemplateLanguage
      * @param string $id id of language dependent wiki page
      * @return  string     parsed contents of the wiki page in xhtml format
      */
-    public static function getText($id)
+    public function getText($id)
     {
         // template locale files are assets authored in DokuWiki syntax; render
         // them as 'dw' regardless of the configured wiki syntax preference
-        return p_cached_output(self::getFile($id), 'xhtml', '', 'dw');
+        return p_cached_output($this->getFile($id), 'xhtml', '', 'dw');
     }
 
     /**
@@ -66,13 +87,12 @@ class TemplateLanguage
      * @param string $id id of localized text
      * @return string wiki text
      */
-    public static function getFile($id)
+    public function getFile($id)
     {
-        $path = TemplatePaths::getDirectory() . 'lang/';
-        global $conf;
-        $file = DOKU_CONF . 'template_lang/' . $conf['template'] . '/' . $conf['lang'] . '/' . $id . '.txt';
+        $path = $this->paths->getDirectory() . 'lang/';
+        $file = DOKU_CONF . 'template_lang/' . $this->template . '/' . $this->language . '/' . $id . '.txt';
         if (!file_exists($file)) {
-            $file = $path . $conf['lang'] . '/' . $id . '.txt';
+            $file = $path . $this->language . '/' . $id . '.txt';
             if (!file_exists($file)) {
                 //fall back to english
                 $file = $path . 'en/' . $id . '.txt';
