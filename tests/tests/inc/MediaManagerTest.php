@@ -395,4 +395,67 @@ class MediaManagerTest extends DokuWikiTest
         );
         $this->assertStringContainsString('open', media_nstree_li(['id' => 'mm', 'level' => 1, 'open' => true]));
     }
+
+    public function testUploadformInThePopup(): void
+    {
+        $html = $this->capture(fn() => media_uploadform('mm', AUTH_UPLOAD));
+
+        $this->assertSame([DOKU_BASE . 'lib/exe/mediamanager.php'], $this->query($html, '//form/@action'));
+        $this->assertSame(['mm'], $this->query($html, '//input[@name="ns"]/@value'));
+        $this->assertSame(['1'], $this->query($html, '//input[@name="ow"]/@value'));
+        $this->assertSame([], $this->query($html, '//input[@name="ow"]/@checked'));
+        $this->assertStringContainsString(filesize_h(media_getuploadsize()), $html);
+        $this->assertStringContainsString('jpeg, ', $this->query($html, '//p[@class="maxsize"]/span')[0]);
+    }
+
+    public function testOverwritingWithoutRevisionsNeedsDeletePermission(): void
+    {
+        global $conf;
+        $conf['mediarevisions'] = 0;
+
+        $upload = $this->capture(fn() => media_uploadform('mm', AUTH_UPLOAD));
+        $delete = $this->capture(fn() => media_uploadform('mm', AUTH_DELETE));
+
+        $this->assertSame([], $this->query($upload, '//input[@name="ow"]'));
+        $this->assertCount(1, $this->query($delete, '//input[@name="ow"]'));
+    }
+
+    public function testSearchformInThePopupKeepsTheEditor(): void
+    {
+        global $INPUT;
+        $INPUT->set('edid', 'wiki__text');
+        $INPUT->set('onselect', 'insert');
+
+        $popup = $this->capture(fn() => media_searchform('mm', 'a<b'));
+        $this->assertSame(
+            [DOKU_BASE . 'lib/exe/mediamanager.php?edid=wiki__text&onselect=insert'],
+            $this->query($popup, '//form/@action')
+        );
+        $this->assertSame(['a<b'], $this->query($popup, '//input[@name="q"]/@value'));
+        $this->assertSame(['searchlist'], $this->query($popup, '//input[@name="do"]/@value'));
+
+        $fullscreen = $this->capture(fn() => media_searchform('mm', '', true));
+        $this->assertSame([wl('start', ['do' => 'media'], false, '&')], $this->query($fullscreen, '//form/@action'));
+        $this->assertSame(['searchlist'], $this->query($fullscreen, '//input[@name="mediado"]/@value'));
+    }
+
+    public function testUploadSizeIsWithinTheLimitOfUploads(): void
+    {
+        $size = media_getuploadsize();
+
+        $this->assertGreaterThan(0, $size);
+        $this->assertLessThanOrEqual(php_to_byte((string)ini_get('upload_max_filesize')), $size);
+    }
+
+    public function testNstreeStartsAtTheNamespaceOfThePage(): void
+    {
+        global $ID;
+        $this->copyJpeg('mm:own:sub:file.jpg');
+        $ID = 'mm:own:page';
+
+        $html = $this->capture(fn() => media_nstree(''));
+
+        $this->assertContains('sub', $this->query($html, '//a[@class="idx_dir"]'), 'the namespace is open');
+        $this->assertStringNotContainsString('tab_files', $html);
+    }
 }
