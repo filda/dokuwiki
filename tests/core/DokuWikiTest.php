@@ -1,5 +1,6 @@
 <?php
 
+use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
 use dokuwiki\Input\Input;
 use dokuwiki\Extension\PluginController;
@@ -302,5 +303,31 @@ abstract class DokuWikiTest extends TestCase
     {
         $logger = Logger::getInstance($facility);
         $logger->expect($message);
+    }
+
+    /**
+     * Fail when an expected log message was not logged
+     *
+     * Without this the expectation would stay in the logger and break tests that run later.
+     */
+    #[After]
+    public function checkExpectedLogMessages(): void
+    {
+        $missing = [];
+        /** @var array<string, Logger> $loggers */
+        $loggers = (new \ReflectionProperty(Logger::class, 'instances'))->getValue() ?? [];
+        foreach ($loggers as $facility => $logger) {
+            /** @var string[] $expected */
+            $expected = self::getInaccessibleProperty($logger, 'expected');
+            foreach ($expected as $message) {
+                $missing[] = "[$facility] $message";
+            }
+            self::setInaccessibleProperty($logger, 'expected', []);
+        }
+
+        // no assertion otherwise, so that PHPUnit still reports tests without one
+        if ($missing !== []) {
+            $this->fail("Expected log messages are missing:\n" . implode("\n", $missing));
+        }
     }
 }

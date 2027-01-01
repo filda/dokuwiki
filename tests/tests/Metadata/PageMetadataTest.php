@@ -23,6 +23,10 @@ class PageMetadataTest extends DokuWikiTest
         $this->two = 'meta:two' . self::$count;
         io_saveFile(wikiFN($this->one), "====== one ======\n[[start]]");
         io_saveFile(wikiFN($this->two), "====== two ======\n[[start]]");
+        // newer than any cache: p_get_metadata() called inside may render the page first and make the cache valid
+        touch(wikiFN($this->one), time() + 50);
+        touch(wikiFN($this->two), time() + 50);
+        clearstatcache();
         $EVENT_HANDLER->register_hook('PARSER_METADATA_RENDER', 'AFTER', null, function (): void {
             $this->rendered++;
         });
