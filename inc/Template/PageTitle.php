@@ -9,6 +9,20 @@ use dokuwiki\Extension\AdminPlugin;
  */
 class PageTitle
 {
+    public function __construct(
+        private readonly string $page,
+        private readonly string $action,
+        private readonly string $language
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $ACT, $conf, $ID;
+
+        return new self((string)$ID, (string)$ACT, $conf['lang']);
+    }
+
     /**
      * Prints or returns the name of the given page (current one if none given).
      *
@@ -21,13 +35,12 @@ class PageTitle
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show($id = null, $ret = false)
+    public function show($id = null, $ret = false)
     {
-        global $ACT, $conf, $lang;
+        global $lang;
 
         if (is_null($id)) {
-            global $ID;
-            $id = $ID;
+            $id = $this->page;
         }
 
         $name = $id;
@@ -37,14 +50,14 @@ class PageTitle
         }
 
         // default page title is the page name, modify with the current action
-        switch ($ACT) {
+        switch ($this->action) {
             // admin functions
             case 'admin':
                 $page_title = $lang['btn_admin'];
                 // try to get the plugin name
                 /** @var AdminPlugin $plugin */
                 if ($plugin = plugin_getRequestAdminPlugin()) {
-                    $plugin_title = $plugin->getMenuText($conf['lang']);
+                    $plugin_title = $plugin->getMenuText($this->language);
                     $page_title = $plugin_title ?: $plugin->getPluginName();
                 }
                 break;
@@ -56,7 +69,7 @@ class PageTitle
             case 'resendpwd':
             case 'index':
             case 'search':
-                $page_title = $lang['btn_' . $ACT];
+                $page_title = $lang['btn_' . $this->action];
                 break;
 
             // add pen during editing
@@ -74,7 +87,7 @@ class PageTitle
             case 'backlink':
             case 'recent':
             case 'subscribe':
-                $page_title = $name . ' - ' . $lang['btn_' . $ACT];
+                $page_title = $name . ' - ' . $lang['btn_' . $this->action];
                 break;
 
             default: // SHOW and anything else not included

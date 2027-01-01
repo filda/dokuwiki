@@ -9,6 +9,20 @@ use dokuwiki\Form\Form;
  */
 class SearchForm
 {
+    public function __construct(
+        private readonly ?string $page,
+        private readonly mixed $action,
+        private readonly string $query
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $ACT, $QUERY, $ID;
+
+        return new self($ID, $ACT, (string)$QUERY);
+    }
+
     /**
      * Print the search form
      *
@@ -25,12 +39,9 @@ class SearchForm
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show($ajax = true, $autocomplete = true)
+    public function show($ajax = true, $autocomplete = true)
     {
         global $lang;
-        global $ACT;
-        global $QUERY;
-        global $ID;
 
         // don't print the search form if search action has been disabled
         if (!actionOK('search')) return false;
@@ -44,7 +55,7 @@ class SearchForm
         ], true);
         $searchForm->addTagOpen('div')->addClass('no');
         $searchForm->setHiddenField('do', 'search');
-        $searchForm->setHiddenField('id', $ID);
+        $searchForm->setHiddenField('id', $this->page);
         $searchForm->addTextInput('q')
             ->addClass('edit')
             ->attrs([
@@ -54,7 +65,7 @@ class SearchForm
                 'autocomplete' => $autocomplete ? 'on' : 'off',
             ])
             ->id('qsearch__in')
-            ->val($ACT === 'search' ? $QUERY : '')
+            ->val($this->action === 'search' ? $this->query : '')
             ->useInput(false);
         $searchForm->addButton('', $lang['btn_search'])->attrs([
             'type' => 'submit',

@@ -12,6 +12,37 @@ use dokuwiki\StyleUtils;
 class PageHead
 {
     /**
+     * @param array<string, mixed>|null $info
+     * @param array<string, mixed> $conf
+     */
+    public function __construct(
+        private readonly ?string $page,
+        private readonly mixed $revision,
+        private readonly mixed $action,
+        private readonly string $query,
+        private readonly ?array $info,
+        private readonly array $conf,
+        private readonly string $user
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $ID, $REV, $INFO, $ACT, $QUERY, $conf, $INPUT;
+
+        return new self(
+            $ID,
+            $REV,
+            $ACT,
+            (string)$QUERY,
+            $INFO,
+            $conf,
+            $INPUT->server->str('REMOTE_USER')
+        );
+    }
+
+    /**
      * Print the correct HTML meta headers
      *
      * This has to go into the head section of your template.
@@ -23,19 +54,11 @@ class PageHead
      * @author Andreas Gohr <andi@splitbrain.org>
      * @triggers TPL_METAHEADER_OUTPUT
      */
-    public static function show($alt = true)
+    public function show($alt = true)
     {
-        global $ID;
-        global $REV;
-        global $INFO;
         global $JSINFO;
-        global $ACT;
-        global $QUERY;
         global $lang;
-        global $conf;
         global $updateVersion;
-        /** @var Input $INPUT */
-        global $INPUT;
 
         // prepare the head array
         $head = [];
@@ -43,7 +66,7 @@ class PageHead
         // prepare seed for js and css
         $tseed = $updateVersion;
         $depends = getConfigFiles('main');
-        $depends[] = DOKU_CONF . "tpl/" . $conf['template'] . "/style.ini";
+        $depends[] = DOKU_CONF . "tpl/" . $this->conf['template'] . "/style.ini";
         foreach ($depends as $f) $tseed .= @filemtime($f);
         $tseed = md5($tseed); // NOSONAR only part of an address
 
@@ -53,7 +76,7 @@ class PageHead
         if (actionOK('index')) {
             $head['link'][] = [
                 'rel' => 'contents',
-                'href' => wl($ID, 'do=index', false, '&'),
+                'href' => wl($this->page, 'do=index', false, '&'),
                 'title' => $lang['btn_index']
             ];
         }
@@ -85,20 +108,20 @@ class PageHead
                     'href' => DOKU_BASE . 'feed.php'
                 ];
             }
-            if (($ACT == 'show' || $ACT == 'search') && $INFO['writable']) {
+            if (($this->action == 'show' || $this->action == 'search') && $this->info['writable']) {
                 $head['link'][] = [
                     'rel' => 'edit',
                     'title' => $lang['btn_edit'],
-                    'href' => wl($ID, 'do=edit', false, '&')
+                    'href' => wl($this->page, 'do=edit', false, '&')
                 ];
             }
 
-            if (actionOK('rss') && $ACT == 'search') {
+            if (actionOK('rss') && $this->action == 'search') {
                 $head['link'][] = [
                     'rel' => 'alternate',
                     'type' => 'application/rss+xml',
                     'title' => $lang['searchresult'],
-                    'href' => DOKU_BASE . 'feed.php?mode=search&q=' . $QUERY
+                    'href' => DOKU_BASE . 'feed.php?mode=search&q=' . $this->query
                 ];
             }
 
@@ -107,7 +130,7 @@ class PageHead
                     'rel' => 'alternate',
                     'type' => 'text/html',
                     'title' => $lang['plainhtml'],
-                    'href' => exportlink($ID, 'xhtml', '', false, '&')
+                    'href' => exportlink($this->page, 'xhtml', '', false, '&')
                 ];
             }
 
@@ -116,22 +139,22 @@ class PageHead
                     'rel' => 'alternate',
                     'type' => 'text/plain',
                     'title' => $lang['wikimarkup'],
-                    'href' => exportlink($ID, 'raw', '', false, '&')
+                    'href' => exportlink($this->page, 'raw', '', false, '&')
                 ];
             }
         }
 
         // setup robot tags appropriate for different modes
-        if (($ACT == 'show' || $ACT == 'export_xhtml') && !$REV) {
-            if ($INFO['exists']) {
+        if (($this->action == 'show' || $this->action == 'export_xhtml') && !$this->revision) {
+            if ($this->info['exists']) {
                 //delay indexing:
-                if ((time() - $INFO['lastmod']) >= $conf['indexdelay'] && !isHiddenPage($ID)) {
+                if ((time() - $this->info['lastmod']) >= $this->conf['indexdelay'] && !isHiddenPage($this->page)) {
                     $head['meta'][] = ['name' => 'robots', 'content' => 'index,follow'];
                 } else {
                     $head['meta'][] = ['name' => 'robots', 'content' => 'noindex,nofollow'];
                 }
-                $canonicalUrl = wl($ID, '', true, '&');
-                if ($ID == $conf['start']) {
+                $canonicalUrl = wl($this->page, '', true, '&');
+                if ($this->page == $this->conf['start']) {
                     $canonicalUrl = DOKU_URL;
                 }
                 $head['link'][] = ['rel' => 'canonical', 'href' => $canonicalUrl];
@@ -145,23 +168,23 @@ class PageHead
         }
 
         // set metadata
-        if ($ACT == 'show' || $ACT == 'export_xhtml') {
+        if ($this->action == 'show' || $this->action == 'export_xhtml') {
             // keywords (explicit or implicit)
-            if (!empty($INFO['meta']['subject'])) {
-                $head['meta'][] = ['name' => 'keywords', 'content' => implode(',', $INFO['meta']['subject'])];
+            if (!empty($this->info['meta']['subject'])) {
+                $head['meta'][] = ['name' => 'keywords', 'content' => implode(',', $this->info['meta']['subject'])];
             } else {
-                $head['meta'][] = ['name' => 'keywords', 'content' => str_replace(':', ',', $ID)];
+                $head['meta'][] = ['name' => 'keywords', 'content' => str_replace(':', ',', $this->page)];
             }
         }
 
         // load stylesheets
         $head['link'][] = [
             'rel' => 'stylesheet',
-            'href' => DOKU_BASE . 'lib/exe/css.php?t=' . rawurlencode($conf['template']) . '&tseed=' . $tseed
+            'href' => DOKU_BASE . 'lib/exe/css.php?t=' . rawurlencode($this->conf['template']) . '&tseed=' . $tseed
         ];
 
-        $script = "var NS='" . (isset($INFO) ? $INFO['namespace'] : '') . "';";
-        if ($conf['useacl'] && $INPUT->server->str('REMOTE_USER')) {
+        $script = "var NS='" . (isset($this->info) ? $this->info['namespace'] : '') . "';";
+        if ($this->conf['useacl'] && $this->user) {
             $script .= "var SIG=" . toolbar_signature() . ";";
         }
         jsinfo();
@@ -175,14 +198,15 @@ class PageHead
             $head['script'][] = [
                     '_data' => '',
                     'src' => $src
-                ] + ($conf['defer_js'] ? ['defer' => 'defer'] : []);
+                ] + ($this->conf['defer_js'] ? ['defer' => 'defer'] : []);
         }
 
         // load our javascript dispatcher
         $head['script'][] = [
                 '_data' => '',
-                'src' => DOKU_BASE . 'lib/exe/js.php' . '?t=' . rawurlencode($conf['template']) . '&tseed=' . $tseed
-            ] + ($conf['defer_js'] ? ['defer' => 'defer'] : []);
+                'src' => DOKU_BASE . 'lib/exe/js.php' . '?t=' . rawurlencode($this->conf['template'])
+                    . '&tseed=' . $tseed
+            ] + ($this->conf['defer_js'] ? ['defer' => 'defer'] : []);
 
         // trigger event here
         Event::createAndTrigger('TPL_METAHEADER_OUTPUT', $head, '_tpl_metaheaders_action', true);

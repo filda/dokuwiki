@@ -4,6 +4,7 @@ namespace dokuwiki\Template;
 
 use dokuwiki\Extension\AdminPlugin;
 use dokuwiki\Extension\PluginInterface;
+use dokuwiki\Input\Input;
 use dokuwiki\Ui\Admin;
 
 /**
@@ -11,6 +12,18 @@ use dokuwiki\Ui\Admin;
  */
 class AdminContent
 {
+    public function __construct(private readonly Input $input, private readonly bool $prependToc)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $INFO, $INPUT;
+
+        return new self($INPUT, !empty($INFO['prependTOC']));
+    }
+
     /**
      * Handle the admin page contents
      *
@@ -18,14 +31,12 @@ class AdminContent
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show()
+    public function show()
     {
-        global $INFO;
         global $TOC;
-        global $INPUT;
 
         $plugin = null;
-        $class = $INPUT->str('page');
+        $class = $this->input->str('page');
         if (!empty($class)) {
             $pluginlist = plugin_list('admin');
 
@@ -38,7 +49,7 @@ class AdminContent
 
         if ($plugin instanceof PluginInterface) {
             if (!is_array($TOC)) $TOC = $plugin->getTOC(); //if TOC wasn't requested yet
-            if ($INFO['prependTOC']) PageToc::show();
+            if ($this->prependToc) PageToc::fromRequest()->show();
             $plugin->html();
         } else {
             $admin = new Admin();

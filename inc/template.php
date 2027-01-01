@@ -38,7 +38,7 @@ use dokuwiki\Template\TemplatePaths;
  */
 function template($file)
 {
-    return TemplatePaths::getFile($file);
+    return TemplatePaths::fromConfig()->getFile($file);
 }
 
 /**
@@ -53,7 +53,7 @@ function template($file)
  */
 function tpl_incdir($tpl = '')
 {
-    return TemplatePaths::getDirectory($tpl);
+    return TemplatePaths::fromConfig()->getDirectory($tpl);
 }
 
 /**
@@ -68,7 +68,7 @@ function tpl_incdir($tpl = '')
  */
 function tpl_basedir($tpl = '')
 {
-    return TemplatePaths::getUrl($tpl);
+    return TemplatePaths::fromConfig()->getUrl($tpl);
 }
 
 /**
@@ -116,7 +116,7 @@ function tpl_content_core()
  */
 function tpl_toc($return = false)
 {
-    return PageToc::show($return);
+    return PageToc::fromRequest()->show($return);
 }
 
 /**
@@ -128,7 +128,7 @@ function tpl_toc($return = false)
  */
 function tpl_admin()
 {
-    return AdminContent::show();
+    return AdminContent::fromRequest()->show();
 }
 
 /**
@@ -145,7 +145,7 @@ function tpl_admin()
  */
 function tpl_metaheaders($alt = true)
 {
-    return PageHead::show($alt);
+    return PageHead::fromRequest()->show($alt);
 }
 
 /**
@@ -443,7 +443,7 @@ function tpl_action($type, $link = false, $wrapper = false, $return = false, $pr
  */
 function tpl_searchform($ajax = true, $autocomplete = true)
 {
-    return SearchForm::show($ajax, $autocomplete);
+    return SearchForm::fromRequest()->show($ajax, $autocomplete);
 }
 
 /**
@@ -457,7 +457,7 @@ function tpl_searchform($ajax = true, $autocomplete = true)
  */
 function tpl_breadcrumbs($sep = null, $return = false)
 {
-    return Navigation::showTrace($sep, $return);
+    return Navigation::fromRequest()->showTrace($sep, $return);
 }
 
 /**
@@ -478,7 +478,7 @@ function tpl_breadcrumbs($sep = null, $return = false)
  */
 function tpl_youarehere($sep = null, $return = false)
 {
-    return Navigation::showHierarchy($sep, $return);
+    return Navigation::fromRequest()->showHierarchy($sep, $return);
 }
 
 /**
@@ -493,7 +493,7 @@ function tpl_youarehere($sep = null, $return = false)
  */
 function tpl_userinfo()
 {
-    return PageDetails::showUser();
+    return PageDetails::fromRequest()->showUser();
 }
 
 /**
@@ -506,7 +506,7 @@ function tpl_userinfo()
  */
 function tpl_pageinfo($ret = false)
 {
-    return PageDetails::show($ret);
+    return PageDetails::fromRequest()->show($ret);
 }
 
 /**
@@ -523,7 +523,7 @@ function tpl_pageinfo($ret = false)
  */
 function tpl_pagetitle($id = null, $ret = false)
 {
-    return PageTitle::show($id, $ret);
+    return PageTitle::fromRequest()->show($id, $ret);
 }
 
 /**
@@ -709,7 +709,7 @@ function _tpl_img_action($data)
  */
 function tpl_indexerWebBug()
 {
-    return PageDetails::showTaskRunner();
+    return PageDetails::fromRequest()->showTaskRunner();
 }
 
 /**
@@ -751,7 +751,7 @@ function tpl_loadConfig()
  */
 function tpl_getLang($id)
 {
-    return TemplateLanguage::get($id);
+    return TemplateLanguage::fromConfig()->get($id);
 }
 
 /**
@@ -763,7 +763,7 @@ function tpl_getLang($id)
  */
 function tpl_locale_xhtml($id)
 {
-    return TemplateLanguage::getText($id);
+    return TemplateLanguage::fromConfig()->getText($id);
 }
 
 /**
@@ -774,7 +774,7 @@ function tpl_locale_xhtml($id)
  */
 function tpl_localeFN($id)
 {
-    return TemplateLanguage::getFile($id);
+    return TemplateLanguage::fromConfig()->getFile($id);
 }
 
 /**
@@ -1233,7 +1233,7 @@ function tpl_media()
  */
 function tpl_classes()
 {
-    return CssClasses::get();
+    return CssClasses::fromRequest()->get();
 }
 
 /**
