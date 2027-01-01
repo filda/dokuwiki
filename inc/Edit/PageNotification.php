@@ -12,6 +12,21 @@ use dokuwiki\Subscriptions\SubscriberManager;
  */
 class PageNotification
 {
+    public function __construct(
+        private readonly string $recipients,
+        private readonly bool $useAcl,
+        private readonly string $user
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $INPUT;
+
+        return new self($conf['notify'], (bool)$conf['useacl'], $INPUT->server->str('REMOTE_USER'));
+    }
+
     /**
      * Sends a notify mail on page change or registration
      *
@@ -26,20 +41,16 @@ class PageNotification
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function send($id, $who, $rev = '', $summary = '', $minor = false, $replace = [], $current_rev = false)
+    public function send($id, $who, $rev = '', $summary = '', $minor = false, $replace = [], $current_rev = false)
     {
-        global $conf;
-        /* @var Input $INPUT */
-        global $INPUT;
-
         // decide if there is something to do, eg. whom to mail
         if ($who == 'admin') {
-            if (empty($conf['notify'])) return false; //notify enabled?
+            if (empty($this->recipients)) return false; //notify enabled?
             $tpl = 'mailtext';
-            $to = $conf['notify'];
+            $to = $this->recipients;
         } elseif ($who == 'subscribers') {
             if (!actionOK('subscribe')) return false; //subscribers enabled?
-            if ($conf['useacl'] && $INPUT->server->str('REMOTE_USER') && $minor) return false; //skip minors
+            if ($this->useAcl && $this->user && $minor) return false; //skip minors
             $data = ['id' => $id, 'addresslist' => '', 'self' => false, 'replacements' => $replace];
             Event::createAndTrigger(
                 'COMMON_NOTIFY_ADDRESSLIST',

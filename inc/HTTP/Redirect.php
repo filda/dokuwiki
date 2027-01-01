@@ -12,6 +12,21 @@ use dokuwiki\Session;
 class Redirect
 {
     /**
+     * @param array<array<string, mixed>>|null $messages
+     */
+    public function __construct(private readonly Input $input, private readonly ?array $messages)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $INPUT, $MSG;
+
+        return new self($INPUT, $MSG);
+    }
+
+    /**
      * Send a HTTP redirect to the browser
      *
      * Works arround Microsoft IIS cookie sending bug. Exits the script.
@@ -21,17 +36,14 @@ class Redirect
      *
      * @param string $url url being directed to
      */
-    public static function send($url)
+    public function send($url)
     {
         $url = stripctl($url); // defend against HTTP Response Splitting
 
-        /* @var Input $INPUT */
-        global $INPUT;
 
         //are there any undisplayed messages? keep them in session for display
-        global $MSG;
-        if (isset($MSG) && count($MSG) && !defined('NOSESSION')) {
-            Session::getInstance()->set('msg', $MSG);
+        if (isset($this->messages) && count($this->messages) && !defined('NOSESSION')) {
+            Session::getInstance()->set('msg', $this->messages);
         }
 
         // always close the session
@@ -39,9 +51,9 @@ class Redirect
 
         // check if running on IIS < 6 with CGI-PHP
         if (
-            $INPUT->server->has('SERVER_SOFTWARE') && $INPUT->server->has('GATEWAY_INTERFACE') &&
-            (str_contains($INPUT->server->str('GATEWAY_INTERFACE'), 'CGI')) &&
-            (preg_match('|^Microsoft-IIS/(\d)\.\d$|', trim($INPUT->server->str('SERVER_SOFTWARE')), $matches)) &&
+            $this->input->server->has('SERVER_SOFTWARE') && $this->input->server->has('GATEWAY_INTERFACE') &&
+            (str_contains($this->input->server->str('GATEWAY_INTERFACE'), 'CGI')) &&
+            (preg_match('|^Microsoft-IIS/(\d)\.\d$|', trim($this->input->server->str('SERVER_SOFTWARE')), $matches)) &&
             $matches[1] < 6
         ) {
             header('Refresh: 0;url=' . $url);

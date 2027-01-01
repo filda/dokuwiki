@@ -113,7 +113,7 @@ function stripctl($string)
  */
 function getSecurityToken()
 {
-    return SecurityToken::get();
+    return SecurityToken::fromRequest()->get();
 }
 
 /**
@@ -124,7 +124,7 @@ function getSecurityToken()
  */
 function checkSecurityToken($token = null)
 {
-    return SecurityToken::check($token);
+    return SecurityToken::fromRequest()->check($token);
 }
 
 /**
@@ -137,7 +137,7 @@ function checkSecurityToken($token = null)
  */
 function formSecurityToken($print = true)
 {
-    return SecurityToken::showField($print);
+    return SecurityToken::fromRequest()->showField($print);
 }
 
 /**
@@ -153,7 +153,7 @@ function formSecurityToken($print = true)
  */
 function basicinfo($id, $htmlClient = true)
 {
-    return UserInfo::get($id, $htmlClient);
+    return UserInfo::fromRequest()->get($id, $htmlClient);
 }
 
 /**
@@ -167,7 +167,7 @@ function basicinfo($id, $htmlClient = true)
  */
 function pageinfo()
 {
-    return PageInfo::get();
+    return PageInfo::fromRequest()->get();
 }
 
 /**
@@ -175,7 +175,7 @@ function pageinfo()
  */
 function jsinfo()
 {
-    ScriptInfo::fill();
+    ScriptInfo::fromRequest()->fill();
 }
 
 /**
@@ -185,7 +185,7 @@ function jsinfo()
  */
 function mediainfo()
 {
-    return MediaInfo::get();
+    return MediaInfo::fromRequest()->get();
 }
 
 /**
@@ -227,7 +227,11 @@ function buildAttributes($params, $skipEmptyStrings = false)
  */
 function breadcrumbs()
 {
-    return Breadcrumbs::get();
+    // we prepare the breadcrumbs early for quick session closing
+    static $crumbs = null;
+    if ($crumbs != null) return $crumbs;
+
+    return $crumbs = Breadcrumbs::fromRequest()->get();
 }
 
 /**
@@ -351,7 +355,7 @@ function script()
  */
 function checkwordblock($text = '')
 {
-    return WordBlock::isBlocked($text);
+    return WordBlock::fromRequest()->isBlocked($text);
 }
 
 /**
@@ -445,7 +449,7 @@ function link_isinterwiki($link)
  */
 function gethostsbyaddrs($ips)
 {
-    return HostNames::get($ips);
+    return HostNames::fromConfig()->get($ips);
 }
 
 /**
@@ -460,7 +464,7 @@ function gethostsbyaddrs($ips)
  */
 function checklock($id)
 {
-    return PageLock::getOwner($id);
+    return PageLock::fromRequest()->getOwner($id);
 }
 
 /**
@@ -472,7 +476,7 @@ function checklock($id)
  */
 function lock($id)
 {
-    PageLock::lock($id);
+    PageLock::fromRequest()->lock($id);
 }
 
 /**
@@ -485,7 +489,7 @@ function lock($id)
  */
 function unlock($id)
 {
-    return PageLock::unlock($id);
+    return PageLock::fromRequest()->unlock($id);
 }
 
 /**
@@ -559,7 +563,7 @@ function rawWiki($id, $rev = '')
  */
 function pageTemplate($id)
 {
-    return PageTemplate::get($id);
+    return PageTemplate::fromRequest()->get($id);
 }
 
 /**
@@ -573,7 +577,7 @@ function pageTemplate($id)
  */
 function parsePageTemplate(&$data)
 {
-    return PageTemplate::parse($data);
+    return PageTemplate::fromRequest()->parse($data);
 }
 
 /**
@@ -649,7 +653,7 @@ function saveWikiText($id, $text, $summary, $minor = false)
  */
 function notify($id, $who, $rev = '', $summary = '', $minor = false, $replace = [], $current_rev = false)
 {
-    return PageNotification::send($id, $who, $rev, $summary, $minor, $replace, $current_rev);
+    return PageNotification::fromRequest()->send($id, $who, $rev, $summary, $minor, $replace, $current_rev);
 }
 
 /**
@@ -908,7 +912,7 @@ function is_mem_available($mem, $bytes = 1_048_576)
  */
 function send_redirect($url)
 {
-    Redirect::send($url);
+    Redirect::fromRequest()->send($url);
 }
 
 /**

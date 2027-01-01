@@ -2913,6 +2913,18 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'mail\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'name\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'tpl\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 3,
@@ -2943,7 +2955,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of static method dokuwiki\\\\Edit\\\\PageTemplate\\:\\:parse\\(\\) expects array, mixed given\\.$#',
+	'message' => '#^Parameter \\#1 \\$data of method dokuwiki\\\\Edit\\\\PageTemplate\\:\\:parse\\(\\) expects array, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Edit/PageTemplate.php',
@@ -3005,6 +3017,18 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Edit\\\\WordBlock\\:\\:isBlocked\\(\\) should return bool but returns mixed\\.$#',
 	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/WordBlock.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'mail\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Edit/WordBlock.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'name\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Edit/WordBlock.php',
 ];
@@ -4882,7 +4906,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Info.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset mixed on mixed\\.$#',
+	'message' => '#^Cannot access offset string on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
 	'path' => __DIR__ . '/../inc/Info/Breadcrumbs.php',
@@ -5050,6 +5074,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Info/PageInfo.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Cannot cast mixed to string\\.$#',
+	'identifier' => 'cast.string',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/ScriptInfo.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Info\\\\ScriptInfo\\:\\:fill\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -5060,6 +5090,12 @@ $ignoreErrors[] = [
 2018\\-04\\-27 you probably want media queries instead anyway$#',
 	'identifier' => 'function.deprecated',
 	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/UserInfo.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'name\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
 	'path' => __DIR__ . '/../inc/Info/UserInfo.php',
 ];
 $ignoreErrors[] = [

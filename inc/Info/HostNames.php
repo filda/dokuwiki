@@ -7,6 +7,17 @@ namespace dokuwiki\Info;
  */
 class HostNames
 {
+    public function __construct(private readonly bool $lookup)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf;
+
+        return new self((bool)$conf['dnslookups']);
+    }
+
     /**
      * Convert one or more comma separated IPs to hostnames
      *
@@ -17,10 +28,9 @@ class HostNames
      * @author Glen Harris <astfgl@iamnota.org>
      *
      */
-    public static function get($ips)
+    public function get($ips)
     {
-        global $conf;
-        if (!$conf['dnslookups']) return $ips;
+        if (!$this->lookup) return $ips;
 
         $hosts = [];
         $ips = explode(',', $ips);

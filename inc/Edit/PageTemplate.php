@@ -11,6 +11,29 @@ use dokuwiki\Utf8\PhpString;
  */
 class PageTemplate
 {
+    public function __construct(
+        private readonly string $dataDir,
+        private readonly string $sepChar,
+        private readonly string $dateFormat,
+        private readonly string $user,
+        private readonly mixed $userInfo
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $conf, $USERINFO, $INPUT;
+
+        return new self(
+            $conf['datadir'],
+            $conf['sepchar'],
+            $conf['dformat'],
+            $INPUT->server->str('REMOTE_USER'),
+            $USERINFO
+        );
+    }
+
     /**
      * Returns the pagetemplate contents for the ID's namespace
      *
@@ -20,10 +43,8 @@ class PageTemplate
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function get($id)
+    public function get($id)
     {
-        global $conf;
-
         if (is_array($id)) $id = $id[0];
 
         // prepare initial event data
@@ -45,7 +66,7 @@ class PageTemplate
                         $data['tplfile'] = $path . '/_template.txt';
                     } else {
                         // search upper namespaces for templates
-                        $len = strlen(rtrim($conf['datadir'], '/'));
+                        $len = strlen(rtrim($this->dataDir, '/'));
                         while (strlen($path) >= $len) {
                             if (file_exists($path . '/__template.txt')) {
                                 $data['tplfile'] = $path . '/__template.txt';
@@ -58,7 +79,7 @@ class PageTemplate
                 // load the content
                 $data['tpl'] = io_readFile($data['tplfile']);
             }
-            if ($data['doreplace']) self::parse($data);
+            if ($data['doreplace']) $this->parse($data);
         }
         $evt->advise_after();
         unset($evt);
@@ -75,7 +96,7 @@ class PageTemplate
      * @author Andreas Gohr <andi@splitbrain.org>
      *
      */
-    public static function parse(&$data)
+    public function parse(&$data)
     {
         /**
          * @var string $id the id of the page to be created
@@ -85,14 +106,10 @@ class PageTemplate
          */
         extract($data);
 
-        global $USERINFO;
-        global $conf;
-        /* @var Input $INPUT */
-        global $INPUT;
 
         // replace placeholders
         $file = noNS($id);
-        $page = strtr($file, $conf['sepchar'], ' ');
+        $page = strtr($file, $this->sepChar, ' ');
 
         $tpl = str_replace(
             [
@@ -128,10 +145,10 @@ class PageTemplate
                 PhpString::ucfirst($page),
                 PhpString::ucwords($page),
                 PhpString::strtoupper($page),
-                $INPUT->server->str('REMOTE_USER'),
-                $USERINFO ? $USERINFO['name'] : '',
-                $USERINFO ? $USERINFO['mail'] : '',
-                $conf['dformat']
+                $this->user,
+                $this->userInfo ? $this->userInfo['name'] : '',
+                $this->userInfo ? $this->userInfo['mail'] : '',
+                $this->dateFormat
             ],
             $tpl
         );
