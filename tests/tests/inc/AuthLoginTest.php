@@ -295,8 +295,12 @@ class AuthLoginTest extends DokuWikiTest
 
     public function testCookieEncryptedWithOtherSecretIsRejected(): void
     {
-        $encrypted = auth_encrypt('secret', 'another secret');
-        $_COOKIE[DOKU_COOKIE] = base64_encode('jane') . '|0|' . base64_encode($encrypted);
+        global $conf;
+        // fixed texts: with random ones the wrong secret gives valid padding in 1 of 16 cases and nothing is logged
+        io_saveFile($conf['metadir'] . '/_htcookiesalt2', 'cookie secret');
+        // 'secret' encrypted with 'another secret'
+        $encrypted = (string)hex2bin('303132333435363738396162636465666b87b28d5441dca415d2169b4b54ee18');
+        $_COOKIE[DOKU_COOKIE] = base64_encode('jane') . '|1|' . base64_encode($encrypted);
         Logger::getInstance()->expect('BadDecryptionException');
 
         $this->assertFalse(auth_login('', ''));
@@ -406,7 +410,8 @@ class AuthLoginTest extends DokuWikiTest
 
     public function testDecryptWithWrongSecretReturnsNull(): void
     {
-        $ciphertext = auth_encrypt('data', 'secret');
+        // a fixed text, see testCookieEncryptedWithOtherSecretIsRejected()
+        $ciphertext = (string)hex2bin('303132333435363738396162636465665f3cf494909437cc3c852c90c3aa4dad');
         $this->assertSame('data', auth_decrypt($ciphertext, 'secret'));
         Logger::getInstance()->expect('BadDecryptionException');
         $this->assertNull(auth_decrypt($ciphertext, 'wrong'));
