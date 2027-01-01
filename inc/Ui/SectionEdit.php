@@ -11,6 +11,20 @@ use dokuwiki\Extension\Event;
 class SectionEdit
 {
     /**
+     * @param array{writable: bool, rev: int|string, lastmod: int}|null $info
+     */
+    public function __construct(private readonly string $page, private readonly ?array $info)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $ID, $INFO;
+
+        return new self((string)$ID, $INFO);
+    }
+
+    /**
      * inserts section edit buttons if wanted or removes the markers
      *
      * @author Andreas Gohr <andi@splitbrain.org>
@@ -19,17 +33,15 @@ class SectionEdit
      * @param bool   $show show section edit buttons?
      * @return string
      */
-    public static function addButtons($text, $show = true)
+    public function addButtons($text, $show = true)
     {
-        global $INFO;
-
-        if ((isset($INFO) && !$INFO['writable']) || !$show || (isset($INFO) && $INFO['rev'])) {
+        if ((isset($this->info) && !$this->info['writable']) || !$show || (isset($this->info) && $this->info['rev'])) {
             return preg_replace(SEC_EDIT_PATTERN, '', $text);
         }
 
         return preg_replace_callback(
             SEC_EDIT_PATTERN,
-            self::createButton(...),
+            $this->createButton(...),
             $text
         );
     }
@@ -44,7 +56,7 @@ class SectionEdit
      * @return string
      * @triggers HTML_SECEDIT_BUTTON
      */
-    public static function createButton($matches)
+    public function createButton($matches)
     {
         $json = htmlspecialchars_decode($matches[1], ENT_QUOTES);
 
@@ -72,11 +84,8 @@ class SectionEdit
      * @param array $data name, section id and target
      * @return string html
      */
-    public static function getButton($data)
+    public function getButton($data)
     {
-        global $ID;
-        global $INFO;
-
         if (!isset($data['name']) || $data['name'] === '') return '';
 
         $name = $data['name'];
@@ -86,12 +95,12 @@ class SectionEdit
         unset($data['secid']);
 
         $params = array_merge(
-            ['do'  => 'edit', 'rev' => $INFO['lastmod'], 'summary' => '[' . $name . '] '],
+            ['do'  => 'edit', 'rev' => $this->info['lastmod'], 'summary' => '[' . $name . '] '],
             $data
         );
 
         $html = '<div class="secedit editbutton_' . $data['target'] . ' editbutton_' . $secid . '">';
-        $html .= Button::get('secedit', $ID, '', $params, 'post', $name);
+        $html .= Button::fromConfig()->get('secedit', $this->page, '', $params, 'post', $name);
         $html .= '</div>';
         return $html;
     }

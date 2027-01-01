@@ -10,22 +10,35 @@ use dokuwiki\Extension\AuthPlugin;
 class DebugInfo
 {
     /**
+     * @param array<string, mixed> $conf
+     */
+    public function __construct(
+        private readonly array $conf,
+        private readonly mixed $info,
+        private readonly ?AuthPlugin $auth
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $conf, $INFO, $auth;
+
+        return new self($conf, $INFO, $auth instanceof AuthPlugin ? $auth : null);
+    }
+
+    /**
      * prints some debug info
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show()
+    public function show()
     {
-        global $conf;
         global $lang;
-        /** @var AuthPlugin $auth */
-        global $auth;
-        global $INFO;
 
         //remove sensitive data
-        $cnf = $conf;
+        $cnf = $this->conf;
         debug_guard($cnf);
-        $nfo = $INFO;
+        $nfo = $this->info;
         debug_guard($nfo);
         $ses = $_SESSION;
         debug_guard($ses);
@@ -72,10 +85,10 @@ class DebugInfo
         echo $lang['encoding'];
         echo '</pre>';
 
-        if ($auth instanceof AuthPlugin) {
+        if ($this->auth instanceof AuthPlugin) {
             echo '<b>Auth backend capabilities:</b><pre>';
-            foreach ($auth->getCapabilities() as $cando) {
-                echo '   ' . str_pad($cando, 16) . ' => ' . (int)$auth->canDo($cando) . DOKU_LF;
+            foreach ($this->auth->getCapabilities() as $cando) {
+                echo '   ' . str_pad($cando, 16) . ' => ' . (int)$this->auth->canDo($cando) . DOKU_LF;
             }
             echo '</pre>';
         }

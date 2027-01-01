@@ -4768,6 +4768,18 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Info/Messages.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Offset \'isadmin\' might not exist on array\\{ismanager\\: bool, isadmin\\: bool, userinfo\\?\\: array\\<string, mixed\\>\\}\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'ismanager\' might not exist on array\\{ismanager\\: bool, isadmin\\: bool, userinfo\\?\\: array\\<string, mixed\\>\\}\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Info/Messages.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$path of static method dokuwiki\\\\Utf8\\\\PhpString\\:\\:basename\\(\\) expects string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -11272,14 +11284,14 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
-	'identifier' => 'instanceof.alwaysTrue',
+	'message' => '#^Method dokuwiki\\\\Ui\\\\DebugInfo\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method dokuwiki\\\\Ui\\\\DebugInfo\\:\\:show\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
+	'message' => '#^Parameter \\#1 \\$data of function debug_guard expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ui/DebugInfo.php',
 ];
@@ -12732,6 +12744,12 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Ui\\\\SectionEdit\\:\\:getButton\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Offset \'lastmod\' might not exist on array\\{writable\\: bool, rev\\: int\\|string, lastmod\\: int\\}\\|null\\.$#',
+	'identifier' => 'offsetAccess.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ui/SectionEdit.php',
 ];

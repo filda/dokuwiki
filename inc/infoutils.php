@@ -155,7 +155,7 @@ function msg($message, $lvl = 0, $line = '', $file = '', $allow = MSG_PUBLIC)
  */
 function info_msg_allowed($msg)
 {
-    return Messages::isAllowed($msg);
+    return Messages::fromRequest()->isAllowed($msg);
 }
 
 /**
