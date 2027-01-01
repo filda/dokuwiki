@@ -5872,6 +5872,180 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Js/JavaScript.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'\\?\' and array\\<string\\>\\|string results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'\\?\' and non\\-empty\\-array\\<string\\>\\|non\\-falsy\\-string results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'_detail\\?\'\\|\'_media\\?\'\\|\'lib/exe/detail\\.php\\?\'\\|\'lib/exe/fetch\\.php\\?\' and non\\-empty\\-array\\<string\\>\\|non\\-falsy\\-string results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\.\\=" between mixed and string results in an error\\.$#',
+	'identifier' => 'assignOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Link\\\\UrlBuilder\\:\\:buildParameters\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Link\\\\UrlBuilder\\:\\:getExportUrl\\(\\) has parameter \\$urlParameters with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Link\\\\UrlBuilder\\:\\:getPageUrl\\(\\) has parameter \\$urlParameters with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$subject of function preg_match_all expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$w of function media_get_token expects int, int\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$w of function media_get_token expects int, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$h of function media_get_token expects int, int\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$h of function media_get_token expects int, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UrlBuilder.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\.\\=" between mixed and \' interwiki iw_user\' results in an error\\.$#',
+	'identifier' => 'assignOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Call to function is_null\\(\\) with Doku_Renderer_xhtml will always evaluate to false\\.$#',
+	'identifier' => 'function.impossibleType',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'class\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'link\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 4,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'name\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 7,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'rel\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'textonly\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'url\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'userlink\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'username\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
+	'identifier' => 'instanceof.alwaysTrue',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Link\\\\UserLink\\:\\:get\\(\\) should return string but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$link of method Doku_Renderer_xhtml\\:\\:_formatLink\\(\\) expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of static method dokuwiki\\\\Text\\\\Strings\\:\\:escape\\(\\) expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^PHPDoc tag @var with type Doku_Renderer_xhtml is not subtype of native type null\\.$#',
+	'identifier' => 'varTag.nativeType',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Link/UserLink.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'logfile\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -10846,6 +11020,96 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/TaskRunner.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Text\\\\Markup\\:\\:buildAttributes\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Markup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Text\\\\Markup\\:\\:stripSourceMaps\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Markup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter &\\$text by\\-ref type of method dokuwiki\\\\Text\\\\Markup\\:\\:stripSourceMaps\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'parameterByRef.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Markup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Markup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Markup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Text/Markup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Text\\\\Strings\\:\\:clean\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Text\\\\Strings\\:\\:explode\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Text\\\\Strings\\:\\:isBlank\\(\\) has parameter \\$in with no type specified\\.$#',
+	'identifier' => 'missingType.parameter',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Text\\\\Strings\\:\\:stripControl\\(\\) should return string but returns string\\|null\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$separator of function explode expects non\\-empty\\-string, string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$str of static method dokuwiki\\\\Utf8\\\\Clean\\:\\:isUtf8\\(\\) expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$offset of static method dokuwiki\\\\Utf8\\\\PhpString\\:\\:substr\\(\\) expects int, float given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$length of static method dokuwiki\\\\Utf8\\\\PhpString\\:\\:substr\\(\\) expects int\\|null, float given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Variable \\$text on left side of \\?\\? always exists and is not nullable\\.$#',
+	'identifier' => 'nullCoalesce.variable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Text/Strings.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Call to function is_callable\\(\\) with callable\\(\\)\\: mixed will always evaluate to true\\.$#',
 	'identifier' => 'function.alreadyNarrowedType',
 	'count' => 2,
@@ -12840,37 +13104,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Access to property \\$server on an unknown class Input\\.$#',
 	'identifier' => 'class.notFound',
-	'count' => 5,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'\\?\' and array\\<string\\>\\|string results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'\\?\' and non\\-empty\\-array\\<string\\>\\|non\\-falsy\\-string results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'_detail\\?\'\\|\'_media\\?\'\\|\'lib/exe/detail\\.php\\?\'\\|\'lib/exe/fetch\\.php\\?\' and non\\-empty\\-array\\<string\\>\\|non\\-falsy\\-string results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\.\\=" between mixed and \' interwiki iw_user\' results in an error\\.$#',
-	'identifier' => 'assignOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\.\\=" between mixed and string results in an error\\.$#',
-	'identifier' => 'assignOp.invalid',
-	'count' => 1,
+	'count' => 2,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
@@ -12893,12 +13127,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Call to function is_null\\(\\) with Doku_Renderer_xhtml will always evaluate to false\\.$#',
-	'identifier' => 'function.impossibleType',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Call to method str\\(\\) on an unknown class Input\\.$#',
 	'identifier' => 'class.notFound',
 	'count' => 1,
@@ -12906,12 +13134,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'addresslist\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'class\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -12941,33 +13163,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'link\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 4,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'name\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 7,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'rel\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'sum\' on array\\|true\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'textonly\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
@@ -12983,25 +13181,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'url\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'user\' on array\\|true\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'userlink\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'username\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -13010,12 +13190,6 @@ $ignoreErrors[] = [
 	'message' => '#^Cannot access offset mixed on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 3,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
@@ -13056,12 +13230,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Function checkwordblock\\(\\) should return bool but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function cleanText\\(\\) should return string but returns string\\|null\\.$#',
 	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -13157,20 +13325,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function stripctl\\(\\) should return string but returns string\\|null\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function stripsourcemaps\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function userlink\\(\\) should return string but returns mixed\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
@@ -13181,21 +13337,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Instanceof between dokuwiki\\\\Extension\\\\AuthPlugin and dokuwiki\\\\Extension\\\\AuthPlugin will always evaluate to true\\.$#',
-	'identifier' => 'instanceof.alwaysTrue',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^PHPDoc tag @var for variable \\$INPUT contains unknown class Input\\.$#',
 	'identifier' => 'class.notFound',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var with type Doku_Renderer_xhtml is not subtype of native type null\\.$#',
-	'identifier' => 'varTag.nativeType',
-	'count' => 1,
+	'count' => 2,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
@@ -13217,43 +13361,13 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$link of method Doku_Renderer_xhtml\\:\\:_formatLink\\(\\) expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$rev of method dokuwiki\\\\ChangeLog\\\\ChangeLog\\:\\:getRevisionInfo\\(\\) expects int, int\\<0, max\\>\\|false given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$separator of function explode expects non\\-empty\\-string, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$str of static method dokuwiki\\\\Utf8\\\\Clean\\:\\:isUtf8\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$string of function trim expects string, array\\<mixed\\>\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -13272,12 +13386,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$array of function array_key_exists expects array, array\\<string, int\\|string\\>\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$offset of static method dokuwiki\\\\Utf8\\\\PhpString\\:\\:substr\\(\\) expects int, float given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -13307,61 +13415,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$subject of function preg_match_all expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$w of function media_get_token expects int, int\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$w of function media_get_token expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$h of function media_get_token expects int, int\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$h of function media_get_token expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$length of static method dokuwiki\\\\Utf8\\\\PhpString\\:\\:substr\\(\\) expects int\\|null, float given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function preg_replace expects array\\<float\\|int\\|string\\>\\|string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
@@ -13375,12 +13429,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#6 \\$current_rev of method dokuwiki\\\\Subscriptions\\\\PageSubscriptionSender\\:\\:sendPageDiff\\(\\) expects int\\|null, int\\|string given\\.$#',
 	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter &\\$text by\\-ref type of function stripsourcemaps\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'parameterByRef.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
@@ -13406,12 +13454,6 @@ $ignoreErrors[] = [
 	'message' => '#^Variable \\$id might not be defined\\.$#',
 	'identifier' => 'variable.undefined',
 	'count' => 7,
-	'path' => __DIR__ . '/../inc/common.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Variable \\$text on left side of \\?\\? always exists and is not nullable\\.$#',
-	'identifier' => 'nullCoalesce.variable',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/common.php',
 ];
 $ignoreErrors[] = [
