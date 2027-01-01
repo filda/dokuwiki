@@ -11188,6 +11188,24 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/Login.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\DetailTabs\\:\\:showEdit\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/DetailTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\DetailTabs\\:\\:showHistory\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/DetailTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\DetailTabs\\:\\:showView\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/DetailTabs.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\Display\\:\\:relativeDisplay\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -11242,6 +11260,18 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/Media/DisplayRow.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\DisplaySettings\\:\\:getParam\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/DisplaySettings.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\DisplaySettings\\:\\:getParam\\(\\) should return string but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/DisplaySettings.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\DisplayTile\\:\\:show\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -11252,6 +11282,336 @@ $ignoreErrors[] = [
 	'identifier' => 'assign.propertyType',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ui/Media/DisplayTile.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Default value of the parameter \\#2 \\$meta \\(false\\) of method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:getTag\\(\\) is incompatible with type JpegMeta\\.$#',
+	'identifier' => 'parameter.defaultValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:getTag\\(\\) has parameter \\$tags with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:getTag\\(\\) should return string but returns string\\|true\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:getTags\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:showReferences\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:showReferences\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Negated boolean expression is always false\\.$#',
+	'identifier' => 'booleanNot.alwaysFalse',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$dt of function dformat expects int\\|null, string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$meta of static method dokuwiki\\\\Ui\\\\Media\\\\FileDetails\\:\\:getTags\\(\\) expects JpegMeta, JpegMeta\\|true given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileDetails.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'data\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'ns\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'query\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileList\\:\\:search\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileList\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of function search expects array, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$mediaFile of class dokuwiki\\\\Ui\\\\Media\\\\DisplayRow constructor expects dokuwiki\\\\File\\\\MediaFile, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$mediaFile of class dokuwiki\\\\Ui\\\\Media\\\\DisplayTile constructor expects dokuwiki\\\\File\\\\MediaFile, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$str of function preg_quote expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileList.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Argument of an invalid type array\\|string supplied for foreach, only iterables are supported\\.$#',
+	'identifier' => 'foreach.nonIterable',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method id\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileTabs\\:\\:showFiles\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileTabs\\:\\:showOptions\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileTabs\\:\\:showSearch\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\FileTabs\\:\\:showUpload\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$value of method dokuwiki\\\\Form\\\\Form\\:\\:setHiddenField\\(\\) expects string, null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\TextareaElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method attr\\(\\) on dokuwiki\\\\Form\\\\TextareaElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method attrs\\(\\) on dokuwiki\\\\Form\\\\Element\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method attrs\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 2,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\TextareaElement\\|string\\.$#',
+	'identifier' => 'method.nonObject',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\ManagerForms\\:\\:getUploadSize\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\ManagerForms\\:\\:showPreviewButtons\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\ManagerForms\\:\\:showSearch\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\ManagerForms\\:\\:showUpload\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$value of function php_to_byte expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 3,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$value of method dokuwiki\\\\Form\\\\Form\\:\\:setHiddenField\\(\\) expects string, int\\<min, \\-1\\>\\|int\\<1, max\\>\\|string given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Result of \\|\\| is always true\\.$#',
+	'identifier' => 'booleanOr.alwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Strict comparison using \\=\\=\\= between 0 and 0 will always evaluate to true\\.$#',
+	'identifier' => 'identical.alwaysTrue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerForms.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\ManagerUrl\\:\\:get\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerUrl.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\ManagerUrl\\:\\:get\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerUrl.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'\\<a href\\="\' and array\\|string results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/NamespaceTree.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\NamespaceTree\\:\\:getItem\\(\\) has parameter \\$item with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/NamespaceTree.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\NamespaceTree\\:\\:getListItem\\(\\) has parameter \\$item with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/NamespaceTree.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\NamespaceTree\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/NamespaceTree.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\TabLinks\\:\\:showDetails\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/TabLinks.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\TabLinks\\:\\:showFiles\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/TabLinks.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Ui\\\\MediaDiff\\:\\:preProcess\\(\\) has no return type specified\\.$#',
@@ -14011,102 +14371,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/load.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type array\\|string supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#',
-	'identifier' => 'foreach.nonIterable',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'\\<a href\\="\' and array\\|string results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'data\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'ns\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'query\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method addClass\\(\\) on dokuwiki\\\\Form\\\\TextareaElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method attr\\(\\) on dokuwiki\\\\Form\\\\TextareaElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method attrs\\(\\) on dokuwiki\\\\Form\\\\Element\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method attrs\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method id\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\CheckableElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\InputElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method val\\(\\) on dokuwiki\\\\Form\\\\TextareaElement\\|string\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Default value of the parameter \\#2 \\$meta \\(false\\) of function media_getTag\\(\\) is incompatible with type JpegMeta\\.$#',
 	'identifier' => 'parameter.defaultValue',
 	'count' => 1,
@@ -14115,12 +14379,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function _media_get_display_param\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function _media_get_display_param\\(\\) should return string but returns mixed\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
@@ -14175,12 +14433,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function media_getTag\\(\\) has parameter \\$tags with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function media_getTag\\(\\) should return string but returns string\\|true\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
@@ -14349,90 +14601,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function media_uploadform\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Negated boolean expression is always false\\.$#',
-	'identifier' => 'booleanNot.alwaysFalse',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$data of function search expects array, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$dt of function dformat expects int\\|null, string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$mediaFile of class dokuwiki\\\\Ui\\\\Media\\\\DisplayRow constructor expects dokuwiki\\\\File\\\\MediaFile, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$mediaFile of class dokuwiki\\\\Ui\\\\Media\\\\DisplayTile constructor expects dokuwiki\\\\File\\\\MediaFile, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$meta of function media_file_tags expects JpegMeta, JpegMeta\\|true given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$str of function preg_quote expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$value of function php_to_byte expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 3,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$value of method dokuwiki\\\\Form\\\\Form\\:\\:setHiddenField\\(\\) expects string, int\\<min, \\-1\\>\\|int\\<1, max\\>\\|string given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$value of method dokuwiki\\\\Form\\\\Form\\:\\:setHiddenField\\(\\) expects string, null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$subject of function str_replace expects array\\<string\\>\\|string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Result of \\|\\| is always true\\.$#',
-	'identifier' => 'booleanOr.alwaysTrue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/media.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Strict comparison using \\=\\=\\= between 0 and 0 will always evaluate to true\\.$#',
-	'identifier' => 'identical.alwaysTrue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/media.php',
 ];
