@@ -11458,6 +11458,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function wl expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/FileTabs.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$value of method dokuwiki\\\\Form\\\\Form\\:\\:setHiddenField\\(\\) expects string, null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -11578,6 +11584,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Ui/Media/ManagerUrl.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function wl expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/ManagerUrl.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between \'\\<a href\\="\' and array\\|string results in an error\\.$#',
 	'identifier' => 'binaryOp.invalid',
 	'count' => 1,
@@ -11598,6 +11610,12 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Ui\\\\Media\\\\NamespaceTree\\:\\:show\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Ui/Media/NamespaceTree.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$id of function getNS expects string, string\\|null given\\.$#',
+	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Ui/Media/NamespaceTree.php',
 ];

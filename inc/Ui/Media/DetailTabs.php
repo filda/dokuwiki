@@ -3,6 +3,7 @@
 namespace dokuwiki\Ui\Media;
 
 use dokuwiki\File\MediaFile;
+use dokuwiki\Input\Input;
 use dokuwiki\Ui\MediaDiff;
 use dokuwiki\Ui\MediaRevisions;
 
@@ -11,6 +12,18 @@ use dokuwiki\Ui\MediaRevisions;
  */
 class DetailTabs
 {
+    public function __construct(private readonly Input $input, private readonly ManagerForms $forms)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $INPUT;
+
+        return new self($INPUT, ManagerForms::fromRequest());
+    }
+
     /**
      * Prints tab that displays mediafile details
      *
@@ -21,7 +34,7 @@ class DetailTabs
      * @param null|int   $auth  permission level
      * @param string|int $rev   revision timestamp or empty string
      */
-    public static function showView($image, $ns, $auth = null, $rev = '')
+    public function showView($image, $ns, $auth = null, $rev = '')
     {
         global $lang;
         if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
@@ -29,7 +42,7 @@ class DetailTabs
         if ($image && $auth >= AUTH_READ) {
             $mf = new MediaFile($image, $rev);
             echo (new Display($mf))->getDetailHtml();
-            ManagerForms::showPreviewButtons($image, $auth, $rev);
+            $this->forms->showPreviewButtons($image, $auth, $rev);
             FileDetails::show($image, $auth, $rev, $mf->getMeta());
         } else {
             echo '<div class="nothing">' . $lang['media_perm_read'] . '</div>' . NL;
@@ -45,13 +58,13 @@ class DetailTabs
      * @param string     $ns
      * @param null|int   $auth permission level
      */
-    public static function showEdit($image, $ns, $auth = null)
+    public function showEdit($image, $ns, $auth = null)
     {
         if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
 
         if ($image) {
             [, $mime] = mimetype($image);
-            if ($mime == 'image/jpeg') ManagerForms::showMeta($image, $auth);
+            if ($mime == 'image/jpeg') $this->forms->showMeta($image, $auth);
         }
     }
 
@@ -64,19 +77,18 @@ class DetailTabs
      * @param string     $ns
      * @param null|int   $auth permission level
      */
-    public static function showHistory($image, $ns, $auth = null)
+    public function showHistory($image, $ns, $auth = null)
     {
         global $lang;
-        global $INPUT;
 
         if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
-        $do = $INPUT->str('mediado');
+        $do = $this->input->str('mediado');
 
         if ($auth >= AUTH_READ && $image) {
             if ($do == 'diff') {
                 (new MediaDiff($image))->show();
             } else {
-                $first = $INPUT->int('first', -1);
+                $first = $this->input->int('first', -1);
                 (new MediaRevisions($image))->show($first);
             }
         } else {

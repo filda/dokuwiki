@@ -2,11 +2,25 @@
 
 namespace dokuwiki\Ui\Media;
 
+use dokuwiki\Input\Input;
+
 /**
  * How the media manager lists and sorts the files
  */
 class DisplaySettings
 {
+    public function __construct(private readonly Input $input)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $INPUT;
+
+        return new self($INPUT);
+    }
+
     /**
      * Returns type of sorting for the list of files in media manager
      *
@@ -14,9 +28,9 @@ class DisplaySettings
      *
      * @return string - sort type
      */
-    public static function getSortType()
+    public function getSortType()
     {
-        return self::getParam('sort', ['default' => 'name', 'date']);
+        return $this->getParam('sort', ['default' => 'name', 'date']);
     }
 
     /**
@@ -26,9 +40,9 @@ class DisplaySettings
      *
      * @return string - list type
      */
-    public static function getListType()
+    public function getListType()
     {
-        return self::getParam('list', ['default' => 'thumbs', 'rows']);
+        return $this->getParam('list', ['default' => 'thumbs', 'rows']);
     }
 
     /**
@@ -38,12 +52,11 @@ class DisplaySettings
      * @param array  $values  allowed values, where default value has index key 'default'
      * @return string the parameter value
      */
-    public static function getParam($param, $values)
+    public function getParam($param, $values)
     {
-        global $INPUT;
-        if (in_array($INPUT->str($param), $values)) {
+        if (in_array($this->input->str($param), $values)) {
             // FIXME: Set cookie
-            return $INPUT->str($param);
+            return $this->input->str($param);
         }
         $val = get_doku_pref($param, $values['default']);
         if (!in_array($val, $values)) {

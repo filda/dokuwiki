@@ -3,36 +3,60 @@
 namespace dokuwiki\Ui\Media;
 
 use dokuwiki\Form\Form;
+use dokuwiki\Input\Input;
 
 /**
  * Tabs of the media manager with the list of files
  */
 class FileTabs
 {
+    public function __construct(
+        private readonly Input $input,
+        private readonly ?string $page,
+        private readonly ManagerUrl $url,
+        private readonly ManagerForms $forms,
+        private readonly FileList $files,
+        private readonly DisplaySettings $settings
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $ID, $INPUT;
+
+        return new self(
+            $INPUT,
+            $ID,
+            ManagerUrl::fromRequest(),
+            ManagerForms::fromRequest(),
+            FileList::fromRequest(),
+            DisplaySettings::fromRequest()
+        );
+    }
+
     /**
      * Prints options for the tab that displays a list of all files
      *
      * @author Kate Arzamastseva <pshns@ukr.net>
      */
-    public static function showOptions()
+    public function showOptions()
     {
         global $lang;
-        global $INPUT;
-        global $ID;
 
         $form = new Form([
                 'method' => 'get',
-                'action' => wl($ID),
+                'action' => wl($this->page),
                 'class' => 'options'
         ]);
         $form->addTagOpen('div')->addClass('no');
         $form->setHiddenField('sectok', null);
-        $media_manager_params = ManagerUrl::get([], '', false, true);
+        $media_manager_params = $this->url->get([], '', false, true);
         foreach ($media_manager_params as $pKey => $pVal) {
             $form->setHiddenField($pKey, $pVal);
         }
-        if ($INPUT->has('q')) {
-            $form->setHiddenField('q', $INPUT->str('q'));
+        if ($this->input->has('q')) {
+            $form->setHiddenField('q', $this->input->str('q'));
         }
         $form->addHTML('<ul>' . NL);
         foreach (
@@ -75,7 +99,7 @@ class FileTabs
      * @param null|int  $auth permission level
      * @param string    $jump item id
      */
-    public static function showFiles($ns, $auth = null, $jump = '')
+    public function showFiles($ns, $auth = null, $jump = '')
     {
         global $lang;
         if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
@@ -83,7 +107,7 @@ class FileTabs
         if ($auth < AUTH_READ) {
             echo '<div class="nothing">' . $lang['media_perm_read'] . '</div>' . NL;
         } else {
-            FileList::show($ns, $auth, $jump, true, DisplaySettings::getSortType());
+            $this->files->show($ns, $auth, $jump, true, $this->settings->getSortType());
         }
     }
 
@@ -96,7 +120,7 @@ class FileTabs
      * @param null|int $auth permission level
      * @param string   $jump item id
      */
-    public static function showUpload($ns, $auth = null, $jump = '')
+    public function showUpload($ns, $auth = null, $jump = '')
     {
         global $lang;
         if (is_null($auth)) $auth = auth_quickaclcheck("$ns:*");
@@ -105,7 +129,7 @@ class FileTabs
         if ($auth >= AUTH_UPLOAD) {
             echo '<p>' . $lang['mediaupload'] . '</p>';
         }
-        ManagerForms::showUpload($ns, $auth, true);
+        $this->forms->showUpload($ns, $auth, true);
         echo '</div>' . NL;
     }
 
@@ -117,17 +141,15 @@ class FileTabs
      * @param string $ns
      * @param null|int $auth permission level
      */
-    public static function showSearch($ns, $auth = null)
+    public function showSearch($ns, $auth = null)
     {
-        global $INPUT;
-
-        $do = $INPUT->str('mediado');
-        $query = $INPUT->str('q');
+        $do = $this->input->str('mediado');
+        $query = $this->input->str('q');
         echo '<div class="search">' . NL;
 
-        ManagerForms::showSearch($ns, $query, true);
+        $this->forms->showSearch($ns, $query, true);
         if ($do == 'searchlist' || $query) {
-            FileList::search($query, $ns, $auth, true, DisplaySettings::getSortType());
+            $this->files->search($query, $ns, $auth, true, $this->settings->getSortType());
         }
         echo '</div>' . NL;
     }

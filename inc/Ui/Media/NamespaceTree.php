@@ -2,6 +2,7 @@
 
 namespace dokuwiki\Ui\Media;
 
+use dokuwiki\Input\Input;
 use dokuwiki\Utf8\Sort;
 
 /**
@@ -9,6 +10,22 @@ use dokuwiki\Utf8\Sort;
  */
 class NamespaceTree
 {
+    public function __construct(
+        private readonly Input $input,
+        private readonly string $mediaDir,
+        private readonly ?string $page,
+        private readonly ManagerUrl $url
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $ID, $INPUT, $conf;
+
+        return new self($INPUT, $conf['mediadir'], $ID, ManagerUrl::fromRequest());
+    }
+
     /**
      * Build a tree outline of available media namespaces
      *
@@ -16,22 +33,20 @@ class NamespaceTree
      *
      * @param string $ns
      */
-    public static function show($ns)
+    public function show($ns)
     {
-        global $conf;
         global $lang;
 
         // currently selected namespace
         $ns = cleanID($ns);
         if (empty($ns)) {
-            global $ID;
-            $ns = (string)getNS($ID);
+            $ns = (string)getNS($this->page);
         }
 
         $ns_dir = utf8_encodeFN(str_replace(':', '/', $ns));
 
         $data = [];
-        search($data, $conf['mediadir'], 'search_index', ['ns' => $ns_dir, 'nofiles' => true]);
+        search($data, $this->mediaDir, 'search_index', ['ns' => $ns_dir, 'nofiles' => true]);
 
         // wrap a list with the root level around the other namespaces
         array_unshift($data, ['level' => 0, 'id' => '', 'open' => 'true', 'label' => '[' . $lang['mediaroot'] . ']']);
@@ -78,17 +93,16 @@ class NamespaceTree
      * @param array $item
      * @return string html
      */
-    public static function getItem($item)
+    public function getItem($item)
     {
-        global $INPUT;
         $pos   = strrpos($item['id'], ':');
         $label = substr($item['id'], $pos > 0 ? $pos + 1 : 0);
         if (empty($item['label'])) $item['label'] = $label;
 
         $ret  = '';
-        if ($INPUT->str('do') != 'media')
+        if ($this->input->str('do') != 'media')
         $ret .= '<a href="' . DOKU_BASE . 'lib/exe/mediamanager.php?ns=' . idfilter($item['id']) . '" class="idx_dir">';
-        else $ret .= '<a href="' . ManagerUrl::get(['ns' => idfilter($item['id'], false), 'tab_files' => 'files'])
+        else $ret .= '<a href="' . $this->url->get(['ns' => idfilter($item['id'], false), 'tab_files' => 'files'])
             . '" class="idx_dir">';
         $ret .= $item['label'];
         $ret .= '</a>';
