@@ -6,3 +6,4 @@
   media, changelogs, metadata or configuration. Store new metadata only as own keys via `p_set_metadata()`,
   persistent when it cannot be recomputed from the page. The search index and caches may change if
   `bin/indexer.php` rebuilds them.
+- Take over changes from upstream as described in docs/upstream-merge.md.

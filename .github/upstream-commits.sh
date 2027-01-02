@@ -40,4 +40,4 @@ done
 [ "$translations" -eq 0 ] || printf 'Translation updates: %s\n\n' "$translations"
 printf '[All changes](%s/compare/%s...%s)\n\n' "$url" "$(git rev-parse "$base")" "$new"
 # shellcheck disable=SC2016
-printf 'When every commit is ported or skipped, move the branch `upstream` to %s. The next run then closes this issue.\n' "\`${new:0:9}\`"
+printf 'When every commit is merged, see `docs/upstream-merge.md`, move the branch `upstream` to %s. The next run then closes this issue.\n' "\`${new:0:9}\`"
