@@ -554,7 +554,7 @@ function tpl_pagetitle($id = null, $ret = false)
  */
 function tpl_img_getTag($tags, $alt = '', $src = null)
 {
-    return ImageMetadata::getTag($tags, $alt, $src);
+    return ImageMetadata::fromRequest()->getTag($tags, $alt, $src);
 }
 
 
@@ -563,7 +563,7 @@ function tpl_img_getTag($tags, $alt = '', $src = null)
  */
 function tpl_img_close()
 {
-    ImageMetadata::close();
+    ImageMetadata::fromRequest()->close();
 }
 
 /**
@@ -571,7 +571,7 @@ function tpl_img_close()
  */
 function tpl_img_meta()
 {
-    ImageMetadata::show();
+    ImageMetadata::fromRequest()->show();
 }
 
 /**
@@ -584,7 +584,7 @@ function tpl_img_meta()
  */
 function tpl_get_img_meta()
 {
-    return ImageMetadata::getTags();
+    return ImageMetadata::fromRequest()->getTags();
 }
 
 /**
@@ -601,7 +601,7 @@ function tpl_get_img_meta()
  */
 function tpl_img($maxwidth = 0, $maxheight = 0, $link = true, $params = null)
 {
-    return DetailImage::show($maxwidth, $maxheight, $link, $params);
+    return DetailImage::fromRequest()->show($maxwidth, $maxheight, $link, $params);
 }
 
 /**
@@ -709,7 +709,7 @@ function tpl_localeFN($id)
  */
 function tpl_mediaContent($fromajax = false, $sort = 'natural')
 {
-    MediaPopup::showContent($fromajax, $sort);
+    MediaPopup::fromRequest()->showContent($fromajax, $sort);
 }
 
 /**
@@ -721,7 +721,7 @@ function tpl_mediaContent($fromajax = false, $sort = 'natural')
  */
 function tpl_mediaFileList()
 {
-    MediaFilePanel::show();
+    MediaFilePanel::fromRequest()->show();
 }
 
 /**
@@ -737,7 +737,7 @@ function tpl_mediaFileList()
  */
 function tpl_mediaFileDetails($image, $rev)
 {
-    MediaDetailPanel::show($image, $rev);
+    MediaDetailPanel::fromRequest()->show($image, $rev);
 }
 
 /**
@@ -749,7 +749,7 @@ function tpl_mediaFileDetails($image, $rev)
  */
 function tpl_mediaTree()
 {
-    MediaPopup::showTree();
+    MediaPopup::fromRequest()->showTree();
 }
 
 /**
@@ -765,7 +765,7 @@ function tpl_mediaTree()
  */
 function tpl_license($img = 'badge', $imgonly = false, $return = false, $wrap = true)
 {
-    return LicenseNotice::show($img, $imgonly, $return, $wrap);
+    return LicenseNotice::fromConfig()->show($img, $imgonly, $return, $wrap);
 }
 
 /**
@@ -815,7 +815,7 @@ function tpl_flush()
  */
 function tpl_getMediaFile($search, $abs = false, &$imginfo = null, $fallback = true)
 {
-    return TemplateResources::getUrl($search, $abs, $imginfo, $fallback);
+    return TemplateResources::fromConfig()->getUrl($search, $abs, $imginfo, $fallback);
 }
 
 /**
@@ -838,7 +838,7 @@ function tpl_getMediaFile($search, $abs = false, &$imginfo = null, $fallback = t
  */
 function tpl_includeFile($file)
 {
-    TemplateResources::includeFile($file);
+    TemplateResources::fromConfig()->includeFile($file);
 }
 
 /**
@@ -851,7 +851,7 @@ function tpl_includeFile($file)
  */
 function tpl_favicon($types = ['favicon'])
 {
-    return TemplateResources::getIconTags($types);
+    return TemplateResources::fromConfig()->getIconTags($types);
 }
 
 /**

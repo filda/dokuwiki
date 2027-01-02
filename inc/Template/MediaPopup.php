@@ -11,6 +11,34 @@ use dokuwiki\Input\Input;
 class MediaPopup
 {
     /**
+     * @param array<mixed>|null $inUse pages that use the image
+     */
+    public function __construct(
+        private readonly string $namespace,
+        private readonly ?int $permission,
+        private readonly string $jumpTo,
+        private readonly string $image,
+        private readonly ?array $inUse,
+        private readonly Input $input
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $NS, $AUTH, $JUMPTO, $IMG, $INUSE, $INPUT;
+
+        return new self(
+            (string)$NS,
+            $AUTH,
+            (string)$JUMPTO,
+            (string)$IMG,
+            is_array($INUSE) ? $INUSE : null,
+            $INPUT
+        );
+    }
+
+    /**
      * prints the "main content" in the mediamanager popup
      *
      * Depending on the user's actions this may be a list of
@@ -25,23 +53,15 @@ class MediaPopup
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function showContent($fromajax = false, $sort = 'natural')
+    public function showContent($fromajax = false, $sort = 'natural')
     {
-        global $IMG;
-        global $AUTH;
-        global $INUSE;
-        global $NS;
-        global $JUMPTO;
-        /** @var Input $INPUT */
-        global $INPUT;
-
-        $do = $INPUT->extract('do')->str('do');
+        $do = $this->input->extract('do')->str('do');
         if (in_array($do, ['save', 'cancel'])) $do = '';
 
         if (!$do) {
-            if ($INPUT->bool('edit')) {
+            if ($this->input->bool('edit')) {
                 $do = 'metaform';
-            } elseif (is_array($INUSE)) {
+            } elseif (is_array($this->inUse)) {
                 $do = 'filesinuse';
             } else {
                 $do = 'filelist';
@@ -55,11 +75,11 @@ class MediaPopup
         if ($evt->advise_before()) {
             $do = $data['do'];
             if ($do == 'filesinuse') {
-                media_filesinuse($INUSE, $IMG);
+                media_filesinuse($this->inUse, $this->image);
             } elseif ($do == 'filelist') {
-                media_filelist($NS, $AUTH, $JUMPTO, false, $sort);
+                media_filelist($this->namespace, $this->permission, $this->jumpTo, false, $sort);
             } elseif ($do == 'searchlist') {
-                media_searchlist($INPUT->str('q'), $NS, $AUTH);
+                media_searchlist($this->input->str('q'), $this->namespace, $this->permission);
             } else {
                 msg('Unknown action ' . hsc($do), -1);
             }
@@ -76,11 +96,10 @@ class MediaPopup
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function showTree()
+    public function showTree()
     {
-        global $NS;
         echo '<div id="media__tree">';
-        media_nstree($NS);
+        media_nstree($this->namespace);
         echo '</div>';
     }
 }

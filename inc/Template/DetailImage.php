@@ -11,6 +11,22 @@ use dokuwiki\Input\Input;
  */
 class DetailImage
 {
+    public function __construct(
+        private readonly string $image,
+        private readonly mixed $revision,
+        private readonly string $cache,
+        private readonly ImageMetadata $metadata
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $IMG, $REV, $INPUT;
+
+        return new self((string)$IMG, $REV, $INPUT->str('cache'), ImageMetadata::fromRequest());
+    }
+
     /**
      * Prints the image with a link to the full sized version
      *
@@ -23,26 +39,21 @@ class DetailImage
      * @param array $params - additional image attributes
      * @return bool Result of TPL_IMG_DISPLAY
      */
-    public static function show($maxwidth = 0, $maxheight = 0, $link = true, $params = null)
+    public function show($maxwidth = 0, $maxheight = 0, $link = true, $params = null)
     {
-        global $IMG;
-        /** @var Input $INPUT */
-        global $INPUT;
-        global $REV;
-
         // rotation-aware bounding-box fit; matches the fit=1 src below (no upscaling); [0, 0] for SVG
-        [$w, $h] = (new MediaFile($IMG, $REV))->getDisplayDimensions($maxwidth, $maxheight, true);
+        [$w, $h] = (new MediaFile($this->image, $this->revision))->getDisplayDimensions($maxwidth, $maxheight, true);
 
         //prepare URLs - fit=1 requests the no-upscale bounding-box resize from fetch.php
-        $srcParams = ['cache' => $INPUT->str('cache'), 'rev' => $REV];
+        $srcParams = ['cache' => $this->cache, 'rev' => $this->revision];
         if ($maxwidth) $srcParams['w'] = $maxwidth;
         if ($maxheight) $srcParams['h'] = $maxheight;
         if ($maxwidth || $maxheight) $srcParams['fit'] = 1;
-        $url = ml($IMG, ['cache' => $INPUT->str('cache'), 'rev' => $REV], true, '&');
-        $src = ml($IMG, $srcParams, true, '&');
+        $url = ml($this->image, ['cache' => $this->cache, 'rev' => $this->revision], true, '&');
+        $src = ml($this->image, $srcParams, true, '&');
 
         //prepare attributes
-        $alt = ImageMetadata::getTag('Simple.Title');
+        $alt = $this->metadata->getTag('Simple.Title');
         if (is_null($params)) {
             $p = [];
         } else {

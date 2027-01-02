@@ -9,6 +9,22 @@ use dokuwiki\Input\Input;
  */
 class MediaFilePanel
 {
+    public function __construct(
+        private readonly string $namespace,
+        private readonly ?int $permission,
+        private readonly string $jumpTo,
+        private readonly Input $input
+    ) {
+    }
+
+    public static function fromRequest(): self
+    {
+        /** @var Input $INPUT */
+        global $NS, $AUTH, $JUMPTO, $INPUT;
+
+        return new self((string)$NS, $AUTH, (string)$JUMPTO, $INPUT);
+    }
+
     /**
      * Prints the central column in full-screen media manager
      * Depending on the opened tab this may be a list of
@@ -16,18 +32,13 @@ class MediaFilePanel
      *
      * @author Kate Arzamastseva <pshns@ukr.net>
      */
-    public static function show()
+    public function show()
     {
-        global $AUTH;
-        global $NS;
-        global $JUMPTO;
         global $lang;
-        /** @var Input $INPUT */
-        global $INPUT;
 
-        $opened_tab = $INPUT->str('tab_files');
+        $opened_tab = $this->input->str('tab_files');
         if (!$opened_tab || !in_array($opened_tab, ['files', 'upload', 'search'])) $opened_tab = 'files';
-        if ($INPUT->str('mediado') == 'update') $opened_tab = 'upload';
+        if ($this->input->str('mediado') == 'update') $opened_tab = 'upload';
 
         echo '<h2 class="a11y">' . $lang['mediaselect'] . '</h2>' . NL;
 
@@ -35,7 +46,7 @@ class MediaFilePanel
 
         echo '<div class="panelHeader">' . NL;
         echo '<h3>';
-        $tabTitle = $NS ?: '[' . $lang['mediaroot'] . ']';
+        $tabTitle = $this->namespace ?: '[' . $lang['mediaroot'] . ']';
         printf($lang['media_' . $opened_tab], '<strong>' . hsc($tabTitle) . '</strong>');
         echo '</h3>' . NL;
         if ($opened_tab === 'search' || $opened_tab === 'files') {
@@ -45,11 +56,11 @@ class MediaFilePanel
 
         echo '<div class="panelContent">' . NL;
         if ($opened_tab == 'files') {
-            media_tab_files($NS, $AUTH, $JUMPTO);
+            media_tab_files($this->namespace, $this->permission, $this->jumpTo);
         } elseif ($opened_tab == 'upload') {
-            media_tab_upload($NS, $AUTH, $JUMPTO);
+            media_tab_upload($this->namespace, $this->permission, $this->jumpTo);
         } elseif ($opened_tab == 'search') {
-            media_tab_search($NS, $AUTH);
+            media_tab_search($this->namespace, $this->permission);
         }
         echo '</div>' . NL;
     }
