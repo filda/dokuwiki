@@ -9,6 +9,17 @@ use JpegMeta;
  */
 class ImageMetadata
 {
+    public function __construct(private readonly ?string $source)
+    {
+    }
+
+    public static function fromRequest(): self
+    {
+        global $SRC;
+
+        return new self($SRC);
+    }
+
     /**
      * Returns the requested EXIF/IPTC tag from the current image
      *
@@ -28,12 +39,12 @@ class ImageMetadata
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function getTag($tags, $alt = '', $src = null)
+    public function getTag($tags, $alt = '', $src = null)
     {
         // Init Exif Reader
-        global $SRC, $imgMeta;
+        global $imgMeta;
 
-        if (is_null($src)) $src = $SRC;
+        if (is_null($src)) $src = $this->source;
         if (is_null($src)) return $alt;
 
         if (!isset($imgMeta)) {
@@ -48,7 +59,7 @@ class ImageMetadata
     /**
      * Garbage collects up the open JpegMeta object.
      */
-    public static function close()
+    public function close()
     {
         global $imgMeta;
         $imgMeta = null;
@@ -57,11 +68,11 @@ class ImageMetadata
     /**
      * Prints a html description list of the metatags of the current image
      */
-    public static function show()
+    public function show()
     {
         global $lang;
 
-        $tags = self::getTags();
+        $tags = $this->getTags();
 
         echo '<dl>';
         foreach ($tags as $tag) {
@@ -87,9 +98,8 @@ class ImageMetadata
      *   - string type     type of value
      *   - string value    tag value (unescaped)
      */
-    public static function getTags()
+    public function getTags()
     {
-
         $config_files = getConfigFiles('mediameta');
         foreach ($config_files as $config_file) {
             if (file_exists($config_file)) {
@@ -105,7 +115,7 @@ class ImageMetadata
             if (isset($tag[3]) && is_array($tag[3])) {
                 $t = array_merge($t, $tag[3]);
             }
-            $value = self::getTag($t);
+            $value = $this->getTag($t);
             if ($value) {
                 $tags[] = ['langkey' => $tag[1], 'type' => $tag[2], 'value' => $value];
             }

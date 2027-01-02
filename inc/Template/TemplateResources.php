@@ -8,6 +8,20 @@ namespace dokuwiki\Template;
 class TemplateResources
 {
     /**
+     * @param array<string, string[]> $configFiles
+     */
+    public function __construct(private readonly TemplatePaths $paths, private readonly array $configFiles)
+    {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $config_cascade;
+
+        return new self(TemplatePaths::fromConfig(), $config_cascade['main']);
+    }
+
+    /**
      * Tries to find a ressource file in the given locations.
      *
      * If a given location starts with a colon it is assumed to be a media
@@ -22,7 +36,7 @@ class TemplateResources
      *
      * @author Andreas  Gohr <andi@splitbrain.org>
      */
-    public static function getUrl($search, $abs = false, &$imginfo = null, $fallback = true)
+    public function getUrl($search, $abs = false, &$imginfo = null, $fallback = true)
     {
         $img = '';
         $file = '';
@@ -33,7 +47,7 @@ class TemplateResources
                 $file = mediaFN($img);
                 $ismedia = true;
             } else {
-                $file = tpl_incdir() . $img;
+                $file = $this->paths->getDirectory() . $img;
                 $ismedia = false;
             }
 
@@ -60,7 +74,7 @@ class TemplateResources
         if ($ismedia) {
             $url = ml($img, '', true, '', $abs);
         } else {
-            $url = tpl_basedir() . $img;
+            $url = $this->paths->getUrl() . $img;
             if ($abs) $url = DOKU_URL . substr($url, strlen(DOKU_REL));
         }
 
@@ -85,12 +99,11 @@ class TemplateResources
      * @author Andreas Gohr <andi@splitbrain.org>
      * @author Anika Henke <anika@selfthinker.org>
      */
-    public static function includeFile($file)
+    public function includeFile($file)
     {
-        global $config_cascade;
         foreach (['protected', 'local', 'default'] as $config_group) {
-            if (empty($config_cascade['main'][$config_group])) continue;
-            foreach ($config_cascade['main'][$config_group] as $conf_file) {
+            if (empty($this->configFiles[$config_group])) continue;
+            foreach ($this->configFiles[$config_group] as $conf_file) {
                 $dir = dirname($conf_file);
                 if (file_exists("$dir/$file")) {
                     include("$dir/$file");
@@ -100,7 +113,7 @@ class TemplateResources
         }
 
         // still here? try the template dir
-        $file = tpl_incdir() . $file;
+        $file = $this->paths->getDirectory() . $file;
         if (file_exists($file)) {
             include($file);
         }
@@ -114,25 +127,24 @@ class TemplateResources
      *
      * @author Anika Henke <anika@selfthinker.org>
      */
-    public static function getIconTags($types = ['favicon'])
+    public function getIconTags($types = ['favicon'])
     {
-
         $return = '';
 
         foreach ($types as $type) {
             switch ($type) {
                 case 'favicon':
                     $look = [':wiki:favicon.ico', ':favicon.ico', 'images/favicon.ico'];
-                    $return .= '<link rel="shortcut icon" href="' . self::getUrl($look) . '" />' . NL;
+                    $return .= '<link rel="shortcut icon" href="' . $this->getUrl($look) . '" />' . NL;
                     break;
                 case 'mobile':
                     $look = [':wiki:apple-touch-icon.png', ':apple-touch-icon.png', 'images/apple-touch-icon.png'];
-                    $return .= '<link rel="apple-touch-icon" href="' . self::getUrl($look) . '" />' . NL;
+                    $return .= '<link rel="apple-touch-icon" href="' . $this->getUrl($look) . '" />' . NL;
                     break;
                 case 'generic':
                     // ideal world solution, which doesn't work in any browser yet
                     $look = [':wiki:favicon.svg', ':favicon.svg', 'images/favicon.svg'];
-                    $return .= '<link rel="icon" href="' . self::getUrl($look) . '" type="image/svg+xml" />' . NL;
+                    $return .= '<link rel="icon" href="' . $this->getUrl($look) . '" type="image/svg+xml" />' . NL;
                     break;
             }
         }

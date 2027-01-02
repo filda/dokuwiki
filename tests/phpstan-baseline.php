@@ -11387,6 +11387,12 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/Template/DetailImage.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$rev of class dokuwiki\\\\File\\\\MediaFile constructor expects int\\|string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/DetailImage.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Template\\\\HeadTags\\:\\:show\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -11521,6 +11527,12 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Template\\\\MediaPopup\\:\\:showTree\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaPopup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$data of function media_filesinuse expects array, array\\<mixed\\>\\|null given\\.$#',
+	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Template/MediaPopup.php',
 ];

@@ -8,6 +8,23 @@ namespace dokuwiki\Template;
 class LicenseNotice
 {
     /**
+     * @param array<string, mixed> $licenses
+     */
+    public function __construct(
+        private readonly string $license,
+        private readonly array $licenses,
+        private readonly string $target
+    ) {
+    }
+
+    public static function fromConfig(): self
+    {
+        global $conf, $license;
+
+        return new self((string)$conf['license'], $license, (string)$conf['target']['extern']);
+    }
+
+    /**
      * Print a informational line about the used license
      *
      * @param string $img print image? (|button|badge)
@@ -18,15 +35,13 @@ class LicenseNotice
      *
      * @author Andreas Gohr <andi@splitbrain.org>
      */
-    public static function show($img = 'badge', $imgonly = false, $return = false, $wrap = true)
+    public function show($img = 'badge', $imgonly = false, $return = false, $wrap = true)
     {
-        global $license;
-        global $conf;
         global $lang;
-        if (!$conf['license']) return '';
-        if (!is_array($license[$conf['license']])) return '';
-        $lic = $license[$conf['license']];
-        $target = ($conf['target']['extern']) ? ' target="' . $conf['target']['extern'] . '"' : '';
+        if (!$this->license) return '';
+        if (!is_array($this->licenses[$this->license])) return '';
+        $lic = $this->licenses[$this->license];
+        $target = ($this->target) ? ' target="' . $this->target . '"' : '';
 
         $out = '';
         if ($wrap) $out .= '<div class="license">';

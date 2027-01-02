@@ -40,12 +40,12 @@ class MediaPage
         echo '</div>' . NL;
 
         echo '<div class="panel filelist">' . NL;
-        MediaFilePanel::show();
+        MediaFilePanel::fromRequest()->show();
         echo '</div>' . NL;
 
         echo '<div class="panel file">' . NL;
         echo '<h2 class="a11y">' . $lang['media_file'] . '</h2>' . NL;
-        MediaDetailPanel::show($image, $rev);
+        MediaDetailPanel::fromRequest()->show($image, $rev);
         echo '</div>' . NL;
 
         echo '</div>' . NL;
