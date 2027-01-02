@@ -1205,7 +1205,9 @@ class JpegMeta {
             $length = $length - 2; // The length we got counts itself
 
             unset($data);
-            if ($marker == 0xE1) { // APP1: EXIF data
+            $origData = $this->_markers[$count]['data'] ?? '';
+            $count++;
+            if ($marker == 0xE1 && str_starts_with($origData, "Exif\0\0")) { // APP1: EXIF data, others like XMP are copied
                 $data =& $this->_createMarkerEXIF();
                 $wroteEXIF = true;
             }
@@ -1824,7 +1826,6 @@ class JpegMeta {
                         for ($j = 0; $j < $count; $j++) {
                             $a = $this->_getLong($rawValue, $j * 8, $isBigEndian);
                             $b = $this->_getLong($rawValue, ($j * 8) + 4, $isBigEndian);
-                            $value = array();
                             $value[$j]['val'] = 0;
                             $value[$j]['num'] = $a;
                             $value[$j]['den'] = $b;
@@ -1878,7 +1879,6 @@ class JpegMeta {
                         for ($j = 0; $j < $count; $j++) {
                             $a = $this->_getLong($rawValue, $j * 8, $isBigEndian);
                             $b = $this->_getLong($rawValue, ($j * 8) + 4, $isBigEndian);
-                            $value = array();
                             $value[$j]['val'] = 0;
                             $value[$j]['num'] = $a;
                             $value[$j]['den'] = $b;
