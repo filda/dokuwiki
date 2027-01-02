@@ -28,3 +28,4 @@ part or a problem worth remembering gets a new one.
 13. [A smaller core](13-small-core.md): what else can go, and the sitemap as a plugin (24 December)
 14. [News from upstream](14-upstream.md): pick, don't merge (25 December)
 15. [Upstream moves too](15-upstream-classes.md): new classes, and why we want the features too (29–31 December)
+16. [From functions to classes](16-functions-to-classes.md): tests need something to hold on to (27 December – 2 January)
