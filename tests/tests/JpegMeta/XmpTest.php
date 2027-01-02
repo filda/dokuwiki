@@ -73,6 +73,45 @@ class XmpTest extends JpegMetaTestCase
         $this->assertSame(['dc:subject' => ['one', 'two'], 'dc:title' => 'A lake'], $meta->getRawInfo()['xmp']);
     }
 
+    public function testSavingKeepsTheXmpData(): void
+    {
+        $xmp = JpegBuilder::xmp('<dc:title>A lake</dc:title>');
+        $meta = $this->meta(JpegBuilder::file($xmp, JpegBuilder::frame(20, 10)));
+        $this->assertTrue($meta->setField('Iptc.Headline', 'Headline'));
+
+        $this->assertSavedAs(JpegBuilder::file(
+            $xmp,
+            JpegBuilder::photoshop(JpegBuilder::iptc([0x69, 'Headline'])),
+            JpegBuilder::frame(20, 10)
+        ), $meta);
+    }
+
+    public function testSavingChangesOnlyTheExifSegment(): void
+    {
+        $builder = new ExifBuilder();
+        $first = JpegBuilder::xmp('<dc:title>A lake</dc:title>');
+        $second = JpegBuilder::segment(JpegBuilder::APP1, "http://ns.adobe.com/xmp/extension/\0more");
+        $short = JpegBuilder::segment(JpegBuilder::APP1, 'Exif');
+        $frame = JpegBuilder::frame(20, 10);
+
+        $old = $builder->segment([[0x010F, ExifBuilder::ASCII, 'Old maker']]);
+        $meta = $this->meta(JpegBuilder::file($first, $old, $second, $short, $frame));
+        $this->assertTrue($meta->setField('Exif.Make', 'Maker'));
+
+        $new = $builder->segment([[0x010F, ExifBuilder::ASCII, 'Maker']]);
+        $this->assertSavedAs(JpegBuilder::file($first, $new, $second, $short, $frame), $meta);
+    }
+
+    public function testNewExifDataGoesBehindTheXmpData(): void
+    {
+        $xmp = JpegBuilder::xmp('<dc:title>A lake</dc:title>');
+        $meta = $this->meta(JpegBuilder::file($xmp, JpegBuilder::frame(20, 10)));
+        $this->assertTrue($meta->setField('Exif.Make', 'Maker'));
+
+        $exif = (new ExifBuilder())->segment([[0x010F, ExifBuilder::ASCII, 'Maker']]);
+        $this->assertSavedAs(JpegBuilder::file($xmp, $exif, JpegBuilder::frame(20, 10)), $meta);
+    }
+
     public function testMissingProperty(): void
     {
         $meta = $this->meta(JpegBuilder::file(JpegBuilder::xmp('<dc:title>A lake</dc:title>')));

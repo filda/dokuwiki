@@ -20,8 +20,12 @@ class ExifTest extends JpegMetaTestCase
         'Software' => [0x0131, ExifBuilder::ASCII, "Editor\0"],
         'DateTime' => [0x0132, ExifBuilder::ASCII, "2001:02:03 04:05:06\0"],
         'Artist' => [0x013B, ExifBuilder::ASCII, "Somebody\0"],
+        'WhitePoint' => [0x013E, ExifBuilder::RATIONAL, [[313, 1000], [329, 1000]]],
+        'PrimaryChromaticities' => [0x013F, ExifBuilder::RATIONAL, [[1, 2], [3, 2], [5, 2], [7, 2], [9, 2], [11, 2]]],
+        'YCbCrCoefficients' => [0x0211, ExifBuilder::RATIONAL, [[299, 1000], [587, 1000], [114, 1000]]],
         'YCbCrSubSampling' => [0x0212, ExifBuilder::SHORT, [2, 1]],
         'YCbCrPositioning' => [0x0213, ExifBuilder::SHORT, [1]],
+        'ReferenceBlackWhite' => [0x0214, ExifBuilder::RATIONAL, [[0, 1], [255, 1], [0, 1], [128, 1], [0, 1], [64, 1]]],
         'Copyright' => [0x8298, ExifBuilder::ASCII, "CC0\0"],
     ];
 
@@ -81,9 +85,12 @@ class ExifTest extends JpegMetaTestCase
     private const GPS = [
         'GPSVersionID' => [0x0000, ExifBuilder::BYTE, [2, 3, 0, 1]],
         'GPSLatitudeRef' => [0x0001, ExifBuilder::ASCII, "N\0"],
+        'GPSLatitude' => [0x0002, ExifBuilder::RATIONAL, [[49, 1], [11, 1], [305, 10]]],
         'GPSLongitudeRef' => [0x0003, ExifBuilder::ASCII, "E\0"],
+        'GPSLongitude' => [0x0004, ExifBuilder::RATIONAL, [[16, 1], [36, 1], [0, 1]]],
         'GPSAltitudeRef' => [0x0005, ExifBuilder::ASCII, "0\0"],
         'GPSAltitude' => [0x0006, ExifBuilder::RATIONAL, [[1603, 1]]],
+        'GPSTimeStamp' => [0x0007, ExifBuilder::RATIONAL, [[12, 1], [30, 1], [59, 1]]],
         'GPSSatellites' => [0x0008, ExifBuilder::ASCII, "1, 2, 3\0"],
         'GPSStatus' => [0x0009, ExifBuilder::ASCII, "A\0"],
         'GPSMeasureMode' => [0x000A, ExifBuilder::ASCII, "3\0"],
@@ -96,7 +103,9 @@ class ExifTest extends JpegMetaTestCase
         'GPSImgDirection' => [0x0011, ExifBuilder::RATIONAL, [[16, 1]]],
         'GPSMapDatum' => [0x0012, ExifBuilder::ASCII, "WGS-84\0"],
         'GPSDestLatitudeRef' => [0x0013, ExifBuilder::ASCII, "S\0"],
+        'GPSDestLatitude' => [0x0014, ExifBuilder::RATIONAL, [[50, 1], [5, 1], [1, 1]]],
         'GPSDestLongitudeRef' => [0x0015, ExifBuilder::ASCII, "W\0"],
+        'GPSDestLongitude' => [0x0016, ExifBuilder::RATIONAL, [[14, 1], [25, 1], [2, 1]]],
         'GPSDestBearingRef' => [0x0017, ExifBuilder::ASCII, "T\0"],
         'GPSDestBearing' => [0x0018, ExifBuilder::RATIONAL, [[17, 1]]],
         'GPSDestDistanceRef' => [0x0019, ExifBuilder::ASCII, "N\0"],
@@ -135,8 +144,10 @@ class ExifTest extends JpegMetaTestCase
         'TIFFHostComputer' => [0x013C, ExifBuilder::ASCII, "localhost\0"],
         'TIFFColorMap' => [0x0140, ExifBuilder::SHORT, [1, 2, 3, 4]],
         'TIFFExtraSamples' => [0x0152, ExifBuilder::SHORT, [1, 2, 0]],
+        'TIFFYCbCrCoefficients' => [0x0211, ExifBuilder::RATIONAL, [[1, 3], [2, 3], [4, 3]]],
         'TIFFYCbCrSubSampling' => [0x0212, ExifBuilder::SHORT, [2, 2]],
         'TIFFYCbCrPositioning' => [0x0213, ExifBuilder::SHORT, [2]],
+        'TIFFReferenceBlackWhite' => [0x0214, ExifBuilder::RATIONAL, [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1]]],
         'TIFFCopyright' => [0x8298, ExifBuilder::ASCII, "CC BY\0"],
         'TIFFUserComment' => [0x9286, ExifBuilder::ASCII, "Another comment\0"],
     ];
@@ -176,11 +187,12 @@ class ExifTest extends JpegMetaTestCase
         $this->assertSame($bigEndian ? 'Big Endian' : 'Little Endian', $meta->getExifField('ByteAlign'));
         foreach ([self::IFD0, self::EXIF, self::INTEROP, self::GPS, self::IFD1] as $directory) {
             foreach ($directory as $name => [, , $value]) {
-                if (is_array($value) && count($value) === 1) {
-                    $value = $value[0];
-                    if (is_array($value)) {
-                        $value = ['val' => $value[0] / $value[1], 'num' => $value[0], 'den' => $value[1]];
-                    }
+                if (is_array($value)) {
+                    $value = array_map(
+                        static fn($v) => is_array($v) ? ['val' => $v[0] / $v[1], 'num' => $v[0], 'den' => $v[1]] : $v,
+                        $value
+                    );
+                    $value = count($value) === 1 ? $value[0] : $value;
                 }
                 $this->assertSame($value, $meta->getExifField($name), $name);
             }
@@ -249,9 +261,27 @@ class ExifTest extends JpegMetaTestCase
             'signed long' => [ExifBuilder::SLONG, [0x12345678], 0x12345678],
             'signed longs' => [ExifBuilder::SLONG, [1, 0x12345678, 3], [1, 0x12345678, 3]],
             'rational' => [ExifBuilder::RATIONAL, [[3, 2]], ['val' => 1.5, 'num' => 3, 'den' => 2]],
+            'rationals' => [
+                ExifBuilder::RATIONAL,
+                [[3, 2], [0, 2], [3, 0]],
+                [
+                    ['val' => 1.5, 'num' => 3, 'den' => 2],
+                    ['val' => 0, 'num' => 0, 'den' => 2],
+                    ['val' => 0, 'num' => 3, 'den' => 0],
+                ],
+            ],
             'rational zero' => [ExifBuilder::RATIONAL, [[0, 2]], ['val' => 0, 'num' => 0, 'den' => 2]],
             'rational without denominator' => [ExifBuilder::RATIONAL, [[3, 0]], ['val' => 0, 'num' => 3, 'den' => 0]],
             'signed rational' => [ExifBuilder::SRATIONAL, [[3, 2]], ['val' => 1.5, 'num' => 3, 'den' => 2]],
+            'signed rationals' => [
+                ExifBuilder::SRATIONAL,
+                [[3, 2], [0, 2], [3, 0]],
+                [
+                    ['val' => 1.5, 'num' => 3, 'den' => 2],
+                    ['val' => 0, 'num' => 0, 'den' => 2],
+                    ['val' => 0, 'num' => 3, 'den' => 0],
+                ],
+            ],
             'signed rational zero' => [ExifBuilder::SRATIONAL, [[0, 2]], ['val' => 0, 'num' => 0, 'den' => 2]],
             'signed rational without denominator' => [
                 ExifBuilder::SRATIONAL,
@@ -276,32 +306,11 @@ class ExifTest extends JpegMetaTestCase
         }
     }
 
-    /**
-     * @return array<string, array{int}>
-     */
-    public static function provideRationals(): array
+    public function testCoordinatesAsText(): void
     {
-        return ['unsigned' => [ExifBuilder::RATIONAL], 'signed' => [ExifBuilder::SRATIONAL]];
-    }
+        $meta = $this->meta($this->completeJpeg(false));
 
-    /**
-     * A bug of JpegMeta: the other values of the list get lost, GPS coordinates are only the seconds
-     */
-    #[DataProvider('provideRationals')]
-    public function testReadsOnlyTheLastOfSeveralRationals(int $type): void
-    {
-        foreach ([false, true] as $bigEndian) {
-            $read = function (array $last) use ($bigEndian, $type): mixed {
-                $entry = [0x0002, $type, [[49, 1], [11, 1], $last]];
-                return $this->meta(JpegBuilder::file((new ExifBuilder($bigEndian))->segment(
-                    [[self::GPS_POINTER, ExifBuilder::DIRECTORY, [$entry]]]
-                )))->getExifField('GPSLatitude');
-            };
-
-            $this->assertSame([2 => ['val' => 1.5, 'num' => 3, 'den' => 2]], $read([3, 2]));
-            $this->assertSame([2 => ['val' => 0, 'num' => 0, 'den' => 2]], $read([0, 2]));
-            $this->assertSame([2 => ['val' => 0, 'num' => 3, 'den' => 0]], $read([3, 0]));
-        }
+        $this->assertSame('49, 11, 30.5', $meta->getField('Exif.GPSLatitude'));
     }
 
     public function testFloatsStayBinary(): void
