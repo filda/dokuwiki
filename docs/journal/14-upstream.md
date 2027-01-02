@@ -42,3 +42,5 @@ From now on a weekly job lists the new commits in an issue, so that nobody has t
 - **How you merge decides what belongs together.** Two unrelated fixes in one pull request are fine as long as
   they stay two commits. Squashed, they could only be reverted together. Filip asked why they shared
   one, and the honest answer was: convenience.
+
+*A week later we changed our minds about merging, see [chapter 17](17-merge-after-all.md).*
