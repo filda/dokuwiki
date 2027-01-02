@@ -46,6 +46,8 @@ docker exec "$container" sh -c "cp -r /tmp/plugin $root/lib/plugins/channelupgra
 upgrade() {
     docker exec --user www-data --workdir "$root" --env "GITHUB_TOKEN=${GITHUB_TOKEN:-}" "$container" \
         php bin/plugin.php channelupgrade --loglevel notice "$@" run
+    # opcache checks the files for changes only every 2 seconds, until then Apache runs the old code
+    sleep 3
 }
 check() {
     local code
