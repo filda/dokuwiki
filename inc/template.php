@@ -8,11 +8,17 @@
  */
 
 use dokuwiki\Extension\Event;
-use dokuwiki\File\MediaFile;
 use dokuwiki\Menu\Item\AbstractItem;
 use dokuwiki\Template\AdminContent;
 use dokuwiki\Template\CssClasses;
+use dokuwiki\Template\DetailImage;
 use dokuwiki\Template\HeadTags;
+use dokuwiki\Template\ImageMetadata;
+use dokuwiki\Template\LicenseNotice;
+use dokuwiki\Template\MediaDetailPanel;
+use dokuwiki\Template\MediaFilePanel;
+use dokuwiki\Template\MediaPage;
+use dokuwiki\Template\MediaPopup;
 use dokuwiki\Template\Navigation;
 use dokuwiki\Template\PageContent;
 use dokuwiki\Template\PageDetails;
@@ -24,6 +30,7 @@ use dokuwiki\Template\SearchForm;
 use dokuwiki\Template\TemplateConfig;
 use dokuwiki\Template\TemplateLanguage;
 use dokuwiki\Template\TemplatePaths;
+use dokuwiki\Template\TemplateResources;
 
 /**
  * Access a template file
@@ -547,19 +554,7 @@ function tpl_pagetitle($id = null, $ret = false)
  */
 function tpl_img_getTag($tags, $alt = '', $src = null)
 {
-    // Init Exif Reader
-    global $SRC, $imgMeta;
-
-    if (is_null($src)) $src = $SRC;
-    if (is_null($src)) return $alt;
-
-    if (!isset($imgMeta)) {
-        $imgMeta = new JpegMeta($src);
-    }
-    if ($imgMeta === false) return $alt;
-    $info = cleanText($imgMeta->getField($tags));
-    if (!$info) return $alt;
-    return $info;
+    return ImageMetadata::getTag($tags, $alt, $src);
 }
 
 
@@ -568,8 +563,7 @@ function tpl_img_getTag($tags, $alt = '', $src = null)
  */
 function tpl_img_close()
 {
-    global $imgMeta;
-    $imgMeta = null;
+    ImageMetadata::close();
 }
 
 /**
@@ -577,24 +571,7 @@ function tpl_img_close()
  */
 function tpl_img_meta()
 {
-    global $lang;
-
-    $tags = tpl_get_img_meta();
-
-    echo '<dl>';
-    foreach ($tags as $tag) {
-        $label = $lang[$tag['langkey']];
-        if (!$label) $label = $tag['langkey'] . ':';
-
-        echo '<dt>' . $label . '</dt><dd>';
-        if ($tag['type'] == 'date') {
-            echo dformat($tag['value']);
-        } else {
-            echo hsc($tag['value']);
-        }
-        echo '</dd>';
-    }
-    echo '</dl>';
+    ImageMetadata::show();
 }
 
 /**
@@ -607,28 +584,7 @@ function tpl_img_meta()
  */
 function tpl_get_img_meta()
 {
-
-    $config_files = getConfigFiles('mediameta');
-    foreach ($config_files as $config_file) {
-        if (file_exists($config_file)) {
-            include($config_file);
-        }
-    }
-    $tags = [];
-    foreach ($fields as $tag) {
-        $t = [];
-        if (!empty($tag[0])) {
-            $t = [$tag[0]];
-        }
-        if (isset($tag[3]) && is_array($tag[3])) {
-            $t = array_merge($t, $tag[3]);
-        }
-        $value = tpl_img_getTag($t);
-        if ($value) {
-            $tags[] = ['langkey' => $tag[1], 'type' => $tag[2], 'value' => $value];
-        }
-    }
-    return $tags;
+    return ImageMetadata::getTags();
 }
 
 /**
@@ -645,42 +601,7 @@ function tpl_get_img_meta()
  */
 function tpl_img($maxwidth = 0, $maxheight = 0, $link = true, $params = null)
 {
-    global $IMG;
-    /** @var Input $INPUT */
-    global $INPUT;
-    global $REV;
-
-    // rotation-aware bounding-box fit; matches the fit=1 src below (no upscaling); [0, 0] for SVG
-    [$w, $h] = (new MediaFile($IMG, $REV))->getDisplayDimensions($maxwidth, $maxheight, true);
-
-    //prepare URLs - fit=1 requests the no-upscale bounding-box resize from fetch.php
-    $srcParams = ['cache' => $INPUT->str('cache'), 'rev' => $REV];
-    if ($maxwidth) $srcParams['w'] = $maxwidth;
-    if ($maxheight) $srcParams['h'] = $maxheight;
-    if ($maxwidth || $maxheight) $srcParams['fit'] = 1;
-    $url = ml($IMG, ['cache' => $INPUT->str('cache'), 'rev' => $REV], true, '&');
-    $src = ml($IMG, $srcParams, true, '&');
-
-    //prepare attributes
-    $alt = tpl_img_getTag('Simple.Title');
-    if (is_null($params)) {
-        $p = [];
-    } else {
-        $p = $params;
-    }
-    if ($w) $p['width'] = $w;
-    if ($h) $p['height'] = $h;
-    $p['class'] = 'img_detail';
-    if ($alt) {
-        $p['alt'] = $alt;
-        $p['title'] = $alt;
-    } else {
-        $p['alt'] = '';
-    }
-    $p['src'] = $src;
-
-    $data = ['url' => ($link ? $url : null), 'params' => $p];
-    return Event::createAndTrigger('TPL_IMG_DISPLAY', $data, '_tpl_img_action', true);
+    return DetailImage::show($maxwidth, $maxheight, $link, $params);
 }
 
 /**
@@ -691,13 +612,7 @@ function tpl_img($maxwidth = 0, $maxheight = 0, $link = true, $params = null)
  */
 function _tpl_img_action($data)
 {
-    global $lang;
-    $p = buildAttributes($data['params']);
-
-    if ($data['url']) echo '<a href="' . hsc($data['url']) . '" title="' . $lang['mediaview'] . '">';
-    echo '<img ' . $p . '/>';
-    if ($data['url']) echo '</a>';
-    return true;
+    return DetailImage::showTag($data);
 }
 
 /**
@@ -794,46 +709,7 @@ function tpl_localeFN($id)
  */
 function tpl_mediaContent($fromajax = false, $sort = 'natural')
 {
-    global $IMG;
-    global $AUTH;
-    global $INUSE;
-    global $NS;
-    global $JUMPTO;
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    $do = $INPUT->extract('do')->str('do');
-    if (in_array($do, ['save', 'cancel'])) $do = '';
-
-    if (!$do) {
-        if ($INPUT->bool('edit')) {
-            $do = 'metaform';
-        } elseif (is_array($INUSE)) {
-            $do = 'filesinuse';
-        } else {
-            $do = 'filelist';
-        }
-    }
-
-    // output the content pane, wrapped in an event.
-    if (!$fromajax) echo '<div id="media__content">';
-    $data = ['do' => $do];
-    $evt = new Event('MEDIAMANAGER_CONTENT_OUTPUT', $data);
-    if ($evt->advise_before()) {
-        $do = $data['do'];
-        if ($do == 'filesinuse') {
-            media_filesinuse($INUSE, $IMG);
-        } elseif ($do == 'filelist') {
-            media_filelist($NS, $AUTH, $JUMPTO, false, $sort);
-        } elseif ($do == 'searchlist') {
-            media_searchlist($INPUT->str('q'), $NS, $AUTH);
-        } else {
-            msg('Unknown action ' . hsc($do), -1);
-        }
-    }
-    $evt->advise_after();
-    unset($evt);
-    if (!$fromajax) echo '</div>';
+    MediaPopup::showContent($fromajax, $sort);
 }
 
 /**
@@ -845,40 +721,7 @@ function tpl_mediaContent($fromajax = false, $sort = 'natural')
  */
 function tpl_mediaFileList()
 {
-    global $AUTH;
-    global $NS;
-    global $JUMPTO;
-    global $lang;
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    $opened_tab = $INPUT->str('tab_files');
-    if (!$opened_tab || !in_array($opened_tab, ['files', 'upload', 'search'])) $opened_tab = 'files';
-    if ($INPUT->str('mediado') == 'update') $opened_tab = 'upload';
-
-    echo '<h2 class="a11y">' . $lang['mediaselect'] . '</h2>' . NL;
-
-    media_tabs_files($opened_tab);
-
-    echo '<div class="panelHeader">' . NL;
-    echo '<h3>';
-    $tabTitle = $NS ?: '[' . $lang['mediaroot'] . ']';
-    printf($lang['media_' . $opened_tab], '<strong>' . hsc($tabTitle) . '</strong>');
-    echo '</h3>' . NL;
-    if ($opened_tab === 'search' || $opened_tab === 'files') {
-        media_tab_files_options();
-    }
-    echo '</div>' . NL;
-
-    echo '<div class="panelContent">' . NL;
-    if ($opened_tab == 'files') {
-        media_tab_files($NS, $AUTH, $JUMPTO);
-    } elseif ($opened_tab == 'upload') {
-        media_tab_upload($NS, $AUTH, $JUMPTO);
-    } elseif ($opened_tab == 'search') {
-        media_tab_search($NS, $AUTH);
-    }
-    echo '</div>' . NL;
+    MediaFilePanel::show();
 }
 
 /**
@@ -894,69 +737,7 @@ function tpl_mediaFileList()
  */
 function tpl_mediaFileDetails($image, $rev)
 {
-    global $conf, $DEL, $lang;
-    /** @var Input $INPUT */
-    global $INPUT;
-
-    $removed = (
-        !file_exists(mediaFN($image)) &&
-        file_exists(mediaMetaFN($image, '.changes')) &&
-        $conf['mediarevisions']
-    );
-    if (!$image || (!file_exists(mediaFN($image)) && !$removed) || $DEL) return;
-    if ($rev && !file_exists(mediaFN($image, $rev))) $rev = false;
-    $ns = getNS($image);
-    $do = $INPUT->str('mediado');
-
-    $opened_tab = $INPUT->str('tab_details');
-
-    $tab_array = ['view'];
-    [, $mime] = mimetype($image);
-    if ($mime == 'image/jpeg') {
-        $tab_array[] = 'edit';
-    }
-    if ($conf['mediarevisions']) {
-        $tab_array[] = 'history';
-    }
-
-    if (!$opened_tab || !in_array($opened_tab, $tab_array)) $opened_tab = 'view';
-    if ($INPUT->bool('edit')) $opened_tab = 'edit';
-    if ($do == 'restore') $opened_tab = 'view';
-
-    media_tabs_details($image, $opened_tab);
-
-    echo '<div class="panelHeader"><h3>';
-    [$ext] = mimetype($image, false);
-    $class = preg_replace('/[^_\-a-z0-9]+/i', '_', $ext);
-    $class = 'select mediafile mf_' . $class;
-
-    $attributes = $rev ? ['rev' => $rev] : [];
-    $tabTitle = sprintf(
-        '<strong><a href="%s" class="%s" title="%s">%s</a></strong>',
-        ml($image, $attributes),
-        $class,
-        $lang['mediaview'],
-        $image
-    );
-    if ($opened_tab === 'view' && $rev) {
-        printf($lang['media_viewold'], $tabTitle, dformat($rev));
-    } else {
-        printf($lang['media_' . $opened_tab], $tabTitle);
-    }
-
-    echo '</h3></div>' . NL;
-
-    echo '<div class="panelContent">' . NL;
-
-    if ($opened_tab == 'view') {
-        media_tab_view($image, $ns, null, $rev);
-    } elseif ($opened_tab == 'edit' && !$removed) {
-        media_tab_edit($image, $ns);
-    } elseif ($opened_tab == 'history' && $conf['mediarevisions']) {
-        media_tab_history($image, $ns);
-    }
-
-    echo '</div>' . NL;
+    MediaDetailPanel::show($image, $rev);
 }
 
 /**
@@ -968,10 +749,7 @@ function tpl_mediaFileDetails($image, $rev)
  */
 function tpl_mediaTree()
 {
-    global $NS;
-    echo '<div id="media__tree">';
-    media_nstree($NS);
-    echo '</div>';
+    MediaPopup::showTree();
 }
 
 /**
@@ -987,34 +765,7 @@ function tpl_mediaTree()
  */
 function tpl_license($img = 'badge', $imgonly = false, $return = false, $wrap = true)
 {
-    global $license;
-    global $conf;
-    global $lang;
-    if (!$conf['license']) return '';
-    if (!is_array($license[$conf['license']])) return '';
-    $lic = $license[$conf['license']];
-    $target = ($conf['target']['extern']) ? ' target="' . $conf['target']['extern'] . '"' : '';
-
-    $out = '';
-    if ($wrap) $out .= '<div class="license">';
-    if ($img) {
-        $src = license_img($img);
-        if ($src) {
-            $out .= '<a href="' . $lic['url'] . '" rel="license"' . $target;
-            $out .= '><img src="' . DOKU_BASE . $src . '" alt="' . $lic['name'] . '" /></a>';
-            if (!$imgonly) $out .= ' ';
-        }
-    }
-    if (!$imgonly) {
-        $out .= $lang['license'] . ' ';
-        $out .= '<bdi><a href="' . $lic['url'] . '" rel="license" class="urlextern"' . $target;
-        $out .= '>' . $lic['name'] . '</a></bdi>';
-    }
-    if ($wrap) $out .= '</div>';
-
-    if ($return) return $out;
-    echo $out;
-    return '';
+    return LicenseNotice::show($img, $imgonly, $return, $wrap);
 }
 
 /**
@@ -1064,47 +815,7 @@ function tpl_flush()
  */
 function tpl_getMediaFile($search, $abs = false, &$imginfo = null, $fallback = true)
 {
-    $img = '';
-    $file = '';
-    $ismedia = false;
-    // loop through candidates until a match was found:
-    foreach ($search as $img) {
-        if (str_starts_with($img, ':')) {
-            $file = mediaFN($img);
-            $ismedia = true;
-        } else {
-            $file = tpl_incdir() . $img;
-            $ismedia = false;
-        }
-
-        if (file_exists($file)) break;
-    }
-
-    // manage non existing target
-    if (!file_exists($file)) {
-        // give result for fallback image
-        if ($fallback) {
-            $file = DOKU_INC . 'lib/images/blank.gif';
-            // stop process if false result is required (if $fallback is false)
-        } else {
-            return false;
-        }
-    }
-
-    // fetch image data if requested
-    if (!is_null($imginfo)) {
-        $imginfo = getimagesize($file);
-    }
-
-    // build URL
-    if ($ismedia) {
-        $url = ml($img, '', true, '', $abs);
-    } else {
-        $url = tpl_basedir() . $img;
-        if ($abs) $url = DOKU_URL . substr($url, strlen(DOKU_REL));
-    }
-
-    return $url;
+    return TemplateResources::getUrl($search, $abs, $imginfo, $fallback);
 }
 
 /**
@@ -1127,23 +838,7 @@ function tpl_getMediaFile($search, $abs = false, &$imginfo = null, $fallback = t
  */
 function tpl_includeFile($file)
 {
-    global $config_cascade;
-    foreach (['protected', 'local', 'default'] as $config_group) {
-        if (empty($config_cascade['main'][$config_group])) continue;
-        foreach ($config_cascade['main'][$config_group] as $conf_file) {
-            $dir = dirname($conf_file);
-            if (file_exists("$dir/$file")) {
-                include("$dir/$file");
-                return;
-            }
-        }
-    }
-
-    // still here? try the template dir
-    $file = tpl_incdir() . $file;
-    if (file_exists($file)) {
-        include($file);
-    }
+    TemplateResources::includeFile($file);
 }
 
 /**
@@ -1156,28 +851,7 @@ function tpl_includeFile($file)
  */
 function tpl_favicon($types = ['favicon'])
 {
-
-    $return = '';
-
-    foreach ($types as $type) {
-        switch ($type) {
-            case 'favicon':
-                $look = [':wiki:favicon.ico', ':favicon.ico', 'images/favicon.ico'];
-                $return .= '<link rel="shortcut icon" href="' . tpl_getMediaFile($look) . '" />' . NL;
-                break;
-            case 'mobile':
-                $look = [':wiki:apple-touch-icon.png', ':apple-touch-icon.png', 'images/apple-touch-icon.png'];
-                $return .= '<link rel="apple-touch-icon" href="' . tpl_getMediaFile($look) . '" />' . NL;
-                break;
-            case 'generic':
-                // ideal world solution, which doesn't work in any browser yet
-                $look = [':wiki:favicon.svg', ':favicon.svg', 'images/favicon.svg'];
-                $return .= '<link rel="icon" href="' . tpl_getMediaFile($look) . '" type="image/svg+xml" />' . NL;
-                break;
-        }
-    }
-
-    return $return;
+    return TemplateResources::getIconTags($types);
 }
 
 /**
@@ -1187,41 +861,7 @@ function tpl_favicon($types = ['favicon'])
  */
 function tpl_media()
 {
-    global $NS, $IMG, $JUMPTO, $REV, $lang, $fullscreen, $INPUT;
-    $fullscreen = true;
-    require_once DOKU_INC . 'lib/exe/mediamanager.php';
-
-    $rev = '';
-    $image = cleanID($INPUT->str('image'));
-    if (isset($IMG)) $image = $IMG;
-    if (isset($JUMPTO)) $image = $JUMPTO;
-    if (isset($REV) && !$JUMPTO) $rev = $REV;
-
-    echo '<div id="mediamanager__page">' . NL;
-    echo '<h1>' . $lang['btn_media'] . '</h1>' . NL;
-    html_msgarea();
-
-    echo '<div class="panel namespaces">' . NL;
-    echo '<h2>' . $lang['namespaces'] . '</h2>' . NL;
-    echo '<div class="panelHeader">';
-    echo $lang['media_namespaces'];
-    echo '</div>' . NL;
-
-    echo '<div class="panelContent" id="media__tree">' . NL;
-    media_nstree($NS);
-    echo '</div>' . NL;
-    echo '</div>' . NL;
-
-    echo '<div class="panel filelist">' . NL;
-    tpl_mediaFileList();
-    echo '</div>' . NL;
-
-    echo '<div class="panel file">' . NL;
-    echo '<h2 class="a11y">' . $lang['media_file'] . '</h2>' . NL;
-    tpl_mediaFileDetails($image, $rev);
-    echo '</div>' . NL;
-
-    echo '</div>' . NL;
+    MediaPage::show();
 }
 
 /**

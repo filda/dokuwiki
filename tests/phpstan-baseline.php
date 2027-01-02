@@ -11369,6 +11369,24 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/TaskRunner.php',
 ];
 $ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\DetailImage\\:\\:show\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/DetailImage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\DetailImage\\:\\:show\\(\\) should return bool but returns mixed\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/DetailImage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\DetailImage\\:\\:showTag\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/DetailImage.php',
+];
+$ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Template\\\\HeadTags\\:\\:show\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
 	'count' => 1,
@@ -11379,6 +11397,138 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Template/HeadTags.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\ImageMetadata\\:\\:close\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/ImageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\ImageMetadata\\:\\:getTag\\(\\) has parameter \\$tags with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/ImageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\ImageMetadata\\:\\:getTags\\(\\) return type has no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/ImageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\ImageMetadata\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/ImageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Undefined variable\\: \\$fields$#',
+	'identifier' => 'variable.undefined',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/ImageMetadata.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'\\<a href\\="\' and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/LicenseNotice.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'\\<bdi\\>\\<a href\\="\' and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/LicenseNotice.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between \'\\>\' and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/LicenseNotice.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
+	'identifier' => 'binaryOp.invalid',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/LicenseNotice.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\MediaDetailPanel\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaDetailPanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$dt of function dformat expects int\\|null, true given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaDetailPanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$ns of function media_tab_edit expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaDetailPanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$ns of function media_tab_history expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaDetailPanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$ns of function media_tab_view expects string, string\\|false given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaDetailPanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#2 \\$rev of function mediaFN expects int\\|string, true given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaDetailPanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#4 \\$rev of function media_tab_view expects int\\|string, bool given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaDetailPanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\MediaFilePanel\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaFilePanel.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\MediaPage\\:\\:show\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaPage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Cannot access offset \'do\' on mixed\\.$#',
+	'identifier' => 'offsetAccess.nonOffsetAccessible',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaPopup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\MediaPopup\\:\\:showContent\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaPopup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\MediaPopup\\:\\:showTree\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaPopup.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, mixed given\\.$#',
+	'identifier' => 'argument.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/MediaPopup.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Offset \'exists\' might not exist on array\\<string, mixed\\>\\|null\\.$#',
@@ -11619,6 +11769,48 @@ $ignoreErrors[] = [
 	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/Template/TemplateLanguage.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_REL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateResources.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Constant DOKU_URL not found\\.$#',
+	'identifier' => 'constant.notFound',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateResources.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\TemplateResources\\:\\:getIconTags\\(\\) has parameter \\$types with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateResources.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\TemplateResources\\:\\:getUrl\\(\\) has parameter \\$imginfo with no value type specified in iterable type array\\.$#',
+	'identifier' => 'missingType.iterableValue',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateResources.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\TemplateResources\\:\\:getUrl\\(\\) should return string but returns false\\.$#',
+	'identifier' => 'return.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateResources.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Method dokuwiki\\\\Template\\\\TemplateResources\\:\\:includeFile\\(\\) has no return type specified\\.$#',
+	'identifier' => 'missingType.return',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateResources.php',
+];
+$ignoreErrors[] = [
+	'message' => '#^Parameter &\\$imginfo by\\-ref type of method dokuwiki\\\\Template\\\\TemplateResources\\:\\:getUrl\\(\\) expects array\\|null, array\\<int\\|string, int\\|string\\>\\|false given\\.$#',
+	'identifier' => 'parameterByRef.type',
+	'count' => 1,
+	'path' => __DIR__ . '/../inc/Template/TemplateResources.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method dokuwiki\\\\Text\\\\Markup\\:\\:buildAttributes\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
@@ -16862,68 +17054,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'\\<a href\\="\' and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'\\<bdi\\>\\<a href\\="\' and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'\\>\' and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method bool\\(\\) on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method extract\\(\\) on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Call to method str\\(\\) on an unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 7,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'do\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'items\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_REL not found\\.$#',
-	'identifier' => 'constant.notFound',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Constant DOKU_URL not found\\.$#',
-	'identifier' => 'constant.notFound',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
@@ -16964,12 +17096,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Function tpl_getMediaFile\\(\\) should return string but returns false\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Function tpl_get_action\\(\\) return type has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 1,
@@ -16990,12 +17116,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Function tpl_img\\(\\) has parameter \\$params with no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Function tpl_img\\(\\) should return bool but returns mixed\\.$#',
-	'identifier' => 'return.type',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
@@ -17078,21 +17198,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^PHPDoc tag @var for variable \\$INPUT contains unknown class Input\\.$#',
-	'identifier' => 'class.notFound',
-	'count' => 4,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^PHPDoc tag @var for variable \\$params has no value type specified in iterable type array\\.$#',
 	'identifier' => 'missingType.iterableValue',
 	'count' => 2,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$dt of function dformat expects int\\|null, true given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
@@ -17102,56 +17210,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/../inc/template.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$string of function hsc expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\(mixed\\) of echo cannot be converted to string\\.$#',
 	'identifier' => 'echo.nonString',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$ns of function media_tab_edit expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$ns of function media_tab_history expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$ns of function media_tab_view expects string, string\\|false given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$rev of function mediaFN expects int\\|string, true given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#4 \\$rev of function media_tab_view expects int\\|string, bool given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter &\\$imginfo by\\-ref type of function tpl_getMediaFile\\(\\) expects array\\|null, array\\<int\\|string, int\\|string\\>\\|false given\\.$#',
-	'identifier' => 'parameterByRef.type',
-	'count' => 1,
-	'path' => __DIR__ . '/../inc/template.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Undefined variable\\: \\$fields$#',
-	'identifier' => 'variable.undefined',
 	'count' => 1,
 	'path' => __DIR__ . '/../inc/template.php',
 ];
